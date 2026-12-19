@@ -280,6 +280,21 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .hs-art,.hs-out,.hs-col{position:absolute;inset:0}
 .hs-art svg{position:absolute;inset:0;width:100%;height:100%}
 .hs-out{background:#fffdf7}
+.hs-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.hstage.live .hs-vid{display:block}.hstage.live .hs-host,.hstage.live .hs-bunt{opacity:0;pointer-events:none}
+.hstage.live .hs-art{cursor:pointer}
+.hstage.live{background:radial-gradient(circle at 8% 20%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
+.hstage.live .hs-out,.hstage.live .hs-col{display:none}
+.hstage.live .hs-vid{left:28%;width:72%;object-position:62% 50%;-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 16%);mask-image:linear-gradient(90deg,#0000 0,#000 16%)}
+.hstage.live .hs-shade{background:none}
+.hstage.live .hs-copy{max-width:31%}
+.hs-deco{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}
+.hstage.live .hs-deco{display:block}
+.hs-deco i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50% 50% 50% 0;background:var(--k);opacity:.75;animation:dfloat var(--t) ease-in-out infinite;animation-delay:var(--d);rotate:45deg;box-shadow:inset -3px -4px 0 #0002}
+.hs-deco i.st{border-radius:0;background:none;box-shadow:none;rotate:0deg;opacity:.9}
+.hs-deco i.st:before{content:"★";position:absolute;inset:0;font-size:var(--s);line-height:1;color:#ffe36b;text-shadow:0 2px 6px #0003}
+@keyframes dfloat{0%,100%{translate:0 0;scale:1}50%{translate:6px -18px;scale:1.12}}
+@media (max-width:760px){.hstage.live .hs-vid{left:0;width:100%;height:62%;object-position:42% 50%;-webkit-mask-image:linear-gradient(0deg,#0000 0,#000 22%);mask-image:linear-gradient(0deg,#0000 0,#000 22%)}.hstage.live .hs-copy{max-width:none}.hstage.live .hs-deco i{top:calc(55% + var(--y) * .4)}}
 .hs-shade{position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 94%,#000) 0,color-mix(in srgb,var(--c) 72%,#0000) 36%,#0000 60%);transition:background .6s;z-index:1}
 .hs-copy{position:absolute;left:clamp(20px,4vw,52px);top:7%;z-index:4;color:#fff;max-width:44%}
 .hs-kick{display:inline-block;background:#ffffff30;backdrop-filter:blur(6px);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
@@ -324,6 +339,7 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
  .hs-host.lina{height:50%}
  .hs-bunt{left:2%;bottom:auto;top:27%;height:22%}
  .hs-arrow{display:none}
+ .hs-vid{object-position:42% 50%}
  .picker{justify-content:flex-start;gap:10px;margin:0 -2vw 18px;padding-inline:2vw}
  .pot{width:96px}.pot .pface{width:70px;height:70px}
 }
@@ -1598,7 +1614,8 @@ function home() {
   h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1>${title}</h1><div class="nutpill">${nutSVG()}<b>${got} / ${all}</b><small>Nüsse in<br>Buntelos Backen</small></div></div>`);
   /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
   const stage = el("section", { class: "hstage" });
-  stage.innerHTML = `<div class="hs-art"><div class="hs-out"></div><div class="hs-col"></div></div><div class="hs-shade"></div>
+  stage.innerHTML = `<div class="hs-art"><div class="hs-out"></div><div class="hs-col"></div><video class="hs-vid" muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+    <div class="hs-deco" aria-hidden="true">${[[4,78,18,"#ff6b6b",5.2,0],[22,84,14,"#4dabf7",6.1,-2],[14,64,10,"#ffd43b",4.6,-1],[30,74,22,"st",5.8,-3],[6,16,16,"st",6.4,-1.5],[26,10,12,"#69db7c",5,-2.5]].map(([x, y, sz, k, t, d]) => `<i class="${k === "st" ? "st" : ""}" style="--x:${x}%;--y:${y}%;--s:${sz}px;--k:${k};--t:${t}s;--d:${d}s"></i>`).join("")}</div><div class="hs-shade"></div>
     <div class="hs-copy"><small class="hs-kick">Wer spielt heute mit dir?</small><h2 id="hsName"></h2><p id="hsWho"></p><div class="hs-nuts" id="hsNuts"></div>
       <button class="play" id="playBtn"><i>▶</i><span>Los geht's!</span></button></div>
     <button class="hs-bunt" id="greet" aria-label="Buntelo – tippen!"><img src="img/buntelo.webp" alt=""></button>
@@ -1634,6 +1651,10 @@ function home() {
     $("#playBtn span").textContent = wd.soon ? "Bald!" : "Los geht's!";
     host.querySelector("img").src = f.img; host.setAttribute("aria-label", `${f.name} und ${f.pet} – tippen!`);
     host.classList.toggle("lina", f.id === "lina");
+    const vid = stage.querySelector(".hs-vid"), live = !!HOME_LOOPS[f.id] && location.protocol !== "file:";
+    stage.classList.toggle("live", live); vid.getAnimations().forEach(a => a.cancel());
+    if (live) { if (!vid.src.endsWith(HOME_LOOPS[f.id])) vid.src = HOME_LOOPS[f.id]; vid.currentTime = 0; vid.play().catch(() => {}); }
+    else { vid.pause(); vid.removeAttribute("src"); vid.load(); }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     host.getAnimations().forEach(a => a.cancel()); col.getAnimations().forEach(a => a.cancel());
     if (still) { col.style.clipPath = "none"; }
@@ -1641,6 +1662,7 @@ function home() {
       host.animate([{ transform: "translateY(30%) scale(.6)", opacity: 0 }, { offset: .5, opacity: 0, transform: "translateY(30%) scale(.6)" }, { offset: .8, transform: "translateY(-6%) scale(1.05)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "ease-out" });
       col.style.clipPath = "";
       col.animate([{ clipPath: "circle(0% at 18% 78%)" }, { clipPath: "circle(140% at 18% 78%)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
+      if (live) vid.animate([{ clipPath: "circle(0% at 18% 78%)" }, { clipPath: "circle(140% at 18% 78%)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
       wand.getAnimations().forEach(a => a.cancel());
       wand.animate([{ left: "10%", top: "60%", opacity: 0, rotate: "-20deg" }, { offset: .1, opacity: 1 }, { left: "40%", top: "20%", rotate: "15deg" }, { left: "70%", top: "55%", rotate: "-10deg" }, { offset: .9, opacity: 1 }, { left: "88%", top: "15%", opacity: 0, rotate: "20deg" }], { duration: 1300, easing: "ease-in-out", fill: "forwards" });
       if (talk) fx("ok");
@@ -1652,6 +1674,7 @@ function home() {
   $("#hsPrev").onclick = () => { fx("tap"); pick(idx - 1, true); };
   $("#hsNext").onclick = () => { fx("tap"); pick(idx + 1, true); };
   $("#hsHost").onclick = () => { const wd = LIST[idx], hst = $("#hsHost"); fx("tap"); hst.classList.remove("hop"); void hst.offsetWidth; hst.classList.add("hop"); say(wd.soon ? "bald" : "f_" + wd.friend.id); };
+  stage.querySelector(".hs-art").onclick = () => { if (stage.classList.contains("live")) $("#hsHost").click(); };
   let x0 = null; stage.addEventListener("pointerdown", e => x0 = e.clientX);
   stage.addEventListener("pointerup", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 60 && !e.target.closest("button")) pick(idx + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
   document.onkeydown = e => { if (!stage.isConnected || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight") pick(idx + 1, true); if (e.key === "ArrowLeft") pick(idx - 1, true); };
@@ -1669,7 +1692,7 @@ function home() {
     if (sound) { fx("ptui"); say("ptui"); }
   }
   $("#greet").onclick = () => spit(true);
-  const timer = setInterval(() => { if (!stage.isConnected) return clearInterval(timer); if (!document.hidden) spit(false); }, 5200);
+  const timer = setInterval(() => { if (!stage.isConnected) return clearInterval(timer); if (!document.hidden && !stage.classList.contains("live")) spit(false); }, 5200);
 
   h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.25s"><h2>Oma Ellas Zauber-Malkasten</h2><p>Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein</p></div>`);
   h.append(malkasten());
@@ -1685,6 +1708,8 @@ function home() {
   $("#ver2").onclick = refreshApp;
   if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
 }
+/* real animated loops (made in Canva) for the home stage, per friend; missing ones fall back to the drawn scene */
+const HOME_LOOPS = { mila: "videos/home-mila.mp4" };
 /* Oma Ella's magic paint box: one compartment per world. Its friend moves in once all four nuts of that world are collected. */
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
 function malkasten() {
@@ -2292,7 +2317,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 23:03";
+const VERSION = "19.12.2026 23:15";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
