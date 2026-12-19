@@ -69,8 +69,10 @@ function makePuppet(o){
   const svg=el("svg",{width:W*o.px,height:H*o.px,viewBox:`0 0 ${W} ${H}`});
   wrap.style.width=W*o.px+"px";wrap.style.height=H*o.px+"px";
   const defs=el("defs",{},svg);
-  el("image",{href:o.src,width:W,height:H},svg);
-  const P={wrap,sh,svg,defs,x:0,y:0,s:1,rot:0,sx:1,sy:1,lift:0,px:o.px,W,H,lids:[],blink:0,nextBlink:1.5,lidBase:0,mouth:null,env:null,envT:0,talkLevel:0,cheek:0,cheekGs:[],flip:1,breath:Math.random()*6,extraY:0};
+  el("image",{href:o.body||o.src,width:W,height:H},svg);
+  const limbs={};
+  if(o.parts){for(const [n,q] of Object.entries(o.parts)){if(n.startsWith("foot")){const g=el("g",{},svg);el("image",{href:"rig/"+n+".webp",x:q.x,y:q.y,width:q.w,height:q.h},g);limbs[n]={g,q};}}}
+  const P={limbs,arm:0,armBase:0,waving:0,pump:0,walkPhase:0,walking:false,tuck:0,reach:0,wrap,sh,svg,defs,x:0,y:0,s:1,rot:0,sx:1,sy:1,lift:0,px:o.px,W,H,lids:[],blink:0,nextBlink:1.5,lidBase:0,mouth:null,env:null,envT:0,talkLevel:0,cheek:0,cheekGs:[],flip:1,breath:Math.random()*6,extraY:0};
   // Wangen (nur Buntelo)
   (o.cheeks||[]).forEach((c,i)=>{
     const mid=o.id+"cm"+i;
@@ -80,7 +82,7 @@ function makePuppet(o){
     el("ellipse",{cx:c.cx,cy:c.cy,rx:c.rx,ry:c.ry,fill:`url(#${mid}g)`},mask);
     const g=el("g",{mask:`url(#${mid})`},svg);
     const gi=el("g",{},g);
-    el("image",{href:o.src,width:W,height:H},gi);
+    el("image",{href:o.body||o.src,width:W,height:H},gi);
     // Maske muss mitwachsen: daher Maske auf äußerer g, Bild skaliert innen -> Maske auch skalieren
     P.cheekGs.push({g,gi,c,mask:mask.firstChild});
   });
@@ -107,6 +109,7 @@ function makePuppet(o){
     g.style.display="none";
     P.lids.push({g,up,lo,e});
   });
+  if(o.parts&&o.parts.armR){const q=o.parts.armR;const g=el("g",{},svg);el("image",{href:"rig/armR.webp",x:q.x,y:q.y,width:q.w,height:q.h},g);limbs.armR={g,q};}
   sh.style.width=o.shadowW+"px";sh.style.marginLeft=(-o.shadowW/2)+"px";
   wrap.appendChild(svg);
   $("#actors").appendChild(sh);$("#actors").appendChild(wrap);
@@ -131,6 +134,23 @@ function updatePuppet(P,dt){
   if(P.mouth){const v=P.talkLevel;setMouth(P,P.env?(v>=5?2:v>=2?1:0):(P.restMouth??2));}
   // Backen aufblasen
   P.cheekGs.forEach(({gi,c,mask})=>{const s=1+P.cheek*c.max;const tr=`translate(${c.ax} ${c.ay}) scale(${s}) translate(${-c.ax} ${-c.ay})`;gi.setAttribute("transform",tr);mask.setAttribute("transform",tr);});
+  // Gliedmaßen
+  if(P.limbs.armR){
+    const L=P.limbs,ph=P.walkPhase;
+    let a=P.armBase+Math.sin(P.breath*2.4)*2.5;
+    if(P.waving)a+=P.waving*(22+18*Math.sin(NOW*13));
+    if(P.pump)a+=P.pump*(8-20*Math.abs(Math.sin(NOW*9)));
+    if(P.walking)a+=Math.sin(ph)*12;
+    a+=P.tuck*30+P.reach*40;a=clamp(a,-12,55);
+    P.arm=lerp(P.arm,a,1-Math.exp(-18*dt));
+    const pv=L.armR.q.pivot;L.armR.g.setAttribute("transform",`rotate(${P.arm} ${pv[0]} ${pv[1]})`);
+    const foot=(k,phase,side)=>{const q=L[k].q,pv=q.pivot;let x=0,y=0,r=0;
+      if(P.walking){x=Math.cos(phase)*8;y=-Math.max(0,Math.sin(phase))*11;r=-Math.max(0,Math.sin(phase))*10*side;}
+      y-=P.tuck*10;r+=P.tuck*14*side;
+      L[k].g.setAttribute("transform",`translate(${x} ${y}) rotate(${r} ${pv[0]} ${pv[1]})`);};
+    foot("footL",ph,-1);foot("footR",ph+Math.PI,1);
+    P.extraY=P.walking?-Math.abs(Math.sin(ph))*6*P.s:0;
+  }
   // Atmen + Transform
   P.breath+=dt;
   const br=1+Math.sin(P.breath*2.4)*0.012;
@@ -144,7 +164,7 @@ function updatePuppet(P,dt){
 }
 
 /* ---------------- Buntelo ---------------- */
-const B=makePuppet({id:"buntelo",src:"buntelo.webp",w:364,h:520,px:0.5,shadowW:165,
+const B=makePuppet({id:"buntelo",src:"buntelo.webp",body:"rig/body.webp",parts:{"armR":{"x":315.0,"y":295.5,"w":49.0,"h":101.0,"pivot":[346,386]},"footL":{"x":54.0,"y":481.0,"w":110.5,"h":39.0,"pivot":[110,505]},"footR":{"x":235.0,"y":476.0,"w":109.0,"h":38.5,"pivot":[292,500]}},w:364,h:520,px:0.5,shadowW:165,
   lidColor:["#f2ad2e","#f5b739","#e59a25"],lashColor:"#3a1a08",
   eyes:[{cx:141,cy:164,rx:31,ry:25,rot:-8,up:"#f4a92c",lo:"#f8b48e"},{cx:239,cy:131,rx:24,ry:25,rot:0,up:"#fbc448",lo:"#fbe8d2"}],
   cheeks:[{cx:300,cy:222,rx:72,ry:80,ax:248,ay:205,max:.2},{cx:92,cy:238,rx:58,ry:62,ax:150,ay:230,max:.1}],
@@ -188,10 +208,19 @@ async function squash(P,amt,dur){await tween(dur*.4,t=>{P.sy=1-amt*t;P.sx=1+amt*
 async function hop(P,x2,y2,height,dur,dustOn=true){
   const x1=P.x,y1=P.y,s1=P.s,s2=depth(y2);
   await tween(.12,t=>{P.sy=1-.14*t;P.sx=1+.1*t;},ease.out);
-  await tween(dur,t=>{P.x=lerp(x1,x2,t);P.y=lerp(y1,y2,t);P.s=lerp(s1,s2,t);P.lift=Math.sin(Math.PI*t)*height;const st=Math.sin(Math.PI*t);P.sy=1+.12*(1-Math.abs(1-2*t))-.0*st;P.sx=1-.07*(1-Math.abs(1-2*t));P.rot=(x2>x1?1:-1)*8*Math.cos(Math.PI*t);});
+  await tween(dur,t=>{P.x=lerp(x1,x2,t);P.y=lerp(y1,y2,t);P.s=lerp(s1,s2,t);P.lift=Math.sin(Math.PI*t)*height;const st=Math.sin(Math.PI*t);P.sy=1+.12*(1-Math.abs(1-2*t))-.0*st;P.sx=1-.07*(1-Math.abs(1-2*t));P.rot=(x2>x1?1:-1)*8*Math.cos(Math.PI*t);P.tuck=Math.sin(Math.PI*t);});P.tuck=0;
   P.lift=0;P.rot=0;if(dustOn)dust(x2,y2,P.s);
   await tween(.16,t=>{P.sy=1-.16*Math.sin(Math.PI*t);P.sx=1+.12*Math.sin(Math.PI*t);});
   P.sx=P.sy=1;
+}
+async function walk(P,x2,y2,speed=260){
+  const x1=P.x,y1=P.y,s1=P.s,s2=depth(y2),d=Math.hypot(x2-x1,y2-y1);if(d<2)return;
+  if(Math.abs(x2-x1)>4)P.flip=x2>x1?1:-1;
+  P.walking=true;const ph0=P.walkPhase;
+  await tween(d/speed,t=>{P.x=lerp(x1,x2,t);P.y=lerp(y1,y2,t);P.s=lerp(s1,s2,t);P.walkPhase=ph0+t*d/(32*P.s)*Math.PI/1.6;P.rot=Math.sin(P.walkPhase)*3;});
+  // Schritt sauber beenden
+  const ph=P.walkPhase,tgt=Math.ceil(ph/Math.PI)*Math.PI;await tween(.15,t=>{P.walkPhase=lerp(ph,tgt,t);});
+  P.walking=false;P.rot=0;
 }
 function depth(y){return clamp(0.62+(y-450)/(860-450)*0.38,0.55,1.12);} // Perspektive
 
@@ -245,13 +274,13 @@ async function climbAndSlide(){
   busy=true;
   camTo(1080,600,1.35,1.6);
   // zur Leiter
-  if(Math.abs(B.x-880)>40||Math.abs(B.y-815)>30){const n=Math.max(1,Math.round(Math.hypot(880-B.x,815-B.y)/170));const x0=B.x,y0=B.y;for(let i=1;i<=n;i++)await hop(B,lerp(x0,880,i/n),lerp(y0,815,i/n),70,.38);}
+  await walk(B,880,815,300);
   // klettern
   const rungs=[[905,760],[928,705],[950,650],[972,595],[993,540],[1012,488],[1030,458]];
-  for(let ri=0;ri<rungs.length;ri++){const [x,y]=rungs[ri];const x0=B.x,y0=B.y,s0=B.s;await tween(.26,t=>{B.x=lerp(x0,x,t);B.y=lerp(y0,y,ease.io(t));B.s=lerp(s0,depth(y),t);B.rot=Math.sin(t*Math.PI)*6*(ri%2?1:-1);B.sy=1+.06*Math.sin(t*Math.PI);});}
-  B.rot=0;B.hideShadow=false;
+  for(let ri=0;ri<rungs.length;ri++){const [x,y]=rungs[ri];const x0=B.x,y0=B.y,s0=B.s;B.walkPhase+=Math.PI;B.walking=true;await tween(.26,t=>{B.reach=ri%2?.4+.6*Math.sin(t*Math.PI):.4;B.x=lerp(x0,x,t);B.y=lerp(y0,y,ease.io(t));B.s=lerp(s0,depth(y),t);B.rot=Math.sin(t*Math.PI)*6*(ri%2?1:-1);B.sy=1+.06*Math.sin(t*Math.PI);});}
+  B.rot=0;B.hideShadow=false;B.walking=false;B.reach=0;
   // oben laufen
-  await hop(B,1090,454,30,.3,false);await hop(B,1150,452,30,.3,false);
+  await walk(B,1150,452,200);B.flip=1;
   sparkle(1150,330);
   await squash(B,.12,.35);
   // rutschen
@@ -261,17 +290,17 @@ async function climbAndSlide(){
     const p=catmull(SLIDE,t);const dx=p[0]-prev[0],dy=p[1]-prev[1];prev=p;
     B.x=p[0];B.y=p[1];B.s=depth(p[1]);B.flip=dx<0?-1:1;
     B.rot=clamp(Math.atan2(dy,Math.abs(dx)+.001)*57.3*.35,-18,18)*B.flip;
-    B.sy=.9;B.sx=1.08;B.cheek=.25;
+    B.sy=.9;B.sx=1.08;B.cheek=.25;B.armBase=50;B.tuck=.6;
     if(t-lastLine>.06&&t>.05){lastLine=t;speedLines(B,Math.atan2(dy,dx)*57.3);}
     camTo(lerp(1150,1150,t),lerp(560,700,t),1.35,3);
   },t=>t<.15?t*t/.15*.5/.5*.5:(.075+(t-.15)*(.925/.85)));
   // Absprung ins Gras
-  B.hideShadow=false;B.cheek=0;B.flip=-1;B.rot=0;
+  B.hideShadow=false;B.cheek=0;B.flip=-1;B.rot=0;B.armBase=0;B.tuck=0;
   camTo(900,720,1.2,2);
   await hop(B,960,850,150,.7);
   B.flip=1;
   starBurst(960,760,22);
-  await squash(B,.22,.45);
+  B.waving=1;await squash(B,.22,.45);
   busy=false;
 }
 
@@ -287,10 +316,10 @@ async function backenTrick(){
   const nut=makeNut();const sx=B.x+(B.flip>0?30:-30)*B.s,sy=B.y-200*B.s;const tx=L.x+70,ty=L.y-6;
   B.restMouth=2;
   tween(.18,t=>{B.cheek=1-t;},ease.out);squash(B,.15,.3);
-  sparkle(sx,sy);
+  sparkle(sx,sy);B.armBase=40;
   await tween(.85,t=>{const x=lerp(sx,tx,t),y=lerp(sy,ty,t)-Math.sin(Math.PI*t)*220;nut.setAttribute("transform",`translate(${x} ${y}) rotate(${t*540}) scale(${lerp(.7,1,t)})`);});
   await tween(.35,t=>{nut.setAttribute("transform",`translate(${tx+16*t} ${ty-Math.sin(Math.PI*t)*40}) rotate(${540+t*90})`);});
-  sparkle(tx+16,ty-30);
+  sparkle(tx+16,ty-30);B.armBase=0;
   return nut;
 }
 async function story(){
@@ -298,14 +327,14 @@ async function story(){
   fx.querySelectorAll("g").forEach(g=>g.remove());
   // Startpositionen
   L.x=250;L.y=1000;L.s=1;L.flip=1;
-  B.x=-150;B.y=870;B.s=depth(870);B.flip=1;B.cheek=0;B.restMouth=2;B.lift=0;B.rot=0;B.hideShadow=false;
+  B.x=-160;B.y=870;B.s=depth(870);B.flip=1;B.cheek=0;B.restMouth=2;B.lift=0;B.rot=0;B.hideShadow=false;B.walking=false;B.reach=0;
   cam.x=cam.tx=960;cam.y=cam.ty=560;cam.z=cam.tz=1.0;
   await sleep(500);
   camTo(520,760,1.3,1.1);
-  for(const x of [140,380,620])await hop(B,x,870,90,.42);
+  await walk(B,520,870,330);await hop(B,620,870,80,.42);
   await sleep(150);
   await squash(B,.1,.3);
-  await say(B,"d_hallo","Hallo! Ich bin Buntelo!");
+  B.waving=1;await say(B,"d_hallo","Hallo! Ich bin Buntelo!");B.waving=0;
   await sleep(250);
   await say(B,"d_backen","Schau mal, was ich in meinen Backen habe!");
   await backenTrick();
@@ -318,16 +347,16 @@ async function story(){
   await say(L,"d_lina","Buntelo, traust du dich auf die Rutsche?");
   await squash(B,.1,.3);
   camTo(700,720,1.35,2);
-  await say(B,"d_quiek","Quiek, quiek – ich schaff das!");
+  B.pump=1;await say(B,"d_quiek","Quiek, quiek – ich schaff das!");B.pump=0;
   await climbAndSlide();
-  await say(B,"d_juhu","Juhuuu! Nochmal!");
+  await say(B,"d_juhu","Juhuuu! Nochmal!");B.waving=0;
   camTo(960,600,1.05,1);
   busy=false;$("#again").style.display="block";$("#hint").style.display="block";
 }
 /* Antippen */
-$("#buntelo").addEventListener("pointerdown",async e=>{e.stopPropagation();if(busy)return;busy=true;squash(B,.18,.4);await tween(.3,t=>B.cheek=t,ease.out);await say(B,"d_kitzel","Hihi! Das kitzelt!");await tween(.2,t=>B.cheek=1-t);busy=false;});
+$("#buntelo").addEventListener("pointerdown",async e=>{e.stopPropagation();if(busy)return;busy=true;squash(B,.18,.4);await tween(.3,t=>B.cheek=t,ease.out);B.walking=true;const kt=setInterval(()=>B.walkPhase+=.9,40);B.waving=.6;await say(B,"d_kitzel","Hihi! Das kitzelt!");clearInterval(kt);B.walking=false;B.waving=0;await tween(.2,t=>B.cheek=1-t);busy=false;});
 $("#lina").addEventListener("pointerdown",async e=>{e.stopPropagation();if(busy)return;busy=true;hop(L,L.x,L.y,70,.45,false);await say(L,"d_lina_lacht","Hihi, Buntelo!");busy=false;});
-$("#view").addEventListener("pointerdown",async e=>{if(busy)return;const r=$("#bg").getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1920,y=(e.clientY-r.top)/r.height*1084;if(x>1080&&x<1360&&y>380&&y<780){await say(B,"d_quiek","Quiek, quiek – ich schaff das!");await climbAndSlide();await say(B,"d_juhu","Juhuuu! Nochmal!");camTo(960,600,1.05,1);}});
+$("#view").addEventListener("pointerdown",async e=>{if(busy)return;const r=$("#bg").getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1920,y=(e.clientY-r.top)/r.height*1084;if(x>1080&&x<1360&&y>380&&y<780){B.pump=1;await say(B,"d_quiek","Quiek, quiek – ich schaff das!");B.pump=0;await climbAndSlide();await say(B,"d_juhu","Juhuuu! Nochmal!");B.waving=0;camTo(960,600,1.05,1);}});
 $("#again").addEventListener("click",()=>{if(!busy)story();});
 $("#start").addEventListener("click",()=>{$("#start").remove();Object.keys(window.LIPS).forEach(id=>{AUD[id]=new Audio("audio/"+id+".mp3");AUD[id].preload="auto";});story();});
 // Vorschau-Stand vor dem Start
