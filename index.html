@@ -374,6 +374,22 @@ svg.flick{animation:flickback .5s}
 #bunt.roam{transition:left 1.3s ease-in-out,bottom 1.3s ease-in-out,width 1.3s ease-in-out,opacity .5s,transform .4s}
 #bunt.swing{animation:swing 1.2s ease-in-out infinite alternate;transform-origin:50% -60%}
 @keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.vstage{background:#000;aspect-ratio:1280/732}
+.vstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.vq{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#2a1d4acc;padding:2.5%}
+.vq.on{display:flex}
+.vqbox{background:#fff8ec;border-radius:22px;padding:1.6% 2.4% 2.4%;width:100%;max-width:920px;box-shadow:0 6px 0 var(--line)}
+.vqhead{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:1.6%}
+.vqhead img{width:clamp(40px,8vw,84px)}
+.vqt{font-size:clamp(15px,2.8vw,28px);font-weight:600;color:var(--ink)}
+.vqpics{display:flex;gap:3%;justify-content:center}
+.vqpics button{flex:1;max-width:260px;border:4px solid var(--line);border-radius:18px;background:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink);transition:transform .2s}
+.vqpics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.vqpics span{display:block;padding:3px 4px;font-size:clamp(12px,2.1vw,21px);font-weight:600}
+.vqpics .ok{border-color:#2e9e5b;background:#dbfbf0;transform:scale(1.06)}
+.vqpics .no{border-color:#e53935;animation:shake .5s}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;font-size:clamp(34px,6vw,56px);width:clamp(80px,14vw,120px);aspect-ratio:1;border-radius:50%;border:0;background:#ffcf2e;color:var(--ink);box-shadow:0 6px 0 var(--line);cursor:pointer}
+.vplay.on{display:block}
 .wordpop{font-size:clamp(26px,5vw,60px)!important;color:#ffd43b;animation-duration:1.9s!important}
 .locke{position:absolute;left:91.5%;top:57%;width:5%;z-index:3;animation:peek .6s ease-out both}
 .locke.wiggle{animation:wig .25s ease-in-out 4 alternate}
@@ -662,6 +678,11 @@ Object.assign(LINES, {
   ps_3: "Dann geht es zur Schaukel. Mimi will schaukeln, aber sie hat Angst, so hoch zu fliegen. Was sagt Buntelo zu Mimi?",
   ps_angsthase: "Oh, das macht Mimi traurig. Was hilft ihr wirklich?",
   ps_4: "Buntelo schubst ganz sanft. Hoch, runter, hoch, runter. Mimi lacht: Das macht Spaß! Und weil alle so schön gespielt haben, spuckt Buntelo für jeden eine Nuss aus: Ptui, ptui, ptui! Quiek, quiek – ich schaff das!",
+  vf_q1: "Wo bin ich durchgekrabbelt? Tipp auf das richtige Bild!",
+  vf_ok1: "Richtig! Ich bin durch den Tunnel gekrabbelt!",
+  vf_q2: "Und wo war meine Nuss? Tipp auf das richtige Bild!",
+  vf_ok2: "Genau! Die Nuss war in der Sandkiste!",
+  vf_nochmal: "Hmm, nein. Schau noch einmal genau!",
   geschafft_a: "Du hast alles auf dem Abenteuer-Spielplatz geschafft! Meine Backen sind voll. Danke!"
 });
 
@@ -1194,6 +1215,53 @@ const spielSVG = (mode, store) => sceneSVG(SPIELPLATZ, SPIEL_DECO, mode, store |
 const LOCKE = `<svg viewBox="0 0 60 50"><path d="M12 46C2 26 16 6 34 10c14 3 14 22 2 22-8 0-9-10-2-10" fill="none" stroke="#3a2a55" stroke-width="14" stroke-linecap="round"/><path d="M12 46C2 26 16 6 34 10c14 3 14 22 2 22-8 0-9-10-2-10" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round"/></svg>`;
 
 /* film: „Der weiße Spielplatz" */
+/* ---------- real cartoon films (Canva clips) with Mitmach-Pausen; falls back to the drawn episode ---------- */
+const VF_PIC = { rutsche: ["img/vf_rutsche.webp", "die Rutsche"], tunnel: ["img/vf_tunnel.webp", "der Tunnel"], sand: ["img/vf_sand.webp", "die Sandkiste"] };
+const SPIEL_FILM = { title: "🎬 Der weiße Spielplatz", poster: "img/vf_poster.webp", steps: [
+  { v: "videos/a1-spielplatz.mp4" }, { v: "videos/a2-tunnel.mp4" },
+  { q: "vf_q1", ok: "vf_ok1", right: "tunnel", pics: ["rutsche", "tunnel", "sand"] },
+  { v: "videos/a3-sandkiste.mp4" },
+  { q: "vf_q2", ok: "vf_ok2", right: "sand", pics: ["tunnel", "sand", "rutsche"] },
+  { v: "videos/a4-busch.mp4" }] };
+async function videoFilm(F, fallback) {
+  if (location.protocol === "file:") return fallback();          // offline single file: no videos inside
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  P.append(titlebar(F.title, leave));
+  const st = el("div", { class: "stage vstage" }, `<video playsinline preload="auto" poster="${F.poster}"></video><div class="vq"></div><button class="vplay" aria-label="Abspielen">▶</button>`);
+  P.append(st);
+  const ctr = el("div", { class: "controls" }), pauseB = el("button", {}, "⏸ Pause"), skip = el("button", {}, "⏭ Zum Spiel");
+  ctr.append(pauseB, skip); P.append(ctr);
+  const v = st.querySelector("video"), q = st.querySelector(".vq"), big = st.querySelector(".vplay");
+  const alive = () => my === run && $("#play").classList.contains("on");
+  v.muted = !S.sound;
+  pauseB.onclick = () => { if (q.classList.contains("on")) return; if (v.paused) { v.play().catch(() => {}); pauseB.textContent = "⏸ Pause"; } else { v.pause(); pauseB.textContent = "▶ Weiter"; } };
+  skip.onclick = () => { run++; v.pause(); stopVoice(); finishStation(); };
+  big.onclick = () => { big.classList.remove("on"); v.play().catch(() => {}); };
+  const clip = src => new Promise((res, rej) => {
+    v.onended = () => res(); v.onerror = () => rej(0);
+    v.src = src; big.classList.remove("on"); pauseB.textContent = "⏸ Pause";
+    v.play().catch(e => { if (e && e.name === "NotAllowedError") big.classList.add("on"); });
+  });
+  const ask = s => new Promise(res => {
+    q.innerHTML = `<div class="vqbox"><div class="vqhead"><img src="img/buntelo.webp" alt="Buntelo"><div class="vqt">${LINES[s.q]}</div></div><div class="vqpics">${s.pics.map(p => `<button data-p="${p}"><img src="${VF_PIC[p][0]}" alt=""><span>${VF_PIC[p][1]}</span></button>`).join("")}</div></div>`;
+    q.classList.add("on"); say(s.q);
+    let done = false;
+    q.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      if (done || !alive()) return;
+      if (b.dataset.p === s.right) {
+        done = true; b.classList.add("ok"); fx("mampf");
+        await say(s.ok); if (!alive()) return; q.classList.remove("on"); res();
+      } else { b.classList.add("no"); fx("tap"); setTimeout(() => b.classList.remove("no"), 600); say("vf_nochmal"); }
+    });
+  });
+  for (const [i, s] of F.steps.entries()) {
+    if (!alive()) return;
+    if (s.v) { try { await clip(s.v); } catch (e) { if (i === 0) { if (alive()) fallback(); return; } } }
+    else await ask(s);
+  }
+  if (alive()) finishStation();
+}
+
 async function spielEpisode() {
   const K = stageKit("🎬 Der weiße Spielplatz", spielSVG("colour"));
   const { st, svg, bunt, line, wait, cheekAt, pop } = K;
@@ -1379,7 +1447,7 @@ const WORLDS = [
     scene: spielSVG, malen: ["amalen_start", "amalen_tipp", "amalen_fertig"],
     print: "Male den Abenteuer-Spielplatz an: die Rutsche, die Schaukel, den Tunnel und den Sandkasten – und male Buntelos Nüsse dazu: eine auf, eine unter und eine hinter etwas!",
     stations: [
-      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der weiße Spielplatz", min: 3, goal: "Zuhören, Lagewörter erleben: auf, runter, durch, in, hinter", run: () => spielEpisode(), pic: () => spielSVG("colour") },
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der weiße Spielplatz", min: 3, goal: "Zuhören, Lagewörter erleben: auf, runter, durch, in, hinter", run: () => videoFilm(SPIEL_FILM, spielEpisode), pic: () => spielSVG("colour") },
       { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Nuss-Versteck", min: 5, goal: "Lagewörter verstehen: auf, unter, neben, hinter, in", run: () => versteckGame(), pic: () => versteckSVG("bank", ["auf", "unter", "hinter"]) },
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Spielplatz an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => spielSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Wer rutscht zuerst?", min: 4, goal: "Abwechseln, warten können, andere ermutigen", run: () => spielStory(), pic: () => tilesRow([thing("maus", "#b8b8c8"), thing("herz", "rot"), thing("nuss", "#c98a4b")]) }
@@ -1399,7 +1467,7 @@ const isDone = (w, s) => !!S.done[doneKey(w, s)];
 let cur = { world: "garten", station: null };
 
 /* ---------------- screens ---------------- */
-function show(id) { stopVoice(); document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
+function show(id) { stopVoice(); document.querySelectorAll("video").forEach(v => v.pause()); document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
 function back(fn) { const b = el("button", { class: "icon", "aria-label": "Zurück" }, "↩"); b.onclick = fn; return b; }
 function titlebar(title, onBack, extra = "") { const t = el("div", { class: "titlebar" }, `<h1>${title}</h1>${extra}`); if (onBack) t.prepend(back(onBack)); return t; }
 
@@ -2097,7 +2165,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 17:26";
+const VERSION = "19.12.2026 22:02";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
