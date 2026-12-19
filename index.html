@@ -285,7 +285,7 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .hstage.live .hs-art{cursor:pointer}
 .hstage.live{background:radial-gradient(circle at 8% 20%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
 .hstage.live .hs-out,.hstage.live .hs-col{display:none}
-.hstage.live .hs-vid{left:28%;width:72%;object-position:62% 50%;-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 16%);mask-image:linear-gradient(90deg,#0000 0,#000 16%)}
+.hstage.live .hs-vid{left:28%;width:72%;object-position:var(--vpos,50% 50%);-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 16%);mask-image:linear-gradient(90deg,#0000 0,#000 16%)}
 .hstage.live .hs-shade{background:none}
 .hstage.live .hs-copy{max-width:31%}
 .hs-deco{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}
@@ -294,7 +294,7 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .hs-deco i.st{border-radius:0;background:none;box-shadow:none;rotate:0deg;opacity:.9}
 .hs-deco i.st:before{content:"★";position:absolute;inset:0;font-size:var(--s);line-height:1;color:#ffe36b;text-shadow:0 2px 6px #0003}
 @keyframes dfloat{0%,100%{translate:0 0;scale:1}50%{translate:6px -18px;scale:1.12}}
-@media (max-width:760px){.hstage.live .hs-vid{left:0;width:100%;height:62%;object-position:42% 50%;-webkit-mask-image:linear-gradient(0deg,#0000 0,#000 22%);mask-image:linear-gradient(0deg,#0000 0,#000 22%)}.hstage.live .hs-copy{max-width:none}.hstage.live .hs-deco i{top:calc(55% + var(--y) * .4)}}
+@media (max-width:760px){.hstage.live .hs-vid{left:0;width:100%;height:62%;object-position:var(--vmpos,50% 50%);-webkit-mask-image:linear-gradient(0deg,#0000 0,#000 22%);mask-image:linear-gradient(0deg,#0000 0,#000 22%)}.hstage.live .hs-copy{max-width:none}.hstage.live .hs-deco i{top:calc(55% + var(--y) * .4)}}
 .hs-shade{position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 94%,#000) 0,color-mix(in srgb,var(--c) 72%,#0000) 36%,#0000 60%);transition:background .6s;z-index:1}
 .hs-copy{position:absolute;left:clamp(20px,4vw,52px);top:7%;z-index:4;color:#fff;max-width:44%}
 .hs-kick{display:inline-block;background:#ffffff30;backdrop-filter:blur(6px);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
@@ -339,7 +339,7 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
  .hs-host.lina{height:50%}
  .hs-bunt{left:2%;bottom:auto;top:27%;height:22%}
  .hs-arrow{display:none}
- .hs-vid{object-position:42% 50%}
+
  .picker{justify-content:flex-start;gap:10px;margin:0 -2vw 18px;padding-inline:2vw}
  .pot{width:96px}.pot .pface{width:70px;height:70px}
 }
@@ -1653,7 +1653,7 @@ function home() {
     host.classList.toggle("lina", f.id === "lina");
     const vid = stage.querySelector(".hs-vid"), live = !!HOME_LOOPS[f.id] && location.protocol !== "file:";
     stage.classList.toggle("live", live); vid.getAnimations().forEach(a => a.cancel());
-    if (live) { if (!vid.src.endsWith(HOME_LOOPS[f.id])) vid.src = HOME_LOOPS[f.id]; vid.currentTime = 0; vid.play().catch(() => {}); }
+    if (live) { const L = HOME_LOOPS[f.id]; stage.style.setProperty("--vpos", L.pos); stage.style.setProperty("--vmpos", L.mpos); if (!vid.src.endsWith(L.src)) vid.src = L.src; vid.currentTime = 0; vid.play().catch(() => {}); }
     else { vid.pause(); vid.removeAttribute("src"); vid.load(); }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     host.getAnimations().forEach(a => a.cancel()); col.getAnimations().forEach(a => a.cancel());
@@ -1709,7 +1709,10 @@ function home() {
   if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
 }
 /* real animated loops (made in Canva) for the home stage, per friend; missing ones fall back to the drawn scene */
-const HOME_LOOPS = { mila: "videos/home-mila.mp4" };
+const HOME_LOOPS = {
+  mila: { src: "videos/home-mila.mp4", pos: "62% 50%", mpos: "42% 50%" },
+  theo: { src: "videos/home-theo.mp4", pos: "14% 50%", mpos: "33% 50%" }
+};
 /* Oma Ella's magic paint box: one compartment per world. Its friend moves in once all four nuts of that world are collected. */
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
 function malkasten() {
@@ -2317,7 +2320,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 23:15";
+const VERSION = "19.12.2026 23:19";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
