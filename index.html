@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Buntelo-Welt</title>
+<meta name="claude:search" content="Eine bunte Lernwelt für Kinder von 3 bis 6 Jahren mit dem Hamster Buntelo und seiner Freundin Lina. Auf einer gemalten Karte öffnet das Kind Welten wie den Garten der Farben, den Buchstaben-Wald, die Zahlen-Stadt und die Rätselburg; jede hat einen kurzen Film, ein Spiel, ein Ausmalbild und eine Mitmach-Geschichte. Kinderspiel, Lernspiel, Vorschule.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a4ee6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buntelo">
+<style>
+:root{--ink:#3a2a55;--paper:#fff8ec;--line:#e9dcc6;--violet:#6a3fd6;--rot:#e53935;--gelb:#ffcf2e;--blau:#3d9be9;--gruen:#4caf50}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:700 18px/1.45 "Trebuchet MS","Segoe UI",Arial,sans-serif}
+body{background-image:radial-gradient(#00000008 1px,transparent 1px);background-size:6px 6px}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid #fff;border-radius:24px;background:#fff;padding:10px 18px;box-shadow:0 5px 0 var(--line),0 8px 18px #3a2a5514;transition:transform .15s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+button:focus-visible{outline:4px solid #1d6fd1;outline-offset:2px}
+.big{font-size:22px;padding:14px 26px;background:var(--violet);color:#fff;border-color:#8a66f2;box-shadow:0 6px 0 #4520a4}
+.icon{width:58px;height:58px;padding:0;border-radius:50%;font-size:28px;display:inline-grid;place-items:center}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(1180px,96vw);margin:auto;padding:12px 0}
+.logo{display:flex;align-items:center;gap:8px;font:900 36px Arial;letter-spacing:-1px}
+.logo img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;background:#fff}
+.logo span:nth-child(2){color:#713cdc}.logo span:nth-child(3){color:#ea477c}.logo span:nth-child(4){color:#079b91}.logo span:nth-child(5){color:#fa8912}.logo span:nth-child(6){color:#7544e4}.logo span:nth-child(7){color:#ef477c}.logo span:nth-child(8){color:#049fc0}
+.tools{display:flex;gap:10px}
+main{width:min(1180px,96vw);margin:auto;padding-bottom:40px}
+.screen{display:none}.screen.on{display:block;animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+
+/* home */
+.welcome{display:flex;align-items:center;gap:16px;background:#fff;border-radius:30px;padding:10px 20px;box-shadow:0 6px 0 var(--line)}
+.welcome img{height:120px;cursor:pointer;transform-origin:50% 90%}
+.wave{animation:wave 1.4s ease-in-out 2}
+@keyframes wave{25%{transform:rotate(-7deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+.bubble{flex:1;background:#fff4c9;border-radius:22px;padding:12px 18px;position:relative;font-size:20px}
+.bubble:before{content:"";position:absolute;left:-14px;top:42%;border:9px solid transparent;border-right:14px solid #fff4c9}
+.map{position:relative;margin:18px 0;border-radius:34px;overflow:hidden;box-shadow:0 7px 0 #d9c39a;aspect-ratio:2;background:url(img/welt.webp) center/cover}
+.spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;box-shadow:none;padding:0}
+.spot b{background:#fff;border-radius:30px;padding:6px 16px;box-shadow:0 4px 0 var(--c);border:3px solid #fff;font-size:clamp(14px,1.6vw,21px);white-space:nowrap}
+.spot.open b{background:var(--c);color:#fff;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.spot.locked b{opacity:.82}
+.spot.locked b:after{content:" · bald"}
+.doors{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.door{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;border-radius:26px;background:var(--bg);border-color:#fff;box-shadow:0 6px 0 var(--sh)}
+.door i{font-style:normal;font-size:44px;line-height:1.1}
+.door small{font-size:14px;opacity:.75}
+
+/* lists / world */
+.titlebar{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.titlebar h1{margin:0;font-size:clamp(22px,3vw,32px);flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:26px;text-align:left}
+.tile .pic{aspect-ratio:16/10;background:#e9f6ff;display:grid;place-items:center;overflow:hidden}
+.tile .pic svg{width:100%;height:100%}
+.tile .txt{padding:10px 14px 14px}
+.tile .tag{font-size:13px;opacity:.7}
+.tile .done{float:right}
+.path{display:flex;align-items:center;justify-content:center;gap:0;margin:8px 0 18px;flex-wrap:wrap}
+.path .st{display:flex;flex-direction:column;align-items:center;width:150px}
+.path .st button{width:96px;height:96px;border-radius:50%;font-size:42px;padding:0}
+.path .st.done button{background:#d7f7e4}
+.path .st.next button{background:#fff0b8;animation:pulse 1.6s infinite}
+.path .st span{font-size:15px;margin-top:6px;text-align:center}
+.path .dash{width:40px;border-top:5px dotted #d4bf98;margin-bottom:34px}
+.pass{display:flex;align-items:center;gap:10px;justify-content:center;font-size:16px}
+.pass svg{width:34px;height:34px}
+.intro{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:18px}.intro img{height:200px}.intro .bubble{flex:0 1 520px}
+
+/* stage (episode / game) */
+.stage{position:relative;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 7px 0 var(--line);aspect-ratio:12/7;user-select:none}
+.stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.region{transition:fill 1.1s ease}
+.actor{position:absolute;bottom:3%;transition:left 1.6s ease-in-out,transform .4s;pointer-events:none}
+.actor img{width:100%;display:block}
+#bunt{width:19%;left:22%}
+#lina{width:13.5%;left:3%}
+.cheek{position:absolute;border-radius:50%;opacity:0;transform:scale(.3);transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s;mix-blend-mode:multiply}
+.cheek.full{opacity:.55;transform:scale(1)}
+.say{position:absolute;left:50%;top:3%;transform:translateX(-50%);max-width:88%;background:#fffef8ee;border-radius:20px;padding:8px 16px;font-size:clamp(15px,2.1vw,24px);box-shadow:0 4px 0 #0000001a;text-align:center;opacity:0;transition:opacity .25s}
+.say.on{opacity:1}
+.say b{color:var(--violet)}
+.pop{position:absolute;font:900 clamp(18px,3vw,36px) Arial;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke;pointer-events:none;animation:popup 1.2s ease-out forwards}
+@keyframes popup{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.orb{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px #fff;transition:left .9s ease-in-out,top .9s ease-in-out,transform .9s;pointer-events:none;z-index:4}
+.wand{position:absolute;left:12%;bottom:30%;width:7%;transform:rotate(-30deg);transition:transform .3s}
+.wand.zap{transform:rotate(-30deg) scale(1.25)}
+.controls{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.sparkle{position:absolute;width:3%;aspect-ratio:1;pointer-events:none;animation:spark .9s ease-out forwards}
+@keyframes spark{from{transform:scale(0) rotate(0)}60%{transform:scale(1.3) rotate(90deg)}to{transform:scale(0) rotate(180deg);opacity:0}}
+
+.ltr{position:absolute;width:6%;aspect-ratio:1;display:grid;place-items:center;background:#fff;border:4px solid var(--c);color:var(--c);border-radius:22%;font:900 clamp(18px,3.6vw,44px) "Arial Black",Arial,sans-serif;box-shadow:0 0 16px #fff,0 4px 0 #0002;transition:left .9s ease-in-out,top .9s ease-in-out,transform .9s,opacity .3s;z-index:4;pointer-events:none;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+svg text.dance{transform-box:fill-box;transform-origin:50% 100%;animation:dance .7s ease-in-out 4}
+@keyframes dance{30%{transform:translateY(-14px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}
+
+.nutfly{position:absolute;width:3.5%;aspect-ratio:1;transition:left .7s ease-in-out,top .7s ease-in-out,transform .7s;z-index:4;pointer-events:none}
+.gb .buddy .count{position:absolute;left:-6px;top:4px;min-width:44px;height:44px;border-radius:22px;background:#fff;border:4px solid #c98a4b;display:grid;place-items:center;font:900 24px Arial;color:var(--ink)}
+.gb .buddy .count:empty{display:none}
+#nbuddy{cursor:pointer}
+.ask .hicon{width:84px;flex:none}
+.field.nuts{grid-template-columns:repeat(6,1fr)!important;max-width:560px}
+.field.nuts .thing{padding:8px}
+
+.obj{position:absolute;width:9%;aspect-ratio:1;transition:left .8s ease-in-out,top .8s ease-in-out,transform .8s;z-index:4;pointer-events:none;filter:drop-shadow(0 0 10px #fff)}
+svg .open-l,svg .open-r{transform-box:fill-box;transition:transform 1.4s ease-in-out}
+svg .open-l{transform-origin:0 50%;transform:scaleX(.08)}
+svg .open-r{transform-origin:100% 50%;transform:scaleX(.08)}
+svg .wave-flag{transform-box:fill-box;transform-origin:0 50%;animation:flag .8s ease-in-out infinite alternate}
+@keyframes flag{to{transform:skewY(-8deg) scaleX(.9)}}
+.shadow svg g{filter:brightness(0)}
+.ask.riddle{display:flex;align-items:center;gap:12px}
+.ask.riddle>div{width:120px;flex:none}
+.thing.right{background:#d7f7e4;outline:4px solid #4caf50}
+
+/* game */
+.gamebar{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0}
+.dots span{display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 #0002;margin:0 3px;opacity:.25}
+.dots span.got{opacity:1}
+.dots span{display:inline-grid;place-items:center;color:#fff;font:900 17px Arial;vertical-align:middle}
+.lchip{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;border:4px solid var(--c);color:var(--c);font:900 26px "Arial Black",Arial;vertical-align:-10px}
+.field{display:grid;gap:12px;margin:12px auto;max-width:min(560px,calc((100dvh - 330px) * 1.1))}
+.thing{aspect-ratio:1;padding:6px;border-radius:24px;background:#fff}
+.thing svg{width:100%;height:100%}
+.thing.gone{visibility:hidden}
+.thing.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.gb{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.gb .buddy{position:relative;width:170px}
+.gb .buddy img{width:100%}
+.gb .buddy .cheek{left:60%;top:23%;width:34%;height:24%}
+.ask{background:#fff4c9;border-radius:22px;padding:10px 18px;font-size:22px;max-width:460px}
+.ask .chip{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:-5px;border:3px solid #fff;box-shadow:0 2px 0 #0002}
+
+/* colouring */
+.colour-wrap{display:grid;grid-template-columns:1fr 92px;gap:12px;max-width:max(560px,calc((100dvh - 250px) * 12 / 7 + 104px));margin:auto}
+.palette{display:flex;flex-direction:column;gap:9px;align-items:center}
+.palette button{width:66px;height:66px;border-radius:50%;padding:0;border:5px solid #fff}
+.palette button.sel{outline:5px solid var(--ink);outline-offset:1px}
+.colour .region{cursor:pointer;transition:fill .2s}
+
+/* story */
+.book{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center}
+.book .pg{border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 6px 0 var(--line);aspect-ratio:12/7}
+.book .pg svg{width:100%;height:100%}
+.book p{font-size:24px;margin:0 0 14px}
+.choices{display:flex;gap:12px;flex-wrap:wrap}
+.choices button{display:flex;flex-direction:column;align-items:center;width:130px;padding:8px}
+.choices svg{width:92px;height:92px}
+
+/* parents */
+dialog{border:0;border-radius:28px;padding:22px;width:min(760px,94vw);max-height:90dvh;background:#fffdf7;color:var(--ink);box-shadow:0 20px 70px #0004}
+dialog::backdrop{background:#2a1a45aa}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+input{font:inherit;width:100px;padding:8px;border-radius:14px;border:3px solid #c7b3f0;text-align:center}
+.small{font-size:14px;font-weight:400}
+
+/* print: only the colouring sheet */
+#print{display:none}
+@media print{
+ body{background:#fff}body>*:not(#print){display:none!important}
+ #print{display:block}#print h2{font:700 20pt Arial;margin:0 0 8pt}#print svg{width:100%;height:auto}#print p{font:12pt Arial}
+ @page{size:A4 landscape;margin:12mm}
+}
+#refresh.spin{animation:spin 1s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 20px;font-size:16px;z-index:99;animation:fade .3s}
+/* ================= v2: look & motion ================= */
+@font-face{font-family:"Fredoka";src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+html,body{font-family:"Fredoka","Trebuchet MS","Segoe UI",Arial,sans-serif;font-weight:600;overflow-x:clip}
+button{font-weight:600}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc(50vw - 590px));background:#fff8ecdd;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 #3a2a5512}
+.logo{font:700 38px "Fredoka",Arial,sans-serif;letter-spacing:0}
+.logo img{box-shadow:0 0 0 3px #fff,0 4px 12px #3a2a5526}
+.logo span{display:inline-block;animation:drop .7s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
+.logo:hover span{animation:hopl .5s ease both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes hopl{50%{transform:translateY(-8px) rotate(-6deg)}}
+.icon{background:#fff;border:0;box-shadow:0 4px 14px #3a2a551f,0 1px 0 #fff inset}
+.icon:hover{transform:translateY(-2px)}
+.rise{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+
+/* hero: the living map */
+.hero{position:relative;margin:8px 0 40px}
+.hmap{position:relative;border-radius:36px;overflow:hidden;aspect-ratio:2.05;box-shadow:0 24px 60px -24px #3a2a5577,0 0 0 6px #fff;isolation:isolate}
+.hm-in{position:absolute;inset:0;background:url(img/welt.webp) center/cover;animation:kb 26s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.11) translate(-1.6%,-1.2%)}}
+.hmap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#2a1a4566);pointer-events:none;transition:background .6s}
+.hmap.zoom:after{background:#fff8ec}
+.twinkle{position:absolute;width:22px;pointer-events:none;animation:tw 3.2s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;padding:0;background:none;border:0;box-shadow:none;border-radius:0;animation:float 3.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes float{50%{translate:0 -7px}}
+.pin b{display:flex;align-items:center;gap:8px;background:var(--c);color:#fff;border-radius:999px;padding:7px 16px 7px 8px;font-size:clamp(14px,1.55vw,20px);white-space:nowrap;box-shadow:0 10px 24px -8px #2a1a4599,0 0 0 4px #ffffffd0;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pin b i{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;color:var(--c);font-size:14px}
+.pin b i svg{width:22px;height:22px}
+.pin:hover b,.pin:focus-visible b{transform:scale(1.1)}
+.pin:after{content:"";width:12px;height:12px;margin-top:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 #fff;animation:ping 2s ease-out infinite}
+@keyframes ping{70%{box-shadow:0 0 0 14px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+.pin.locked b{background:#fffffff0;color:var(--ink)}
+.pin.locked b i{background:#f3ecff}
+.pin.locked:after{display:none}
+.hbunt{position:absolute;left:-1%;bottom:-7%;height:58%;z-index:3;cursor:pointer;transform-origin:50% 95%;animation:breathe 3s ease-in-out infinite;filter:drop-shadow(0 16px 18px #2a1a4555)}
+@keyframes breathe{50%{transform:translateY(-6px) scaleY(1.02)}}
+.hbunt.wave{animation:wave 1.2s ease-in-out}
+.hbub{position:absolute;left:15%;bottom:6%;z-index:4;max-width:min(480px,46%);background:#fff;border-radius:24px 24px 24px 6px;padding:14px 20px;font-size:clamp(15px,1.6vw,20px);line-height:1.35;box-shadow:0 18px 40px -16px #2a1a4599;cursor:pointer;animation:pop .6s cubic-bezier(.3,1.6,.5,1) .5s both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hbub:after{content:"▍";color:var(--violet);animation:blink 1s steps(1) infinite}
+.hbub.done:after{content:""}
+@keyframes blink{50%{opacity:0}}
+.hnuts{position:absolute;right:20px;top:20px;z-index:4;display:flex;align-items:center;gap:10px;background:#ffffffe8;backdrop-filter:blur(8px);border-radius:999px;padding:6px 16px 6px 8px;box-shadow:0 10px 30px -12px #2a1a4588}
+.hnuts svg{width:36px;height:36px;animation:nut 2.6s ease-in-out infinite}
+@keyframes nut{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-14deg)}90%{transform:rotate(10deg)}}
+.hnuts b{font-size:22px}.hnuts small{font-size:13px;font-weight:500;opacity:.75;line-height:1.1;max-width:9em}
+
+/* section headings */
+.sec{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:8px 4px 16px}
+.sec h2{margin:0;font-size:clamp(24px,3vw,34px)}
+.sec p{margin:0;font-weight:500;opacity:.7;font-size:15px}
+
+/* world cards */
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin-bottom:44px;perspective:900px}
+.wcard{display:flex;flex-direction:column;padding:0;text-align:left;border:0;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 18px 40px -22px #3a2a5588,0 0 0 1px #3a2a550d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform-style:preserve-3d}
+.wcard:hover{box-shadow:0 30px 50px -22px #3a2a5599,0 0 0 3px var(--c)}
+.wcard:active{transform:scale(.98)}
+.wart{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--c)}
+.wart>svg{width:100%;height:100%;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.wcard:hover .wart>svg{transform:scale(1.07)}
+.wart:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 60%,#0003)}
+.wbody{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.wtop{display:flex;justify-content:space-between;align-items:center}
+.wage{font-size:13px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:3px 10px}
+.wbody h3{margin:0;font-size:22px}
+.wbody p{margin:0;font-size:14px;font-weight:500;opacity:.7}
+.wnuts{display:flex;gap:4px}.wnuts svg{width:24px;height:24px}
+.wgo{margin-top:4px;align-self:flex-start;background:var(--c);color:#fff;border-radius:999px;padding:7px 16px;font-size:15px;transition:padding .25s}
+.wcard:hover .wgo{padding-right:24px}
+.wcard.sketch .wart{background:#fffdf6 repeating-linear-gradient(0deg,#0000 0 27px,#3d9be91f 27px 28px)}
+.wcard.sketch .wart:after{display:none}
+.wcard.sketch .wbody h3{opacity:.8}
+.sk path.draw{fill:none;stroke:#3a2a55;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 5s ease-in-out infinite}
+@keyframes draw{60%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:30px}
+.door{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;min-height:150px;padding:16px 8px;border:0;border-radius:28px;background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--sh) 60%,#fff));box-shadow:0 16px 30px -18px color-mix(in srgb,var(--sh) 80%,#000),inset 0 -6px 0 #0000000d;font-size:18px;overflow:hidden;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.door:hover{transform:translateY(-6px)}
+.door svg{width:76px;height:76px;transition:transform .4s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 6px 6px #0000001f)}
+.door:hover svg{transform:rotate(-8deg) scale(1.12)}
+.door:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff73;top:-40px;right:-40px}
+
+.ver{text-align:center;font-size:13px;font-weight:500;opacity:.6;margin:10px 0 30px}
+.linkbtn{background:none;border:0;box-shadow:none;padding:4px 8px;font-size:13px;text-decoration:underline;color:inherit}
+
+/* world screen */
+.wbanner{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:3.4;margin-bottom:18px;box-shadow:0 20px 50px -24px #3a2a5588}
+.wbanner>svg{position:absolute;inset:0;width:100%;height:100%}
+.wbanner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 85%,#000) 0,#0000 70%)}
+.wbanner h1{position:absolute;left:28px;bottom:22px;z-index:2;margin:0;color:#fff;font-size:clamp(26px,4vw,46px);text-shadow:0 4px 18px #0005}
+.wbanner span{position:absolute;left:30px;top:22px;z-index:2;color:#fff;background:#ffffff33;backdrop-filter:blur(6px);border-radius:999px;padding:4px 12px;font-size:14px}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:st}
+.scard{position:relative;display:flex;flex-direction:column;padding:0;border:0;border-radius:26px;overflow:hidden;background:#fff;text-align:left;box-shadow:0 14px 30px -18px #3a2a5588;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.scard:hover{transform:translateY(-5px)}
+.scard .pic{aspect-ratio:16/10;background:#eef7ff;overflow:hidden;display:grid;place-items:center}
+.scard .pic svg{width:100%;height:100%}
+.scard .txt{padding:10px 14px 14px;font-size:17px}
+.scard .txt small{display:block;font-size:13px;font-weight:500;opacity:.65}
+.scard:before{counter-increment:st;content:counter(st);position:absolute;left:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 10px #0002}
+.scard.done:after{content:"✓";position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#4caf50;color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px #0002}
+.scard.next{box-shadow:0 0 0 4px var(--c),0 18px 36px -16px #3a2a5599;animation:nextp 2s ease-in-out infinite}
+@keyframes nextp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 45%,#fff),0 18px 36px -16px #3a2a5599}}
+.wfoot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;flex-wrap:wrap}
+.wfoot .intro{margin:0}
+
+@media (max-width:760px){
+ .hero{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:0 10px;margin-bottom:28px}
+ .hmap{grid-column:1/-1;border-radius:24px;box-shadow:0 14px 30px -16px #3a2a5577,0 0 0 4px #fff}
+ .hbunt{position:relative;left:auto;bottom:auto;height:140px;margin-top:-22px}
+ .hbub{position:relative;left:auto;bottom:auto;max-width:none;margin:10px 0 0;font-size:16px}
+ .pin b{font-size:0;gap:0;padding:4px}
+ .pin:after{width:8px;height:8px;margin-top:4px}
+ .sec p{display:none}
+ .hnuts{right:10px;top:10px;padding:4px 12px 4px 6px}.hnuts small{display:none}.hnuts svg{width:28px;height:28px}
+ .pin b i{width:26px;height:26px;font-size:11px}
+ .wcards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 2px 20px;margin:0 -2vw 30px;padding-inline:2vw}
+ .wcard{flex:0 0 78%;scroll-snap-align:start}
+ .doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.door{min-height:118px;font-size:15px}.door svg{width:56px;height:56px}
+ .stations{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .wbanner{aspect-ratio:2.2}
+ .logo{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){.hm-in,.pin,.hbunt,.twinkle{animation:none!important}}
+
+/* ===== hero v3: sky band, Buntelo spits learning things ===== */
+.sky{position:relative;margin:0 calc(50% - 50vw) 34px;width:100vw;min-height:min(620px,76vh);overflow:hidden;background:linear-gradient(180deg,#2f8cf5 0%,#5fb8ff 55%,#9ad9ff 100%);isolation:isolate}
+.sky .cloud{position:absolute;width:var(--w);opacity:.95;animation:drift var(--t) linear infinite;animation-delay:var(--d);z-index:0}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.sky .hills{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:42%;z-index:1}
+.sky .inner{position:relative;z-index:3;pointer-events:none;width:min(1180px,94vw);margin:auto;min-height:inherit;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;padding:40px 0 70px}
+.sky h1{margin:0 0 14px;font-size:clamp(44px,6.6vw,84px);line-height:1;color:#fff;text-shadow:0 6px 0 #1d5fb8,0 14px 30px #0b3a8055}
+.sky h1 span{display:inline-block;animation:drop .8s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.2s + var(--i) * 60ms)}
+.sky .lead{margin:0 0 26px;max-width:30em;color:#fff;font-size:clamp(17px,1.7vw,21px);font-weight:500;line-height:1.45;text-shadow:0 2px 8px #0b3a8055}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.play,.nutpill,.stagebox>*{pointer-events:auto}
+.play{display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;padding:16px 30px 16px 18px;font-size:22px;background:#ffd43b;color:var(--ink);box-shadow:0 8px 0 #e0a800,0 18px 30px -10px #0b3a80aa;animation:pulse2 2.4s ease-in-out infinite}
+.play i{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#ffd43b;display:grid;place-items:center;font-style:normal;font-size:18px}
+.play:hover{transform:translateY(-3px) scale(1.03)}
+.play:active{transform:translateY(5px);box-shadow:0 3px 0 #e0a800}
+@keyframes pulse2{50%{box-shadow:0 8px 0 #e0a800,0 0 0 12px #ffd43b33,0 18px 30px -10px #0b3a80aa}}
+.nutpill{display:flex;align-items:center;gap:10px;background:#ffffff26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:8px 18px 8px 8px;font-size:18px;box-shadow:inset 0 0 0 2px #ffffff55}
+.nutpill svg{width:34px;height:34px;background:#fff;border-radius:50%;padding:3px;animation:nut 2.6s ease-in-out infinite}
+.nutpill small{font-weight:500;opacity:.9;font-size:14px}
+.stagebox{position:relative;height:min(470px,58vh);align-self:end}
+.hb{position:absolute;right:4%;bottom:-6%;height:100%;cursor:pointer;transform-origin:50% 95%;animation:breathe 3s ease-in-out infinite;filter:drop-shadow(0 22px 22px #0b3a8066);z-index:2;user-select:none}
+.hb.ptui{animation:spit .45s ease}
+@keyframes spit{30%{transform:scale(1.06,.94) rotate(-3deg)}60%{transform:scale(.97,1.04) rotate(2deg)}}
+.hbub2{position:absolute;right:56%;top:4%;z-index:3;width:min(300px,70%);background:#fff;border-radius:24px 24px 6px 24px;padding:12px 18px;font-size:17px;line-height:1.35;box-shadow:0 18px 40px -16px #0b3a80aa;cursor:pointer;animation:pop .6s cubic-bezier(.3,1.6,.5,1) 1s both}
+.hbub2:after{content:"▍";color:var(--violet);animation:blink 1s steps(1) infinite}.hbub2.done:after{content:""}
+.fly{position:absolute;z-index:2;width:var(--s);aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 8px 10px #0b3a8040)}
+.fly>div{width:100%;height:100%;animation:bob var(--t) ease-in-out infinite alternate;animation-delay:var(--d)}
+.fly svg{width:100%;height:100%;display:block}
+@keyframes bob{from{transform:translateY(-8px) rotate(-6deg)}to{transform:translateY(8px) rotate(6deg)}}
+.pop2{position:absolute;z-index:4;font:700 30px Fredoka,Arial;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke;pointer-events:none;animation:popup 1.1s ease-out forwards}
+.scrollhint{position:absolute;left:50%;bottom:14px;z-index:3;transform:translateX(-50%);width:34px;height:52px;border:3px solid #ffffffaa;border-radius:20px}
+.scrollhint:after{content:"";position:absolute;left:50%;top:9px;width:6px;height:10px;margin-left:-3px;border-radius:3px;background:#fff;animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{to{transform:translateY(16px);opacity:0}}
+@media (max-width:760px){
+ .sky{min-height:0}
+ .sky .inner{grid-template-columns:1fr;padding:26px 0 0;gap:0;text-align:center}
+ .sky .lead{margin-inline:auto}.cta{justify-content:center}
+ .stagebox{height:300px}
+ .hb{right:50%;transform:translateX(50%);bottom:-4%;height:92%;animation:none}
+ .hbub2{right:auto;left:0;top:0;width:52%;font-size:14px}
+ .scrollhint{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sky .cloud,.fly>div,.hb,.play{animation:none!important}}
+
+@media (max-width:760px){
+ html,body{font-size:16px}.logo{font-size:26px}.logo img{width:40px;height:40px}.icon{width:46px;height:46px;font-size:22px}
+ .welcome img{height:86px}.bubble{font-size:16px}
+ .map{aspect-ratio:1.25;background-size:auto 100%;background-position:52% 50%}
+ .spot.locked b{font-size:0;padding:4px 8px}.spot.locked b:before{content:"🔒";font-size:16px}.spot.locked b:after{content:none}
+ .doors{grid-template-columns:repeat(3,1fr)}.door i{font-size:34px}
+ .book{grid-template-columns:1fr}.book p{font-size:19px}
+ .colour-wrap{grid-template-columns:1fr}.palette{flex-direction:row;flex-wrap:wrap;justify-content:center}.palette button{width:48px;height:48px}
+ .path .st{width:96px}.path .st button{width:72px;height:72px;font-size:30px}.path .dash{width:14px}
+ .gb .buddy{width:110px}.ask{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo" aria-label="Buntelo"><img src="img/kopf.webp" alt=""><span style="--i:1">B</span><span style="--i:2">u</span><span style="--i:3">n</span><span style="--i:4">t</span><span style="--i:5">e</span><span style="--i:6">l</span><span style="--i:7">o</span></div>
+ <div class="tools">
+  <button class="icon" id="refresh" aria-label="Aktualisieren" title="Neueste Version laden">🔄</button>
+  <button class="icon" id="sound" aria-label="Ton an oder aus">🔊</button>
+  <button class="icon" id="parentsBtn" aria-label="Für Eltern">🔒</button>
+ </div>
+</header>
+<main>
+ <section class="screen" id="home"></section>
+ <section class="screen" id="list"></section>
+ <section class="screen" id="world"></section>
+ <section class="screen" id="play"></section>
+</main>
+<dialog id="parents"></dialog>
+<div id="print"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Buntelo-Welt – engine + first world („Garten der Farben“)
+   Every world is one entry in WORLDS: the same story feeds an episode
+   (Anschauen), a game (Spielen/Lernen), a colouring page (Kreativ) and an
+   interactive story (Geschichten). New worlds reuse the same engine.
+   ===================================================================== */
+
+const $ = q => document.querySelector(q);
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------------- saved state (this device only) ---------------- */
+const KEY = "bunteloWelt1";
+let S = { sound: true, done: {}, level: 1, colouring: {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------------- voice: recorded audio first, device voice as fallback ----------------
+   Every spoken line has an id. If audio/<id>.mp3 exists it is played; otherwise the
+   device's German voice is used; and if there is none, the line still shows as a subtitle. */
+const LINES = {
+  hallo: "Hallo! Ich bin Buntelo. Komm mit in meine Welt! Tipp auf den Garten der Farben.",
+  tuer_spielen: "Hier kannst du spielen.", tuer_lernen: "Hier lernst du Neues.", tuer_anschauen: "Hier gibt es Filme.",
+  tuer_geschichten: "Hier gibt es Geschichten.", tuer_kreativ: "Hier kannst du malen und basteln.",
+  bald: "Diese Welt malt Lina gerade noch. Bald wird sie lebendig!",
+  garten_willkommen: "Willkommen im Garten der Farben! Schau zuerst den Film. Dann spielen wir.",
+  g_e1: "Oh nein! Mein Zauberstift ist leer. Der ganze Garten ist grau geworden!",
+  g_e2: "Keine Sorge, Lina! Ich finde die Farben. In meinen Backen kann ich alles tragen!",
+  g_rot1: "Schau, ein Apfel hat seine Farbe noch. Er ist rot!",
+  g_gelb1: "Da! Ein Schmetterling. Er ist gelb!",
+  g_blau1: "Im Teich glitzert ein Tropfen. Er ist blau!",
+  g_gruen1: "Und hier liegt ein Blatt. Es ist grün!",
+  mampf: "Mampf!", ptui: "Ptui!",
+  g_rot2: "Rot! Ich male die Äpfel, die Tulpen und den Pilz.",
+  g_gelb2: "Gelb! Ich male die Sonne und die Blumen.",
+  g_blau2: "Blau! Ich male den Himmel und den Teich.",
+  g_gruen2: "Grün! Ich male die Wiese und den Baum.",
+  g_e3: "Rot, gelb, blau und grün. Der Garten ist wieder bunt!",
+  g_e4: "Danke, Buntelo! Was ich male, wird lebendig. Und jetzt hilfst du mit!",
+  spiel_start: "Hilf mir, Farben zu sammeln! Tipp auf alles, was",
+  rot: "rot", gelb: "gelb", blau: "blau", gruen: "grün",
+  ist: "ist.",
+  richtig_rot: "Rot! Mampf!", richtig_gelb: "Gelb! Mampf!", richtig_blau: "Blau! Mampf!", richtig_gruen: "Grün! Mampf!",
+  falsch_rot: "Hmm, das ist rot.", falsch_gelb: "Hmm, das ist gelb.", falsch_blau: "Hmm, das ist blau.", falsch_gruen: "Hmm, das ist grün.",
+  backe_voll: "Meine Backe ist voll. Ptui! Die Farbe ist für Lina.",
+  spiel_ende: "Super! Du kennst alle vier Farben!",
+  malen_start: "Jetzt malst du den Garten an. Tipp auf eine Farbe und dann auf ein Stück vom Bild.",
+  malen_tipp: "Weißt du noch? Welche Farbe hatte der Himmel im Film?",
+  malen_fertig: "Wie schön! Dein Garten ist lebendig geworden!",
+  s1: "Heute machen Lina und Buntelo ein Picknick. Was soll Buntelo in seine Backen packen?",
+  s2_erdbeere: "Buntelo packt eine rote Erdbeere ein. Mampf! Nein, nicht essen, Buntelo! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
+  s2_banane: "Buntelo packt eine gelbe Banane ein. Die ist so lang, dass sie aus seinem Mund schaut! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
+  s2_apfel: "Buntelo packt einen grünen Apfel ein. Seine Backe ist rund wie ein Ball! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
+  s3_blau: "Sie gehen über die blaue Brücke. Darunter winken ihnen drei Fische zu.",
+  s3_rot: "Sie gehen über die rote Brücke. Sie wackelt ein bisschen, aber Lina hält Buntelo fest.",
+  s4: "Auf der Wiese breiten sie die Decke aus. Ptui! Buntelo holt alles aus seinen Backen. Lina lacht: So ein schönes Picknick!",
+  s_ende: "Ende. Willst du die Geschichte noch einmal anders spielen?",
+  geschafft: "Du hast alles im Garten der Farben geschafft! Meine Backen sind voll. Danke!",
+  nuss: "Eine Nuss für meine Backe!",
+  /* ---- Buchstaben-Wald ---- */
+  wald_willkommen: "Willkommen im Buchstaben-Wald! Hier versteckt sich bei jedem Ding sein erster Buchstabe. Schau zuerst den Film.",
+  b_e1: "Oh nein! Ich habe Buntelos Namen auf das Schild geschrieben. Aber der Wind hat alle Buchstaben weggepustet!",
+  b_e2: "Keine Sorge, Lina! Jeder Buchstabe versteckt sich bei etwas, das mit ihm anfängt. Ich finde sie!",
+  b_B: "B wie Biene! Bsss, da summt das B.",
+  b_U: "U wie Uhu! Der Uhu passt auf das U auf.",
+  b_N: "N wie Nuss! Das N liegt bei der Nuss. Lecker!",
+  b_T: "T wie Tanne! Das T hängt an der Tanne.",
+  b_E: "E wie Erdbeere! Das E versteckt sich bei der Erdbeere.",
+  b_L: "L wie Löwenzahn! Das L sitzt beim Löwenzahn.",
+  b_O: "O wie Orange! Das O ist rund wie die Orange.",
+  b_e3: "B, U, N, T, E, L, O. Das bin ja ich! Buntelo! Quiek, quiek – ich schaff das!",
+  b_e4: "Was ich male und schreibe, wird lebendig! Schau, die Buchstaben tanzen. Jetzt suchst du mit!",
+  a_B: "Ich sammle alles, was mit B anfängt. Das B hat zwei dicke Backen, wie ich! Tipp auf alles mit B.",
+  a_T: "Jetzt sammle ich alles mit T. T wie Tanne. Tipp auf alles mit T.",
+  a_M: "Jetzt kommt das M. M wie Mampf! Tipp auf alles mit M.",
+  a_A: "Und jetzt das A. A wie Apfel. Tipp auf alles mit A.",
+  backe_voll_b: "Meine Backe ist voll. Ptui! Die Buchstaben sind für Lina.",
+  spiel_ende_b: "Super! Du hörst, wie die Wörter anfangen!",
+  wmalen_start: "Jetzt malst du den Buchstaben-Wald an. Vergiss die Buchstaben auf dem Schild nicht!",
+  wmalen_tipp: "Weißt du noch? Welche Farbe hatte die Orange im Film?",
+  wmalen_fertig: "Wie schön! Dein Wald ist lebendig geworden!",
+  w_s1: "Lina und Buntelo gehen im Buchstaben-Wald spazieren. Der Weg teilt sich. Auf einem Schild steht ein B, auf dem anderen ein M. Welchen Weg nehmen sie?",
+  w_s2_B: "Auf dem B-Weg summen die Bienen. Bsss! Eine Biene landet auf Buntelos Locke. Hier passt nur etwas mit B in die Backe. Was nimmt Buntelo mit?",
+  w_s2_M: "Auf dem M-Weg scheint der Mond durch die Bäume, mitten am Tag! Hier passt nur etwas mit M in die Backe. Was nimmt Buntelo mit?",
+  w_s_nochmal: "Das passt nicht auf diesen Weg. Versuch es noch einmal!",
+  w_s3_B: "B wie Banane! Mampf! Buntelos Backe wird ganz krumm, genau wie die Banane.",
+  w_s3_M: "M wie Möhre! Mampf! Jetzt leuchtet Buntelos Backe orange.",
+  w_s4: "Am Ende des Weges steht ein leeres Schild. Lina schreibt mit ihrem Zauberstift: B, U, N, T, E, L, O. Und Buntelo liest ganz allein: Buntelo! Quiek, quiek – ich schaff das!",
+  geschafft_b: "Du hast alles im Buchstaben-Wald geschafft! Meine Backen sind voll. Danke!"
+};
+/* words for the Anlaut game: id, name, first letter, picture, colour */
+const WORDS = [
+  ["ball", "Ball", "B", "ball", "rot"], ["banane", "Banane", "B", "banane", "gelb"], ["blume", "Blume", "B", "blume", "#f06ba8"], ["biene", "Biene", "B", "biene", "gelb"], ["blatt", "Blatt", "B", "blatt", "gruen"],
+  ["tanne", "Tanne", "T", "tanne", "#2f8f5b"], ["tulpe", "Tulpe", "T", "tulpe", "rot"], ["tomate", "Tomate", "T", "tomate", "rot"], ["tropfen", "Tropfen", "T", "tropfen", "blau"],
+  ["mond", "Mond", "M", "mond", "gelb"], ["moehre", "Möhre", "M", "moehre", "#ff8a1f"], ["maus", "Maus", "M", "maus", "#b8b8c8"], ["muetze", "Mütze", "M", "muetze", "blau"],
+  ["apfel", "Apfel", "A", "apfel", "gruen"], ["ananas", "Ananas", "A", "ananas", "#f6b93b"], ["ameise", "Ameise", "A", "ameise", "#8a3b2a"],
+  ["fisch", "Fisch", "F", "fisch", "#ff8a1f"], ["herz", "Herz", "H", "herz", "rot"], ["pilz", "Pilz", "P", "pilz", "rot"], ["sonne", "Sonne", "S", "sonne", "gelb"],
+  ["nuss", "Nuss", "N", "nuss", "#c98a4b"], ["erdbeere", "Erdbeere", "E", "erdbeere", "rot"]
+].map(([id, name, l, shape, c]) => ({ id, name, l, shape, c }));
+const ROUND_LETTERS = ["B", "T", "M", "A"];
+WORDS.forEach(w => {
+  LINES["n_" + w.id] = `Hmm, ${w.name} fängt mit ${w.l} an.`;
+  if (ROUND_LETTERS.includes(w.l)) LINES["r_" + w.id] = `${w.name}! ${w.l} wie ${w.name}.`;
+});
+LINES.hallo = "Hallo! Ich bin Buntelo. Komm mit in meine Welt! Tipp auf den Garten der Farben oder auf den Buchstaben-Wald.";
+/* ---- Zahlen-Stadt ---- */
+const ZW = ["", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn"];
+const cap = w => w[0].toUpperCase() + w.slice(1);
+for (let n = 1; n <= 10; n++) {
+  LINES["z_" + n] = cap(ZW[n]) + "!";
+  LINES["hz_" + n] = n === 1 ? "Haus Nummer eins möchte eine Nuss." : `Haus Nummer ${ZW[n]} möchte ${ZW[n]} Nüsse.`;
+  if (n <= 5) LINES["c_w" + n] = `Guten Morgen, Haus ${ZW[n]}!`;
+}
+Object.assign(LINES, {
+  stadt_willkommen: "Willkommen in der Zahlen-Stadt! Hier hat jedes Haus eine Nummer. Schau zuerst den Film.",
+  c_e1: "Schau, Buntelo! Ich habe eine ganze Stadt gemalt. Aber die Häuser schlafen noch. Sie wachen erst auf, wenn jedes Haus so viele Nüsse bekommt, wie an seiner Tür steht.",
+  c_e2: "Das ist ein Auftrag für den Backen-Express! Ich zähle die Nüsse in meine Backe und bringe sie hin.",
+  c_e3: "Eins, zwei, drei, vier, fünf. Alle Häuser sind wach! Quiek, quiek – ich schaff das!",
+  c_e4: "Was ich male, wird lebendig. Und jetzt lieferst du die Nüsse!",
+  n_tipp: "Tipp auf die Nüsse, ich zähle mit. Wenn es genug sind, drück auf Ptui!",
+  n_zuviel: "Oh, das sind zu viele! Tipp auf mich, dann spucke ich eine Nuss zurück.",
+  n_zuwenig: "Hmm, das sind noch zu wenige. Ich brauche mehr Nüsse!",
+  n_richtig: "Genau richtig! Ptui! Das Haus wacht auf!",
+  n_ende: "Super! Du hast alle Häuser beliefert. Du kannst zählen!",
+  zmalen_start: "Jetzt malst du die Zahlen-Stadt an. Welche Farbe bekommt Haus Nummer eins?",
+  zmalen_tipp: "Weißt du noch? Wie viele Nüsse wollte Haus Nummer drei?",
+  zmalen_fertig: "Wie schön! Deine Stadt ist hellwach!",
+  zs_1: "Heute hat Lina Geburtstag! Buntelo fährt mit dem Bus in die Zahlen-Stadt und holt ein Geschenk. Welchen Bus nimmt er? Den Bus mit der Zwei oder den Bus mit der Fünf?",
+  zs_2_2: "Im Bus Nummer zwei sitzen zwei Bienen. Sie summen: Bsss, bsss! Buntelo steigt am Blumenladen aus.",
+  zs_2_5: "Im Bus Nummer fünf sitzen fünf Mäuse. Sie piepsen um die Wette! Buntelo steigt am Blumenladen aus.",
+  zs_3: "Lina wird heute sechs Jahre alt. Buntelo möchte für jedes Jahr eine Blume. Welcher Strauß hat genau sechs Blumen?",
+  zs_falsch: "Zähl noch einmal mit mir! Wir brauchen sechs Blumen.",
+  zs_4: "Sechs Blumen! Buntelo stopft sie in seine Backen. Mampf! Zu Hause spuckt er sie aus: Ptui! Lina staunt: Für jedes Jahr eine Blume! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
+  geschafft_z: "Du hast alles in der Zahlen-Stadt geschafft! Meine Backen sind voll. Danke!"
+});
+LINES.hallo = "Hallo! Ich bin Buntelo. Komm mit in meine Welt! Tipp auf mich – was hab ich wohl in den Backen?";
+/* ---- Rätselburg ---- */
+Object.assign(LINES, {
+  burg_willkommen: "Willkommen in der Rätselburg! Hier gibt es Formen und Rätsel. Schau zuerst den Film.",
+  rb_e1: "Oh! Das Tor der Rätselburg ist zu. Es geht nur auf, wenn jede Form ihren Platz findet: ein Kreis, ein Dreieck, ein Quadrat und ein Stern.",
+  rb_e2: "Kein Problem! In meinen Backen habe ich immer etwas dabei. Mal sehen …",
+  rb_ball: "Ein Ball! Der ist rund wie ein Kreis.",
+  rb_fisch: "Hoppla, ein Fisch! Der passt nirgends hin. Den hebe ich für später auf. Mampf!",
+  rb_kaese: "Ein Stück Käse! Es hat drei Ecken, wie ein Dreieck.",
+  rb_geschenk: "Ein Geschenk! Es hat vier gleiche Seiten, wie ein Quadrat.",
+  rb_stern: "Und ein Stern! Er hat fünf Zacken.",
+  rb_e3: "Kreis, Dreieck, Quadrat und Stern. Das Tor ist offen! Quiek, quiek – ich schaff das!",
+  rb_e4: "Was ich male, wird lebendig. Jetzt bist du dran: Errate, was in Buntelos Backe steckt!",
+  q_start: "Was steckt in meiner Backe? Schau dir den Schatten genau an!",
+  q_next: "Und jetzt? Was steckt in meiner Backe?",
+  q_richtig1: "Richtig! Ptui! Da ist es!", q_richtig2: "Genau! Ptui!", q_richtig3: "Super geraten! Ptui!",
+  q_falsch: "Hmm, schau noch einmal genau auf den Schatten.",
+  q_ende: "Du hast alle Backen-Rätsel gelöst! Du bist ein Rätsel-Profi!",
+  rmalen_start: "Jetzt malst du die Rätselburg an. Male auch den Kreis, das Dreieck, das Quadrat und den Stern über dem Tor an!",
+  rmalen_tipp: "Weißt du noch? Welche Form hatte der Käse?",
+  rmalen_fertig: "Wie schön! Deine Burg leuchtet!",
+  rs_1: "In der Rätselburg wohnt König Kugelrund. Er mag alles, was rund ist. Heute ist er traurig, denn seine Krone ist weg! Zum König führen drei Türen. Welche Tür ist seine?",
+  rs_falsch1: "Hmm, der König mag doch alles, was rund ist!",
+  rs_2: "Der König jammert: Meine Krone! Da kichert Buntelo. Seine Backen sind ganz dick. In einer Backe steckt etwas Rundes. In der anderen steckt etwas mit Zacken. Wo ist die Krone?",
+  rs_falsch2: "Ptui! Das ist nur ein Ball. Eine Krone hat Zacken!",
+  rs_3: "Ptui! Da ist die Krone! Buntelo hatte sie aus Versehen eingesteckt, weil sie so schön glänzt. König Kugelrund lacht so sehr, dass sein runder Bauch wackelt. Und Buntelo ruft: Quiek, quiek – ich schaff das!",
+  geschafft_r: "Du hast alles in der Rätselburg geschafft! Meine Backen sind voll. Danke!"
+});
+
+
+let audioToken = 0, currentAudio = null;
+function stopVoice() { audioToken++; if (currentAudio) { currentAudio.pause(); currentAudio = null; } window.speechSynthesis && speechSynthesis.cancel(); }
+function deVoice() { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; return v.find(x => /^de/i.test(x.lang) && x.localService) || v.find(x => /^de/i.test(x.lang)); }
+function say(ids) {                       /* resolves when the line(s) are finished */
+  ids = [].concat(ids); stopVoice(); const token = audioToken;
+  const text = ids.map(i => LINES[i] || i).join(" ");
+  if (!S.sound) return sleep(500 + text.length * 45);
+  return new Promise(async done => {
+    for (const id of ids) {
+      if (token !== audioToken) return done();
+      const ok = await playFile(id, token);
+      if (!ok) { await speakText(LINES[id] || id, token); }
+    }
+    done();
+  });
+}
+function playFile(id, token) {
+  return new Promise(res => {
+    if (!LINES[id]) return res(false);
+    const a = new Audio("audio/" + id + ".mp3"); currentAudio = a;
+    let settled = false; const fin = v => { if (!settled) { settled = true; res(v); } };
+    a.onended = () => fin(true); a.onerror = () => fin(false);
+    a.play().catch(() => fin(false));
+    setTimeout(() => { if (a.readyState === 0) { a.pause(); fin(false); } }, 1500);
+  });
+}
+function speakText(text, token) {
+  return new Promise(res => {
+    const v = deVoice();
+    if (!v || token !== audioToken) return setTimeout(res, 600 + text.length * 50);
+    const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .9; u.pitch = 1.15;
+    u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
+    setTimeout(res, 2500 + text.length * 90);      /* safety net */
+  });
+}
+window.speechSynthesis && speechSynthesis.getVoices();
+
+/* little sound effects (no files needed) */
+let ctx;
+function fx(kind) {
+  if (!S.sound) return;
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    const map = { mampf: [220, 140, .25, "triangle"], ptui: [520, 900, .18, "square"], ok: [660, 990, .22, "sine"], no: [200, 170, .25, "sine"], tap: [500, 520, .08, "sine"], win: [523, 1046, .6, "triangle"] };
+    const [f1, f2, d, type] = map[kind] || map.tap;
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === "ptui" ? .05 : .14, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) {}
+}
+
+/* ---------------- shared drawings ---------------- */
+const COL = { rot: "#e53935", gelb: "#ffcf2e", blau: "#3d9be9", gruen: "#4caf50" };
+const NAME = { rot: "rot", gelb: "gelb", blau: "blau", gruen: "grün" };
+const nutSVG = (fill = "#c98a4b") => `<svg viewBox="0 0 40 40"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="${fill}" stroke="#5a3a1c" stroke-width="2.5"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#5a3a1c" stroke-width="2.5"/><path d="M20 7l2-5" stroke="#5a3a1c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const STAR_WAND = `<svg viewBox="0 0 60 140"><rect x="22" y="34" width="16" height="84" rx="4" fill="#ffcf2e" stroke="#3a2a55" stroke-width="4"/><path d="M22 118l8 18 8-18z" fill="#f5d6a8" stroke="#3a2a55" stroke-width="4"/><path id="wandTip" d="M27 128l3 8 3-8z" fill="#bbb"/><path d="M30 2l7 14 15 2-11 10 3 15-14-7-14 7 3-15L8 18l15-2z" fill="#ffe36b" stroke="#3a2a55" stroke-width="4" stroke-linejoin="round"/></svg>`;
+
+/* colour-able objects for the game and the story (any shape in any colour) */
+function thing(shape, c) {
+  const k = "#3a2a55", s = `stroke="${k}" stroke-width="5" stroke-linejoin="round"`;
+  const f = COL[c] || c;
+  const T = {
+    apfel: `<path d="M50 30c-14-10-36-4-36 20 0 22 16 38 36 34 20 4 36-12 36-34 0-24-22-30-36-20z" fill="${f}" ${s}/><path d="M50 30c0-8 2-14 8-20" fill="none" ${s}/><path d="M56 18c8-8 18-6 22-2-8 6-14 6-22 2z" fill="#7bc96f" ${s}/>`,
+    tulpe: `<path d="M50 58v34" ${s}/><path d="M50 78c-10-10-20-8-24-4 8 6 16 8 24 4z" fill="#7bc96f" ${s}/><path d="M28 22l10 12 12-18 12 18 10-12c4 24-4 38-22 38S24 46 28 22z" fill="${f}" ${s}/>`,
+    tropfen: `<path d="M50 10C40 30 24 44 24 62a26 26 0 0052 0c0-18-16-32-26-52z" fill="${f}" ${s}/><path d="M38 62c0 8 4 12 10 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    stern: `<path d="M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28L10 37l28-3z" fill="${f}" ${s}/>`,
+    herz: `<path d="M50 86C20 66 10 50 10 34c0-14 10-22 22-22 8 0 14 4 18 12 4-8 10-12 18-12 12 0 22 8 22 22 0 16-10 32-40 52z" fill="${f}" ${s}/>`,
+    blatt: `<path d="M18 82C14 42 44 14 86 14c2 42-26 72-68 68z" fill="${f}" ${s}/><path d="M18 82L66 34" fill="none" ${s}/>`,
+    fisch: `<path d="M14 50c14-22 44-26 62 0-18 26-48 22-62 0z" fill="${f}" ${s}/><path d="M76 50l16-14v28z" fill="${f}" ${s}/><circle cx="32" cy="46" r="4" fill="${k}"/>`,
+    pilz: `<path d="M40 56h20v30H40z" fill="#fff6e6" ${s}/><path d="M12 58c0-26 18-42 38-42s38 16 38 42z" fill="${f}" ${s}/><circle cx="34" cy="40" r="6" fill="#fff"/><circle cx="62" cy="34" r="7" fill="#fff"/>`,
+    ball: `<circle cx="50" cy="50" r="38" fill="${f}" ${s}/><path d="M16 40c20 8 48 8 68 0M16 62c20-8 48-8 68 0" fill="none" stroke="#fff" stroke-width="5"/>`,
+    blume: `<g ${s}>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="28" rx="13" ry="20" transform="rotate(${a} 50 50)" fill="${f}"/>`).join("")}</g><circle cx="50" cy="50" r="12" fill="#f2a33a" ${s}/>`,
+    erdbeere: `<path d="M50 90C28 80 18 56 22 40c18-8 38-8 56 0 4 16-6 40-28 50z" fill="${f}" ${s}/><path d="M30 38l10-14 10 10 10-10 10 14z" fill="#7bc96f" ${s}/>${[[38, 52], [50, 60], [62, 52], [44, 72], [58, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff3a6"/>`).join("")}`,
+    banane: `<path d="M18 30c4 34 34 54 70 40-4-4-8-6-12-6-28 8-46-12-50-36z" fill="${f}" ${s}/><path d="M16 30l-2-10 8 2z" fill="#6b4b2a" ${s}/>`,
+    schmetterling: `<path d="M50 50C34 18 8 20 12 42c2 12 22 14 38 8zM50 50c16-32 42-30 38-8-2 12-22 14-38 8zM50 52c-12 6-26 18-18 30 8 8 16-12 18-30zM50 52c12 6 26 18 18 30-8 8-16-12-18-30z" fill="${f}" ${s}/><path d="M50 30v44" ${s}/>`,
+    biene: `<ellipse cx="38" cy="30" rx="15" ry="20" transform="rotate(-25 38 30)" fill="#e8f6ff" ${s}/><ellipse cx="62" cy="30" rx="15" ry="20" transform="rotate(25 62 30)" fill="#e8f6ff" ${s}/><path d="M18 62l-12 4 12 4z" fill="${k}"/><ellipse cx="50" cy="62" rx="32" ry="23" fill="${f}" ${s}/><path d="M40 41v42M56 40v44" stroke="${k}" stroke-width="9"/><ellipse cx="50" cy="62" rx="32" ry="23" fill="none" ${s}/><circle cx="72" cy="56" r="4" fill="#fff"/>`,
+    tanne: `<path d="M44 86h12v12H44z" fill="#8a5a36" ${s}/><path d="M50 4L24 40h12L16 66h16L8 88h84L68 66h16L64 40h12z" fill="${f}" ${s}/>`,
+    tomate: `<circle cx="50" cy="58" r="34" fill="${f}" ${s}/><path d="M50 26l-16-6 8 10-14 6 18 0 4 10 4-10 18 0-14-6 8-10z" fill="#7bc96f" ${s}/><path d="M32 52c2-8 8-12 14-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    mond: `<path d="M60 8a42 42 0 1 0 30 70A36 36 0 1 1 60 8z" fill="${f}" ${s}/>`,
+    moehre: `<path d="M62 34c-2-14 2-22 8-28M66 38c8-10 16-12 24-10M64 36c10-4 22 2 24 10" fill="none" stroke="#4caf50" stroke-width="7" stroke-linecap="round"/><path d="M52 30c12 0 22 8 22 20L20 92c-4 3-8 0-5-5z" fill="${f}" ${s}/><path d="M44 50l8 4M36 64l8 4M30 78l6 3" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`,
+    maus: `<circle cx="54" cy="34" r="13" fill="#f4b6c8" ${s}/><path d="M86 70c0-20-16-36-38-36S10 52 8 70z" fill="${f}" ${s}/><path d="M86 68c12 0 12 16 2 20" fill="none" ${s}/><circle cx="26" cy="56" r="4" fill="${k}"/><circle cx="9" cy="68" r="5" fill="#f4b6c8" ${s}/>`,
+    muetze: `<path d="M18 74c0-30 14-50 32-50s32 20 32 50z" fill="${f}" ${s}/><rect x="12" y="70" width="76" height="16" rx="8" fill="#fff" ${s}/><circle cx="50" cy="20" r="10" fill="#fff" ${s}/>`,
+    sonne: `<g stroke="${k}" stroke-width="6" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M50 6v12" transform="rotate(${a} 50 50)"/>`).join("")}</g><circle cx="50" cy="50" r="26" fill="${f}" ${s}/>`,
+    nuss: `<g transform="scale(2.5)" stroke-width="2"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="${f}" stroke="${k}"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="${k}"/></g>`,
+    ananas: `<path d="M50 36l-16-26 12 10 4-16 4 16 12-10z" fill="#4caf50" ${s}/><ellipse cx="50" cy="64" rx="26" ry="32" fill="${f}" ${s}/><path d="M34 46l32 32M30 62l20 20M44 38l26 26M66 46L34 78M70 62L50 82M56 38L30 64" stroke="${k}" stroke-width="3" opacity=".55"/>`,
+    ameise: `<path d="M30 58l-8 18M44 60l-2 20M56 60l6 20M28 40l-8-18M30 40l6-20" fill="none" ${s}/><circle cx="26" cy="46" r="12" fill="${f}" ${s}/><circle cx="46" cy="54" r="10" fill="${f}" ${s}/><ellipse cx="72" cy="58" rx="20" ry="15" fill="${f}" ${s}/><circle cx="22" cy="43" r="3" fill="#fff"/>`,
+    kaese: `<path d="M8 78L86 30v48z" fill="${f}" ${s}/><path d="M8 78L86 30 70 22z" fill="#ffe680" ${s}/><circle cx="58" cy="60" r="7" fill="#e5b92a"/><circle cx="74" cy="68" r="5" fill="#e5b92a"/><circle cx="72" cy="46" r="4" fill="#e5b92a"/>`,
+    geschenk: `<rect x="14" y="30" width="72" height="62" rx="4" fill="${f}" ${s}/><path d="M50 30v62M14 58h72" stroke="#f06ba8" stroke-width="10"/><rect x="14" y="30" width="72" height="62" rx="4" fill="none" ${s}/><path d="M50 30c-14-22-34-12-22 0zM50 30c14-22 34-12 22 0z" fill="#f06ba8" ${s}/>`,
+    krone: `<path d="M12 78L8 30l22 20 20-34 20 34 22-20-4 48z" fill="${f}" ${s}/><rect x="12" y="74" width="76" height="14" rx="4" fill="${f}" ${s}/><circle cx="50" cy="60" r="6" fill="#e53935"/><circle cx="30" cy="64" r="5" fill="#3d9be9"/><circle cx="70" cy="64" r="5" fill="#4caf50"/>`,
+    bruecke: `<path d="M6 70c20-40 68-40 88 0" fill="none" stroke="${f}" stroke-width="16"/><path d="M6 70c20-40 68-40 88 0" fill="none" ${s}/><path d="M2 84h96" stroke="#5aa7e8" stroke-width="10" stroke-linecap="round"/>`
+  };
+  return `<svg viewBox="0 0 100 100">${T[shape]}</svg>`;
+}
+
+/* ---------------- WORLD 1: Garten der Farben ---------------- */
+/* one scene, used in the film (coloured step by step), in the colouring page (outlines) and in print */
+const GARDEN = [
+  // id, colour group, final colour, svg element
+  ["himmel", "blau", "#a9dcf8", '<rect x="0" y="0" width="1200" height="480"/>'],
+  ["sonne", "gelb", "#ffd43b", '<circle cx="1040" cy="110" r="62"/>'],
+  ["wolke1", "weiss", "#ffffff", '<path d="M120 150c-30 0-40-40-8-48 4-30 52-36 64-10 20-16 56-4 52 24 30 4 26 36-4 34z"/>'],
+  ["wolke2", "weiss", "#ffffff", '<path d="M600 104c-26 0-34-32-6-40 4-26 46-30 56-8 18-14 50-4 46 20 26 4 22 30-4 28z"/>'],
+  ["huegel", "gruen", "#a6dc84", '<path d="M0 440Q250 300 530 420Q820 290 1200 400L1200 520L0 520Z"/>'],
+  ["wiese", "gruen", "#74c552", '<path d="M0 480Q300 430 600 476Q900 520 1200 466L1200 700L0 700Z"/>'],
+  ["teich", "blau", "#4aa3e6", '<ellipse cx="330" cy="610" rx="175" ry="50"/>'],
+  ["stamm", "gruen", "#9a6b47", '<path d="M858 560c8-60 10-150 4-250h40c-6 100-4 190 6 250z"/>'],
+  ["krone", "gruen", "#4caf50", '<path d="M760 300c-50-10-60-90 0-100-10-60 70-90 110-50 40-50 130-20 120 40 60 10 60 100 0 110 0 50-80 60-110 20-40 30-120 20-120-20z"/>'],
+  ["apfel1", "rot", "#e53935", '<circle cx="815" cy="250" r="24"/>'],
+  ["apfel2", "rot", "#e53935", '<circle cx="935" cy="205" r="24"/>'],
+  ["apfel3", "rot", "#e53935", '<circle cx="905" cy="315" r="24"/>'],
+  ["tulpe1", "rot", "#e53935", '<path d="M92 520l12 14 14-20 14 20 12-14c4 26-6 40-26 40s-30-14-26-40z"/>'],
+  ["tulpe2", "rot", "#e53935", '<path d="M162 540l12 14 14-20 14 20 12-14c4 26-6 40-26 40s-30-14-26-40z"/>'],
+  ["tulpe3", "rot", "#e53935", '<path d="M232 518l12 14 14-20 14 20 12-14c4 26-6 40-26 40s-30-14-26-40z"/>'],
+  ["blume1", "gelb", "#ffd43b", '<path d="M560 590c-30-6-30-40 0-36-14-28 22-40 30-12 14-26 50-10 30 14 30 4 26 40-4 34 10 30-26 38-30 10-12 26-48 10-26-10z"/>'],
+  ["blume2", "gelb", "#ffd43b", '<path d="M690 630c-26-5-26-34 0-31-12-24 19-34 26-10 12-22 43-9 26 12 26 3 22 34-4 29 9 26-22 33-26 9-10 22-41 9-22-9z"/>'],
+  ["schmetterling", "gelb", "#ffd43b", '<path d="M560 380c-20-40-56-36-50-8 4 18 30 18 50 8zM560 380c20-40 56-36 50-8-4 18-30 18-50 8zM560 384c-14 8-30 24-20 36 10 8 18-14 20-36zM560 384c14 8 30 24 20 36-10 8-18-14-20-36z"/>'],
+  ["pilzhut", "rot", "#e53935", '<path d="M1010 610c0-40 30-62 60-62s60 22 60 62z"/>'],
+  ["pilzstiel", "weiss", "#fff6e6", '<path d="M1052 610h36v50h-36z"/>'],
+  ["blatt", "gruen", "#4caf50", '<path d="M770 668c-4-30 20-50 52-50 2 30-20 52-52 50z"/>']
+];
+const GARDEN_DECO = /* outlines that are never coloured (stems, rays, flower hearts) */
+  '<g fill="none" stroke="#3a2a55" stroke-width="5" stroke-linecap="round">' +
+  '<path d="M1040 20v-0M1040 28v-20M1140 110h20M920 110h-20M1110 40l14-14M970 40l-14-14M1110 180l14 14M970 180l-14 14"/>' +
+  '<path d="M118 560v70M188 580v70M258 558v70M575 590v60M705 628v50"/>' +
+  '<path d="M560 376v44"/></g>' +
+  '<g fill="#f2a33a" stroke="#3a2a55" stroke-width="4"><circle cx="575" cy="574" r="11"/><circle cx="705" cy="614" r="10"/></g>' +
+  '<g fill="#fff"><circle cx="1050" cy="585" r="8"/><circle cx="1092" cy="578" r="9"/></g>';
+function grey(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; const y = Math.round(.3 * r + .59 * g + .11 * b); const v = Math.round(150 + (y - 128) * .45); return `rgb(${v},${v},${v})`; }
+function sceneSVG(regions, deco, mode, store = {}) {   /* mode: colour | grey | outline */
+  return `<svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><g stroke="#3a2a55" stroke-width="5" stroke-linejoin="round">` +
+    regions.map(([id, g, c, shape]) => {
+      const fill = mode === "colour" ? c : mode === "grey" ? grey(c) : (store[id] || "#ffffff");
+      return shape.replace(/^<(\w+)/, `<$1 class="region" data-id="${id}" data-g="${g}" data-c="${c}" fill="${fill}"`);
+    }).join("") + `</g>${deco}</svg>`;
+}
+/* colouring is kept per world (the garden keeps what was saved before worlds existed) */
+const colStore = id => { S.cols = S.cols || {}; if (!S.cols[id]) S.cols[id] = id === "garten" ? (S.colouring || {}) : {}; return S.cols[id]; };
+const gardenSVG = (mode, store) => sceneSVG(GARDEN, GARDEN_DECO, mode, store || colStore("garten"));
+
+/* ---------------- WORLD 2: Buchstaben-Wald ---------------- */
+/* Lina wrote BUNTELO on the signpost; the wind blew the letters to things that begin with them */
+const LCOL = { B: "#713cdc", U: "#ea477c", N: "#079b91", T: "#fa8912", E: "#2765ad", L: "#c63376", O: "#2e9e5b" };
+const NAME_LETTERS = ["B", "U", "N", "T", "E", "L", "O"];
+const slotX = i => 296 + i * 54;
+const FOREST = [
+  ["himmel", "x", "#bfe6f5", '<rect x="0" y="0" width="1200" height="470"/>'],
+  ["wolke", "x", "#ffffff", '<path d="M420 190c-26 0-34-32-6-40 4-26 46-30 56-8 18-14 50-4 46 20 26 4 22 30-4 28z"/>'],
+  ["huegel", "x", "#7fbf6a", '<path d="M0 430Q200 330 420 400Q700 320 900 390Q1050 340 1200 380L1200 520L0 520Z"/>'],
+  ["tanne_hinten1", "x", "#4a9e6e", '<path d="M110 240L66 320h18L50 400h120L136 320h18z"/>'],
+  ["tanne_hinten2", "x", "#4a9e6e", '<path d="M710 250L670 320h16L654 396h112L734 320h16z"/>'],
+  ["boden", "x", "#8bc96a", '<path d="M0 480Q300 450 600 480Q900 510 1200 470L1200 700L0 700Z"/>'],
+  ["weg", "x", "#ecd29b", '<path d="M640 700C660 640 720 600 780 560S880 500 900 480L940 484C900 510 860 540 820 580S740 650 720 700Z"/>'],
+  ["stamm", "x", "#8a5a36", '<path d="M840 640c10-90 12-200 6-330h46c-6 130-4 240 6 330z"/>'],
+  ["krone", "x", "#5cb85c", '<path d="M760 290c-50-10-50-90 10-96-4-56 70-80 106-42 40-46 120-16 110 40 50 14 46 92-10 100-6 46-76 52-104 16-36 26-108 16-102-18z"/>'],
+  ["uhu", "x", "#a87a4f", '<path d="M838 410c0-30 12-46 30-46s30 16 30 46-14 38-30 38-30-8-30-38zM842 376l-6-22 18 12zM894 376l6-22-18 12z"/>'],
+  ["uhubauch", "x", "#f3dfb8", '<ellipse cx="868" cy="424" rx="16" ry="18"/>'],
+  ["tannenstamm", "x", "#7a4a2a", '<path d="M1076 540h30v70h-30z"/>'],
+  ["tanne", "x", "#2f8f5b", '<path d="M1090 140L1010 270h34L990 400h40L970 540h240L1150 400h40L1136 270h34z"/>'],
+  ["orange", "x", "#ff8a1f", '<circle cx="1146" cy="652" r="30"/>'],
+  ["fluegel", "x", "#e8f6ff", '<path d="M150 160c-26-28-4-50 14-30 4 10 4 20-2 32zM176 158c4-34 34-36 32-12-4 10-14 14-28 16z"/>'],
+  ["biene", "x", "#ffcf2e", '<ellipse cx="172" cy="182" rx="30" ry="20"/>'],
+  ["blaetter", "x", "#5cb85c", '<path d="M300 676c-30-10-46-30-44-50 20 4 36 22 44 50zM304 676c20-16 40-24 56-20-6 18-28 24-56 20z"/>'],
+  ["loewenzahn", "x", "#ffd43b", '<path d="M300 562l7 13 14-6-2 15 15 4-12 10 9 12-15 1-2 15-12-9-12 9-2-15-15-1 9-12-12-10 15-4-2-15 14 6z"/>'],
+  ["erdbeerblatt", "x", "#5cb85c", '<path d="M592 640c-24-24-6-48 22-38 18-20 48-8 40 16 20 14 2 40-22 32-16 18-46 6-40-10z"/>'],
+  ["erdbeere", "x", "#e53935", '<path d="M676 686c-30-12-42-40-36-62 22-10 50-10 72 0 6 22-6 50-36 62z"/><path d="M652 622l10-12 14 8 14-8 10 12z" fill="#4caf50"/>'],
+  ["nuss", "x", "#c98a4b", '<path d="M760 630c14 3 20 15 20 25 0 11-9 18-20 18s-20-7-20-18c0-10 6-22 20-25z"/>'],
+  ["nusskappe", "x", "#8a5a2e", '<path d="M742 650c6-5 30-5 36 0-2-9-9-17-18-18-9 1-16 9-18 18z"/>'],
+  ["pfosten", "x", "#a8743f", '<path d="M445 330h32v280h-32z"/>'],
+  ["schild", "x", "#e8b878", '<path d="M256 246h400l26 44-26 44H256z"/>'],
+  ...NAME_LETTERS.map((L, i) => ["l" + i, "buchstabe", LCOL[L], `<text x="${slotX(i)}" y="316" font-size="74" font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle" paint-order="stroke">${L}</text>`])
+];
+const FOREST_DECO =
+  '<g fill="none" stroke="#3a2a55" stroke-width="5" stroke-linecap="round">' +
+  '<path d="M300 600v76"/><path d="M162 166v32M180 164v36" stroke-width="7"/><path d="M140 182l-14 4"/>' +
+  '<path d="M60 640l8-18 6 18M380 690l8-18 6 18M960 650l8-18 6 18M1180 690l-6-16-6 16"/>' +
+  '<path d="M1146 622c4-8 12-12 20-10"/><path d="M860 436l8 6 8-6"/></g>' +
+  '<g fill="#fff" stroke="#3a2a55" stroke-width="4"><circle cx="856" cy="398" r="10"/><circle cx="880" cy="398" r="10"/></g>' +
+  '<g fill="#3a2a55"><circle cx="857" cy="399" r="4"/><circle cx="879" cy="399" r="4"/><circle cx="194" cy="176" r="3.5"/></g>' +
+  '<path d="M861 408l7 10 7-10z" fill="#f2a33a" stroke="#3a2a55" stroke-width="3"/>' +
+  '<g fill="#fff3a6">' + [[662, 640], [690, 640], [676, 660], [660, 664], [692, 664]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5"/>`).join("") + '</g>' +
+  '<circle cx="300" cy="590" r="7" fill="#f2a33a" stroke="#3a2a55" stroke-width="3"/>';
+const forestSVG = (mode, store) => sceneSVG(FOREST, FOREST_DECO, mode, store || colStore("buchstaben"));
+const letterTile = (L, c) => `<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="22" fill="#fff" stroke="${c}" stroke-width="8"/><text x="50" y="75" font-size="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" fill="${c}">${L}</text></svg>`;
+const tilesRow = (list) => `<div style="display:flex;gap:6px;padding:16px">${list.join("")}</div>`;
+/* ---------------- WORLD 4: Rätselburg ---------------- */
+/* the gate opens only when every shape finds its hole – Buntelo spits the shapes out of his cheeks */
+const HOLES = [["kreis", "#e53935", 600, 365], ["dreieck", "#ffcf2e", 680, 365], ["quadrat", "#3d9be9", 760, 365], ["stern", "#4caf50", 840, 365]];
+const holeShape = (id, x, y) => ({
+  kreis: `<circle cx="${x}" cy="${y}" r="27"/>`,
+  dreieck: `<path d="M${x} ${y - 30}L${x + 30} ${y + 24}H${x - 30}Z"/>`,
+  quadrat: `<rect x="${x - 26}" y="${y - 26}" width="52" height="52"/>`,
+  stern: `<path d="M${x} ${y - 32}l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z"/>`
+})[id];
+const merlons = (x0, x1, y, h = 26, w = 30) => { let d = `M${x0} ${y + h}`; for (let x = x0; x < x1; x += 2 * w) d += `V${y}H${Math.min(x + w, x1)}V${y + h}H${Math.min(x + 2 * w, x1)}`; return d; };
+const CASTLE = [
+  ["himmel", "x", "#c9e3ff", '<rect x="0" y="0" width="1200" height="480"/>'],
+  ["wolke1", "x", "#ffffff", '<path d="M170 120c-26 0-34-32-6-40 4-26 46-30 56-8 18-14 50-4 46 20 26 4 22 30-4 28z"/>'],
+  ["wolke2", "x", "#ffffff", '<path d="M1080 200c-22 0-28-26-5-33 3-22 38-25 46-7 15-12 41-3 38 16 22 3 18 25-3 24z"/>'],
+  ["huegel", "x", "#a6dc84", '<path d="M0 450Q300 360 600 430Q900 360 1200 440L1200 560L0 560Z"/>'],
+  ["wiese", "x", "#8bc96a", '<path d="M0 560Q600 520 1200 560V700H0Z"/>'],
+  ["mauer", "x", "#e6def7", `<path d="${merlons(500, 980, 236)}V600H500Z"/>`],
+  ["turmL", "x", "#d8cfee", `<path d="${merlons(400, 520, 150)}V600H400Z"/>`],
+  ["turmR", "x", "#d8cfee", `<path d="${merlons(960, 1080, 150)}V600H960Z"/>`],
+  ["dachL", "x", "#7946b3", '<path d="M392 176L460 40l68 136z"/>'],
+  ["dachR", "x", "#7946b3", '<path d="M952 176L1020 40l68 136z"/>'],
+  ["fahneL", "flag", "#f06ba8", '<path d="M460 40V6l40 10-40 12z"/>'],
+  ["fahneR", "flag", "#ffcf2e", '<path d="M1020 40V6l40 10-40 12z"/>'],
+  ["fensterL", "x", "#4a3a6e", '<path d="M444 330v-30a16 16 0 0 1 32 0v30z"/>'],
+  ["fensterR", "x", "#4a3a6e", '<path d="M1004 330v-30a16 16 0 0 1 32 0v30z"/>'],
+  ["platte", "x", "#f3eadb", '<rect x="554" y="318" width="332" height="94" rx="16"/>'],
+  ...HOLES.map(([id, c, x, y]) => [id, "form", c, holeShape(id, x, y)]),
+  ["torlicht", "x", "#ffe9a0", '<path d="M640 600V510a80 80 0 0 1 160 0V600z"/>'],
+  ["torL", "tor", "#a8743f", '<path d="M640 600V510A80 80 0 0 1 720 430V600z"/>'],
+  ["torR", "tor", "#a8743f", '<path d="M720 600V430A80 80 0 0 1 800 510V600z"/>'],
+  ["weg", "x", "#ecd29b", '<path d="M640 600h160l60 100H580z"/>']
+];
+const CASTLE_DECO = '<g fill="none" stroke="#3a2a55" stroke-width="4" stroke-linecap="round"><path d="M690 520v14M750 520v14"/><path d="M560 470h40M580 500h40M860 460h40M880 500h40M420 420h40M1000 440h40" opacity=".35"/></g>';
+const castleSVG = (mode, store) => sceneSVG(CASTLE, CASTLE_DECO, mode, store || colStore("raetsel"));
+const TC = { ball: "rot", tomate: "rot", apfel: "gruen", nuss: "#c98a4b", sonne: "gelb", erdbeere: "rot", fisch: "#ff8a1f", maus: "#b8b8c8", biene: "gelb", ameise: "#8a3b2a", schmetterling: "#8e4fd6", blume: "#f06ba8", tulpe: "rot", tanne: "#2f8f5b", pilz: "rot", blatt: "gruen", banane: "gelb", moehre: "#ff8a1f", mond: "gelb", tropfen: "blau", herz: "rot", stern: "gelb", muetze: "blau", ananas: "#f6b93b", kaese: "#ffd43b", geschenk: "#3d9be9", krone: "#ffcf2e" };
+const SHADOW_CATS = [["ball", "tomate", "apfel", "nuss", "sonne", "erdbeere"], ["fisch", "maus", "biene", "ameise", "schmetterling"], ["blume", "tulpe", "tanne", "pilz", "blatt"], ["banane", "moehre", "mond", "tropfen"], ["herz", "stern", "muetze", "ananas", "kaese", "geschenk", "krone"]];
+const pic = id => thing(id, TC[id]);
+function doorSVG(kind) {
+  const p = { rund: '<path d="M22 94V50a28 28 0 0 1 56 0v44z"/>', eckig: '<rect x="22" y="22" width="56" height="72"/>', spitz: '<path d="M22 94V46L50 12l28 34v48z"/>' }[kind];
+  return `<svg viewBox="0 0 100 100"><g fill="#a8743f" stroke="#3a2a55" stroke-width="5" stroke-linejoin="round">${p}</g><circle cx="66" cy="66" r="4" fill="#3a2a55"/></svg>`;
+}
+function cheekBubble(inside) {   /* Buntelo's cheek seen from the inside – a round, furry window */
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff3dc" stroke="#f2a33a" stroke-width="8"/><g transform="translate(20 20) scale(.6)">${inside}</g></svg>`;
+}
+
+/* ---------------- WORLD 3: Zahlen-Stadt ---------------- */
+/* Lina painted a town. Each house wakes up when Buntelo's Backen-Express brings as many nuts as its number */
+const HOUSE = [["#f06ba8", "#c63376"], ["#ffcf2e", "#e58e1a"], ["#3d9be9", "#2765ad"], ["#4caf50", "#2e7d32"], ["#ff8a1f", "#c84331"]];
+const houseX = i => 490 + i * 136, houseTop = i => [320, 280, 340, 300, 330][i];
+const NUT_SPOTS = [[110, 190], [170, 160], [230, 195], [130, 250], [200, 240], [255, 260], [95, 300], [160, 300], [225, 310], [175, 210]];
+const nutPath = (x, y, s = 1) => `<g transform="translate(${x - 20 * s} ${y - 20 * s}) scale(${s})"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="#c98a4b" stroke="#3a2a55" stroke-width="3"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#3a2a55" stroke-width="3"/></g>`;
+const CITY = [
+  ["himmel", "x", "#bfe6f5", '<rect x="0" y="0" width="1200" height="480"/>'],
+  ["sonne", "x", "#ffd43b", '<circle cx="1120" cy="80" r="50"/>'],
+  ["wolke", "x", "#ffffff", '<path d="M780 150c-26 0-34-32-6-40 4-26 46-30 56-8 18-14 50-4 46 20 26 4 22 30-4 28z"/>'],
+  ["huegel", "x", "#a6dc84", '<path d="M0 440Q300 340 600 420Q900 350 1200 420L1200 540L0 540Z"/>'],
+  ["wiese", "x", "#8bc96a", '<path d="M0 500H1200V560H0Z"/>'],
+  ["stamm", "x", "#8a5a36", '<path d="M150 560c8-80 10-170 6-250h36c-4 80-2 170 6 250z"/>'],
+  ["krone", "x", "#5cb85c", '<path d="M80 300c-50-20-40-100 20-100 0-60 80-80 110-40 50-30 120 10 100 70 40 30 20 90-30 90-20 40-90 40-110 10-30 20-90 10-90-30z"/>'],
+  ...HOUSE.flatMap(([body, roof], i) => {
+    const x = houseX(i), t = houseTop(i), n = i + 1;
+    return [
+      ["haus" + n, "h" + n, body, `<rect x="${x}" y="${t}" width="120" height="${560 - t}"/>`],
+      ["dach" + n, "h" + n, roof, `<path d="M${x - 12} ${t}L${x + 60} ${t - 70}L${x + 132} ${t}Z"/>`],
+      ["fensterA" + n, "h" + n, "#fff59a", `<rect x="${x + 14}" y="${t + 26}" width="34" height="34" rx="4"/>`],
+      ["fensterB" + n, "h" + n, "#fff59a", `<rect x="${x + 72}" y="${t + 26}" width="34" height="34" rx="4"/>`],
+      ["tuer" + n, "h" + n, "#8a5a36", `<path d="M${x + 40} 560v-56a20 20 0 0 1 40 0v56z"/>`],
+      ["schild" + n, "h" + n, "#ffffff", `<circle cx="${x + 60}" cy="${t + 96 > 470 ? 470 : t + 96}" r="22"/>`],
+      ["zahl" + n, "zahl", "#3a2a55", `<text x="${x + 60}" y="${(t + 96 > 470 ? 470 : t + 96) + 12}" font-size="34" font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle" stroke-width="2">${n}</text>`]
+    ];
+  }),
+  ["strasse", "x", "#b0b4bd", '<rect x="0" y="560" width="1200" height="62"/>'],
+  ["gehweg", "x", "#ecdcbf", '<rect x="0" y="622" width="1200" height="78"/>']
+];
+const CITY_DECO =
+  '<g stroke="#ffffff" stroke-width="6" stroke-dasharray="40 30"><path d="M0 591H1200"/></g>' +
+  '<g fill="none" stroke="#3a2a55" stroke-width="5" stroke-linecap="round"><path d="M1120 14v-0M1120 10v-10M1190 80h10M1050 80h-10M1170 30l10-10M1070 30l-10-10M1170 130l10 10M1070 130l-10 10"/></g>' +
+  NUT_SPOTS.map(([x, y]) => nutPath(x, y, .9)).join("");
+const citySVG = (mode, store, sleepy = false) => {
+  let v = sceneSVG(CITY, CITY_DECO, mode, store || colStore("zahlen"));
+  if (sleepy) v = v.replace(/(data-g="h\d" data-c="(#[0-9a-f]{6})" fill=")#[0-9a-f]{6}/g, (m, a, c) => a + grey(c));
+  return v;
+};
+/* a small house with its number (and dots to count) for the game */
+function houseIcon(n, [body, roof], lit, dots) {
+  const d = dots ? [...Array(n)].map((_, k) => `<circle cx="${18 + (k % 5) * 16}" cy="${112 + Math.floor(k / 5) * 16}" r="6" fill="#c98a4b" stroke="#3a2a55" stroke-width="2"/>`).join("") : "";
+  return `<svg viewBox="0 0 100 ${dots ? 140 : 104}" class="hicon"><g stroke="#3a2a55" stroke-width="4" stroke-linejoin="round"><path d="M6 40L50 6l44 34z" fill="${lit ? roof : grey(roof)}"/><rect x="14" y="40" width="72" height="60" fill="${lit ? body : grey(body)}"/><rect x="22" y="48" width="18" height="16" fill="${lit ? "#fff59a" : "#999"}"/><rect x="60" y="48" width="18" height="16" fill="${lit ? "#fff59a" : "#999"}"/><path d="M40 100V82a10 10 0 0 1 20 0v18z" fill="#8a5a36"/><circle cx="50" cy="66" r="0"/></g><circle cx="50" cy="26" r="13" fill="#fff" stroke="#3a2a55" stroke-width="3"/><text x="50" y="33" font-size="20" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" fill="#3a2a55">${n}</text>${d}</svg>`;
+}
+function busSVG(n, c) {
+  return `<svg viewBox="0 0 100 100"><g stroke="#3a2a55" stroke-width="4" stroke-linejoin="round"><rect x="6" y="22" width="88" height="54" rx="12" fill="${c}"/><rect x="14" y="30" width="18" height="18" rx="3" fill="#e8f6ff"/><rect x="38" y="30" width="18" height="18" rx="3" fill="#e8f6ff"/><rect x="62" y="30" width="24" height="18" rx="3" fill="#fff"/><circle cx="28" cy="78" r="10" fill="#555"/><circle cx="74" cy="78" r="10" fill="#555"/></g><text x="74" y="46" font-size="17" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" fill="#3a2a55">${n}</text></svg>`;
+}
+function bouquetSVG(n) {
+  const cols = n > 4 ? 3 : 2, sz = 100 / cols;
+  return `<svg viewBox="0 0 100 ${Math.ceil(n / cols) * sz}">${[...Array(n)].map((_, k) => `<g transform="translate(${(k % cols) * sz} ${Math.floor(k / cols) * sz}) scale(${sz / 100})">${inner(thing("blume", ["#f06ba8", "#ffcf2e", "#8e4fd6", "#e53935", "#3d9be9", "#ff8a1f"][k % 6]))}</g>`).join("")}</svg>`;
+}
+
+
+const WORLDS = [
+  { id: "garten", name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
+    goal: "Die vier Grundfarben Rot, Gelb, Blau und Grün erkennen und benennen.",
+    offline: "Sucht zu Hause gemeinsam Dinge in einer Farbe und legt sie in eine Schüssel – wie Buntelo in seine Backe.",
+    scene: gardenSVG, malen: ["malen_start", "malen_tipp", "malen_fertig"],
+    print: "Male die Äpfel rot, die Sonne gelb, den Himmel blau und die Wiese grün – oder ganz anders!",
+    stations: [
+      { id: "film", type: ["anschauen"], icon: "🎬", name: "Der graue Garten", min: 3, goal: "Zuhören, Farben benennen", run: () => episode(), pic: () => gardenSVG("grey") },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Farben-Backen", min: 5, goal: "Farben zuordnen, Mengen sammeln", run: () => game(), pic: () => tilesRow(["apfel", "stern", "tropfen", "blatt"].map((s, i) => thing(s, ["rot", "gelb", "blau", "gruen"][i]))) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Garten an", min: 10, goal: "Feinmotorik, Farben frei wählen, zum Ausdrucken", run: () => colouring(), pic: () => gardenSVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos Farben-Picknick", min: 4, goal: "Zuhören, Entscheidungen treffen, Farben in Sätzen", run: () => story(), pic: () => tilesRow([thing("erdbeere", "rot"), thing("bruecke", "blau"), thing("herz", "rot")]) }
+    ] },
+  { id: "buchstaben", name: "Buchstaben-Wald", icon: "🌲", hello: "wald_willkommen", done: "geschafft_b", open: true, x: 18, y: 32, c: "#c63376", age: "4–6 Jahre",
+    goal: "Anlaute hören: Mit welchem Buchstaben fängt ein Wort an? Erste Buchstaben (B, T, M, A und die Buchstaben von BUNTELO) erkennen.",
+    offline: "Spielt „Ich packe in meine Backe …“: Jeder nennt ein Ding mit demselben Anfangsbuchstaben, z. B. B wie Ball, Brot, Bett.",
+    scene: forestSVG, malen: ["wmalen_start", "wmalen_tipp", "wmalen_fertig"],
+    print: "Male Buntelos Namen auf dem Schild in deinen Lieblingsfarben an. Findest du die Biene, den Uhu und die Nuss?",
+    stations: [
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Die verwehten Buchstaben", min: 4, goal: "Zuhören, Anlaute hören, den eigenen Namen als Wort erleben", run: () => forestEpisode(), pic: () => forestSVG("colour").replace(/<text[^>]*>[A-Z]<\/text>/g, "") },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Anlaut-Backen", min: 5, goal: "Anlaute B, T, M, A heraushören", run: () => letterGame(), pic: () => tilesRow([letterTile("B", LCOL.B), thing("ball", "rot"), thing("biene", "gelb")]) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Wald an", min: 10, goal: "Feinmotorik, Buchstaben anmalen, zum Ausdrucken", run: () => colouring(), pic: () => forestSVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Der B-Weg und der M-Weg", min: 4, goal: "Zuhören, Anlaute in einer Geschichte entscheiden", run: () => forestStory(), pic: () => tilesRow([letterTile("B", LCOL.B), letterTile("M", "#c63376"), thing("moehre", "#ff8a1f")]) }
+    ] },
+  { id: "zahlen", name: "Zahlen-Stadt", icon: "🏙️", hello: "stadt_willkommen", done: "geschafft_z", open: true, x: 41, y: 32, c: "#2765ad", age: "3–5 Jahre",
+    goal: "Zählen bis 10, Mengen und Ziffern verbinden: Wie viele Nüsse gehören zur Zahl an der Tür?",
+    offline: "Spielt Backen-Express: Schreibt Zahlen auf Zettel, legt sie auf Teller und füllt jeden Teller mit so vielen Nudeln oder Knöpfen, wie draufsteht.",
+    scene: citySVG, malen: ["zmalen_start", "zmalen_tipp", "zmalen_fertig"],
+    print: "Male die Häuser der Zahlen-Stadt an. Male vor jede Tür so viele Nüsse, wie auf dem Schild steht!",
+    stations: [
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der Backen-Express", min: 4, goal: "Zuhören, mitzählen bis 5, Zahl und Menge verbinden", run: () => cityEpisode(), pic: () => citySVG("colour", null, true) },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Nüsse liefern", min: 5, goal: "Abzählen bis 10, zu viel und zu wenig erkennen", run: () => numberGame(), pic: () => tilesRow([houseIcon(3, HOUSE[2], true, true), nutSVG(), nutSVG()]) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Stadt an", min: 10, goal: "Feinmotorik, Zahlen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => citySVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Sechs Blumen für Lina", min: 4, goal: "Zuhören, Mengen vergleichen, bis 6 zählen", run: () => cityStory(), pic: () => tilesRow([busSVG(2, "#ffcf2e"), busSVG(5, "#3d9be9"), bouquetSVG(6)]) }
+    ] },
+  { id: "raetsel", name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
+    goal: "Formen erkennen (Kreis, Dreieck, Quadrat, Stern), genau hinschauen, Schatten zuordnen, einfache Schlüsse ziehen.",
+    offline: "Spielt Backen-Rätsel: Einer versteckt etwas hinter dem Rücken und gibt Hinweise („Es ist rund und rot …“), die anderen raten.",
+    scene: castleSVG, malen: ["rmalen_start", "rmalen_tipp", "rmalen_fertig"],
+    print: "Male die Rätselburg an: den Kreis rot, das Dreieck gelb, das Quadrat blau und den Stern grün – oder ganz anders!",
+    stations: [
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Das Tor der Rätselburg", min: 3, goal: "Zuhören, Formen benennen, Formen in Dingen wiederfinden", run: () => castleEpisode(), pic: () => castleSVG("colour") },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Backen-Rätsel", min: 5, goal: "Genau hinschauen: Schatten und Bild zuordnen", run: () => shadowGame(), pic: () => tilesRow([`<div class="shadow">${cheekBubble(inner(pic("krone")))}</div>`, pic("krone"), pic("ball")]) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Burg an", min: 10, goal: "Feinmotorik, Formen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => castleSVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Die Krone von König Kugelrund", min: 4, goal: "Zuhören, Hinweise nutzen, logisch entscheiden", run: () => castleStory(), pic: () => tilesRow([doorSVG("rund"), pic("krone"), doorSVG("spitz")]) }
+    ] },
+  { id: "kino", name: "Buntelos Kino", x: 87, y: 32, c: "#c84331" },
+  { id: "abenteuer", name: "Abenteuer-Spielplatz", x: 22, y: 82, c: "#c36a16" },
+  { id: "labor", name: "Linas Labor", x: 82, y: 82, c: "#067977" }
+];
+const DOORS = [
+  { id: "spielen", icon: "🎮", name: "Spielen", bg: "#f1e9ff", sh: "#cdb8fb" },
+  { id: "lernen", icon: "🔤", name: "Lernen", bg: "#dbfbf0", sh: "#97dec7" },
+  { id: "anschauen", icon: "🎬", name: "Anschauen", bg: "#ffe9d0", sh: "#ffc781" },
+  { id: "geschichten", icon: "📚", name: "Geschichten", bg: "#e3f1ff", sh: "#9fcbf5" },
+  { id: "kreativ", icon: "🎨", name: "Kreativ", bg: "#ffe4ef", sh: "#f8a9c8" }
+];
+const world = id => WORLDS.find(w => w.id === id);
+const doneKey = (w, s) => w + "/" + s;
+const isDone = (w, s) => !!S.done[doneKey(w, s)];
+let cur = { world: "garten", station: null };
+
+/* ---------------- screens ---------------- */
+function show(id) { stopVoice(); document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
+function back(fn) { const b = el("button", { class: "icon", "aria-label": "Zurück" }, "↩"); b.onclick = fn; return b; }
+function titlebar(title, onBack, extra = "") { const t = el("div", { class: "titlebar" }, `<h1>${title}</h1>${extra}`); if (onBack) t.prepend(back(onBack)); return t; }
+
+/* ---------------- home (v2) ---------------- */
+const DOOR_ICONS = {
+  spielen: `<svg viewBox="0 0 64 64"><g stroke="#3a2a55" stroke-width="3.5" stroke-linejoin="round"><rect x="8" y="14" width="34" height="34" rx="8" fill="#fff" transform="rotate(-12 25 31)"/><rect x="26" y="20" width="32" height="32" rx="8" fill="#8e4fd6" transform="rotate(10 42 36)"/></g><g fill="#3a2a55"><circle cx="18" cy="26" r="3"/><circle cx="30" cy="36" r="3"/></g><g fill="#fff"><circle cx="35" cy="30" r="3"/><circle cx="43" cy="37" r="3"/><circle cx="50" cy="44" r="3"/></g></svg>`,
+  lernen: `<svg viewBox="0 0 64 64"><g stroke="#3a2a55" stroke-width="3.5" stroke-linejoin="round"><rect x="6" y="32" width="24" height="24" rx="5" fill="#ffcf2e"/><rect x="34" y="32" width="24" height="24" rx="5" fill="#3d9be9"/><rect x="20" y="7" width="24" height="24" rx="5" fill="#e53935"/></g><g font-family="Fredoka,Arial" font-weight="700" font-size="17" fill="#fff" text-anchor="middle"><text x="32" y="25">A</text><text x="18" y="50" fill="#3a2a55">B</text><text x="46" y="50">C</text></g></svg>`,
+  anschauen: `<svg viewBox="0 0 64 64"><g stroke="#3a2a55" stroke-width="3.5" stroke-linejoin="round"><rect x="6" y="12" width="52" height="36" rx="8" fill="#ff8a1f"/><path d="M27 22l14 8-14 8z" fill="#fff"/><path d="M22 56h20M32 48v8" fill="none" stroke-linecap="round"/></g></svg>`,
+  geschichten: `<svg viewBox="0 0 64 64"><g stroke="#3a2a55" stroke-width="3.5" stroke-linejoin="round"><path d="M32 16C24 10 14 10 6 12v38c8-2 18-2 26 4z" fill="#fff"/><path d="M32 16c8-6 18-6 26-4v38c-8-2-18-2-26 4z" fill="#3d9be9"/><path d="M32 16v38"/></g><path d="M12 22c5-1 10-1 14 1M12 30c5-1 10-1 14 1M12 38c5-1 10-1 14 1" stroke="#3a2a5566" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+  kreativ: `<svg viewBox="0 0 64 64"><g transform="rotate(30 32 32)"><g stroke="#3a2a55" stroke-width="3.5" stroke-linejoin="round"><rect x="25" y="20" width="14" height="30" rx="3" fill="#ffcf2e"/><path d="M25 50l7 10 7-10z" fill="#f5d6a8"/><path d="M32 2l5 9 10 2-7 7 2 10-10-5-10 5 2-10-7-7 10-2z" fill="#ffe36b"/></g><path d="M30 57l2 3 2-3z" fill="#e53935"/></g></svg>`
+};
+const SKETCH = {   /* what Lina is still drawing: one line each, her pencil follows it */
+  kino: "M70 40H230V125H70ZM135 62L175 82L135 102Z",
+  abenteuer: "M60 145V45H105V145M105 58C160 58 185 128 245 145M50 145H260",
+  labor: "M130 25V70L82 145H218L170 70V25M118 25H182M100 118H200"
+};
+const PENCIL = `<g transform="rotate(40) translate(-7 -46) scale(.5)"><rect x="22" y="34" width="16" height="70" rx="4" fill="#ffcf2e" stroke="#3a2a55" stroke-width="4"/><path d="M22 104l8 18 8-18z" fill="#f5d6a8" stroke="#3a2a55" stroke-width="4"/><path d="M30 2l7 14 15 2-11 10 3 15-14-7-14 7 3-15L8 18l15-2z" fill="#ffe36b" stroke="#3a2a55" stroke-width="4"/></g>`;
+const sketchSVG = id => `<svg class="sk" viewBox="0 0 300 170"><path class="draw" pathLength="1" d="${SKETCH[id]}"/><g>${PENCIL}<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1;1;1" keyTimes="0;.6;.85;1" calcMode="linear" path="${SKETCH[id]}"/></g></svg>`;
+const SPARK = `<svg viewBox="0 0 40 40"><path d="M20 0l5 15 15 5-15 5-5 15-5-15L0 20l15-5z" fill="#fff59a" stroke="#fff" stroke-width="2"/></svg>`;
+let typing = 0;
+function typeInto(elm, text) {
+  const my = ++typing; elm.textContent = ""; elm.classList.remove("done"); let i = 0;
+  const step = () => { if (my !== typing) return; elm.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 24); else elm.classList.add("done"); };
+  setTimeout(step, 700);
+}
+function nutsTotal() { const open = WORLDS.filter(w => w.open); return [open.reduce((n, w) => n + w.stations.filter(s => isDone(w.id, s.id)).length, 0), open.reduce((n, w) => n + w.stations.length, 0)]; }
+const CLOUD = `<svg viewBox="0 0 200 90"><path d="M40 80c-28 0-40-30-16-42 0-26 34-38 54-20 12-24 52-22 60 4 26-4 44 22 30 40 14 18-6 22-20 18z" fill="#fff"/></svg>`;
+const HILLS = `<svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none"><path d="M0 140C240 60 420 70 640 130S1080 220 1440 90V300H0Z" fill="#8be06a"/><path d="M0 210C300 140 520 170 760 210S1180 250 1440 180V300H0Z" fill="#5cc246"/><path d="M0 262C380 236 760 250 1100 262S1380 270 1440 262V300H0Z" fill="#fff8ec"/></svg>`;
+/* the things Buntelo spits out: letters, numbers, shapes, nuts */
+const SPIT = [
+  () => letterTile("B", "#713cdc"), () => letterTile("A", "#e53935"), () => letterTile("M", "#c63376"), () => letterTile("U", "#ea477c"),
+  () => letterTile("3", "#2765ad"), () => letterTile("5", "#079b91"), () => letterTile("7", "#fa8912"),
+  () => thing("stern", "gelb"), () => thing("herz", "rot"), () => thing("ball", "blau"), () => thing("apfel", "gruen"), () => thing("geschenk", "#8e4fd6"), () => nutSVG()
+];
+function home() {
+  show("home"); const h = $("#home"); h.innerHTML = "";
+  const [got, all] = nutsTotal();
+  const nextW = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0];
+  const title = "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("");
+  const sky = el("section", { class: "sky" });
+  sky.innerHTML = [[180, 38, 0, 8], [120, 70, -22, 22], [240, 95, -50, 50], [150, 55, -70, 70]].map(([w, t, d, top]) => `<div class="cloud" style="--w:${w}px;--t:${t}s;--d:${d}s;top:${top}%">${CLOUD}</div>`).join("") + HILLS +
+    `<div class="inner"><div class="copy"><h1>${title}</h1>
+      <p class="lead">Filme, Spiele, Malbilder und Mitmach-Geschichten für Kinder von 3 bis 6 – mit Buntelo und Lina.</p>
+      <div class="cta"><button class="play" id="playBtn"><i>▶</i>${got ? "Weiter spielen" : "Los geht's!"}</button>
+      <div class="nutpill">${nutSVG()}<b>${got} / ${all}</b><small>Nüsse in<br>Buntelos Backen</small></div></div></div>
+      <div class="stagebox" id="stagebox"><div class="hbub2" id="hbub" role="button" tabindex="0"></div><img class="hb" id="greet" src="img/buntelo.webp" alt="Buntelo – tippen!"></div></div>
+      <div class="scrollhint" aria-hidden="true"></div>`;
+  h.append(sky);
+  $("#playBtn").onclick = () => { fx("tap"); openWorld(nextW.id); };
+  const bub = $("#hbub"); typeInto(bub, LINES.hallo);
+  /* Ptui! – a letter, number, shape or nut flies out of Buntelo's cheek and floats over the sky */
+  const flies = [];
+  function spit(sound) {
+    if (!sky.isConnected) return;
+    const g = $("#greet"), sr = sky.getBoundingClientRect(), br = g.getBoundingClientRect();
+    const cx = br.left - sr.left + br.width * .74, cy = br.top - sr.top + br.height * .32;
+    const size = 46 + Math.random() * 30;
+    const f = el("div", { class: "fly", style: `--s:${size}px;left:${cx - size / 2}px;top:${cy - size / 2}px;--t:${2.4 + Math.random() * 2}s;--d:${-Math.random() * 2}s` }, `<div>${SPIT[Math.floor(Math.random() * SPIT.length)]()}</div>`);
+    sky.append(f); flies.push(f);
+    const wide = sr.width > 760, R = (a, b) => a + Math.random() * (b - a);
+    /* keep the text free: on wide screens things float around Buntelo and above/below the copy; on phones beside Buntelo */
+    let tx, ty;
+    if (wide) { const z = [[.48, .97, .05, .62], [.48, .97, .05, .62], [.04, .44, .03, .12], [.04, .44, .82, .9]][Math.floor(Math.random() * 4)]; tx = sr.width * R(z[0], z[1]); ty = sr.height * R(z[2], z[3]); }
+    else { const st = $("#stagebox").getBoundingClientRect(); tx = sr.width * (Math.random() < .5 ? R(.03, .2) : R(.8, .95)); ty = R(st.top - sr.top + 130, sr.height - 60); }
+    const dx = tx - cx, dy = ty - cy;
+    f.animate([{ transform: "translate(0,0) scale(.2)", opacity: 0 }, { offset: .15, opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 120}px) scale(1.1)` }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
+      { duration: 1100, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+    g.classList.remove("ptui"); void g.offsetWidth; g.classList.add("ptui");
+    const p = el("div", { class: "pop2", style: `left:${cx - 30}px;top:${cy - 60}px` }, "Ptui!"); sky.append(p); setTimeout(() => p.remove(), 1100);
+    if (sound) { fx("ptui"); say("ptui"); }
+    if (flies.length > 12) { const old = flies.shift(); old.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.3)" }], { duration: 500, fill: "forwards" }).onfinish = () => old.remove(); }
+  }
+  [500, 900, 1300, 1700, 2100].forEach(t => setTimeout(() => spit(false), t));
+  const timer = setInterval(() => { if (!sky.isConnected) return clearInterval(timer); if (!document.hidden) spit(false); }, 4200);
+  const greet = () => { spit(true); typeInto(bub, LINES.hallo); setTimeout(() => say("hallo"), 600); };
+  $("#greet").onclick = greet; bub.onclick = () => { typeInto(bub, LINES.hallo); say("hallo"); };
+  /* gentle depth: things move with the mouse */
+  sky.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = sky.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; flies.forEach((f, k) => f.style.translate = `${x * (10 + k % 4 * 8)}px ${y * (8 + k % 3 * 6)}px`); });
+
+  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.15s"><h2>Deine Welten</h2><p>Jede Welt: ein Film, ein Spiel, ein Malbild und eine Geschichte</p></div>`);
+  const cards = el("div", { class: "wcards" });
+  WORLDS.forEach((wd, k) => {
+    let c;
+    if (wd.open) {
+      c = el("button", { class: "wcard rise", style: `--c:${wd.c};--d:${.2 + k * .07}s` },
+        `<div class="wart">${wd.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}</div>
+         <div class="wbody"><div class="wtop"><span class="wage">${wd.age}</span><span class="wnuts">${wd.stations.map(s => (isDone(wd.id, s.id) ? nutSVG() : `<span style="opacity:.25;display:inline-flex">${nutSVG("#ddd")}</span>`)).join("")}</span></div>
+         <h3>${wd.name}</h3><span class="wgo">Los geht's →</span></div>`);
+      c.onclick = () => { fx("tap"); openWorld(wd.id); };
+    } else {
+      c = el("button", { class: "wcard sketch rise", style: `--c:${wd.c};--d:${.2 + k * .07}s` },
+        `<div class="wart">${sketchSVG(wd.id)}</div><div class="wbody"><div class="wtop"><span class="wage">bald</span></div><h3>${wd.name}</h3><p>Lina malt diese Welt gerade …</p></div>`);
+      c.onclick = () => { fx("tap"); say("bald"); typeInto(bub, LINES.bald); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    }
+    c.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`; });
+    c.addEventListener("pointerleave", () => c.style.transform = "");
+    cards.append(c);
+  });
+  h.append(cards);
+
+  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.3s"><h2>Was möchtest du tun?</h2></div>`);
+  const doors = el("div", { class: "doors" });
+  DOORS.forEach((d, k) => {
+    const b = el("button", { class: "door rise", style: `--bg:${d.bg};--sh:${d.sh};--d:${.35 + k * .06}s` }, `${DOOR_ICONS[d.id]}${d.name}`);
+    b.onclick = () => { fx("tap"); openDoor(d.id); };
+    doors.append(b);
+  });
+  h.append(doors);
+  h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
+  $("#ver2").onclick = refreshApp;
+  if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hbub,#playBtn")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
+}
+/* tapping a place on the map flies into it */
+function zoomInto(wd) {
+  const map = $("#hmap"), hmin = $("#hmin");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openWorld(wd.id);
+  const cs = getComputedStyle(hmin).transform; hmin.style.animation = "none"; hmin.style.transform = cs === "none" ? "" : cs;
+  hmin.style.transformOrigin = `${wd.x}% ${wd.y}%`; void hmin.offsetWidth;
+  hmin.style.transition = "transform .8s cubic-bezier(.6,0,.3,1)"; hmin.style.transform = "scale(3.2)";
+  map.classList.add("zoom"); fx("ok");
+  setTimeout(() => openWorld(wd.id), 720);
+}
+
+function stationTile(w, s) {
+  const t = el("button", { class: "tile" }, `<div class="pic">${stationPic(s)}</div><div class="txt">${isDone(w.id, s.id) ? '<span class="done">✓</span>' : ""}<div>${s.icon} ${s.name}</div><div class="tag">${w.name}</div></div>`);
+  t.onclick = () => { cur = { world: w.id, station: s.id, from: "list" }; fx("tap"); s.run(); };
+  return t;
+}
+function stationPic(s) { return s.pic().replace('class="scene"', ""); }
+function openDoor(type) {
+  show("list"); const L = $("#list"); L.innerHTML = "";
+  const d = DOORS.find(x => x.id === type);
+  L.append(titlebar(`${d.icon} ${d.name}`, home));
+  say("tuer_" + type);
+  const tiles = el("div", { class: "tiles" });
+  WORLDS.filter(w => w.open).forEach(w => w.stations.filter(s => s.type.includes(type)).forEach(s => tiles.append(stationTile(w, s))));
+  WORLDS.filter(w => !w.open).slice(0, 3).forEach(w => { const t = el("button", { class: "tile", style: "opacity:.55" }, `<div class="pic" style="font-size:54px">🔒</div><div class="txt">${w.name}<div class="tag">bald</div></div>`); t.onclick = () => say("bald"); tiles.append(t); });
+  L.append(tiles);
+}
+function passHTML(w) {
+  return `<div class="pass">Buntelos Backen: ${w.stations.map(s => (isDone(w.id, s.id) ? nutSVG() : `<span style="opacity:.25;display:inline-flex">${nutSVG("#ddd")}</span>`)).join("")}</div>`;
+}
+function openWorld(id) {
+  const w = world(id); cur.world = id; show("world"); const W = $("#world"); W.innerHTML = "";
+  W.append(titlebar(w.icon + " " + w.name, home));
+  W.insertAdjacentHTML("beforeend", `<div class="wbanner rise" style="--c:${w.c}">${w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1></div>`);
+  const grid = el("div", { class: "stations" });
+  const next = w.stations.find(s => !isDone(id, s.id));
+  w.stations.forEach((s, i) => {
+    const c = el("button", { class: "scard rise " + (isDone(id, s.id) ? "done" : s === next ? "next" : ""), style: `--c:${w.c};--d:${.1 + i * .08}s`, "aria-label": s.name },
+      `<div class="pic">${stationPic(s)}</div><div class="txt">${s.name}<small>${{ film: "Film", spiel: "Spiel", malen: "Malen & Drucken", story: "Mitmach-Geschichte" }[s.id]} · ca. ${s.min} Min.</small></div>`);
+    c.onclick = () => { cur = { world: id, station: s.id, from: "world" }; fx("tap"); s.run(); };
+    grid.append(c);
+  });
+  W.append(grid);
+  const foot = el("div", { class: "wfoot rise", style: "--d:.4s" });
+  const intro = el("div", { class: "intro" }, `<img src="img/buntelo.webp" alt=""><div class="bubble">${LINES[w.hello]}</div>`);
+  intro.onclick = () => say(w.hello); foot.append(intro);
+  foot.insertAdjacentHTML("beforeend", passHTML(w)); W.append(foot);
+  say(w.hello);
+}
+function leave() { stopVoice(); if (cur.from === "list") home(); else openWorld(cur.world); }
+function finishStation() {
+  const w = world(cur.world), first = !isDone(cur.world, cur.station);
+  S.done[doneKey(cur.world, cur.station)] = Date.now(); save();
+  const all = w.stations.every(s => isDone(w.id, s.id));
+  show("play"); const P = $("#play"); P.innerHTML = "";
+  P.append(titlebar(w.name, leave));
+  const box = el("div", { style: "text-align:center" }, `<img src="img/buntelo-jubel.webp" alt="" style="height:260px">${passHTML(w)}<div class="controls"></div>`);
+  P.append(box);
+  const c = box.querySelector(".controls");
+  const again = el("button", {}, "↻ Noch mal"); again.onclick = () => world(cur.world).stations.find(s => s.id === cur.station).run();
+  const nextS = w.stations.find(s => !isDone(w.id, s.id));
+  c.append(again);
+  if (nextS) { const n = el("button", { class: "big" }, `${nextS.icon} Weiter: ${nextS.name}`); n.onclick = () => { cur.station = nextS.id; nextS.run(); }; c.append(n); }
+  else { const n = el("button", { class: "big" }, "🗺️ Zur Karte"); n.onclick = home; c.append(n); }
+  fx("win");
+  say(all ? w.done : "nuss");
+}
+
+/* ---------------- station 1: the episodes ---------------- */
+let run = 0;
+/* shared stage: scene, Lina with her magic pencil, Buntelo with his cheek, subtitles, pause/skip */
+function stageKit(title, scene) {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  P.append(titlebar(title, leave));
+  const st = el("div", { class: "stage" }, scene +
+    `<div class="wand" id="wand">${STAR_WAND}</div>` +
+    `<div class="actor" id="lina"><img src="img/lina.webp" alt="Lina"></div>` +
+    `<div class="actor" id="bunt"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek" id="bcheek" style="left:60%;top:23%;width:34%;height:24%"></div></div>` +
+    `<div class="say" id="sub"></div>`);
+  P.append(st);
+  const ctr = el("div", { class: "controls" }); P.append(ctr);
+  const pauseB = el("button", {}, "⏸ Pause"), skip = el("button", {}, "⏭ Zum Spiel");
+  ctr.append(pauseB, skip);
+  let paused = false;
+  pauseB.onclick = () => { paused = !paused; pauseB.textContent = paused ? "▶ Weiter" : "⏸ Pause"; if (paused) stopVoice(); };
+  skip.onclick = () => { run++; stopVoice(); finishStation(); };
+  const K = { st, svg: st.querySelector("svg"), sub: $("#sub"), bunt: $("#bunt"), cheek: $("#bcheek"), wand: $("#wand") };
+  K.alive = () => my === run && $("#play").classList.contains("on");
+  K.hold = async () => { while (paused && K.alive()) await sleep(200); };
+  K.wait = async ms => { await sleep(ms); await K.hold(); if (!K.alive()) throw 0; };
+  K.line = async (id, who) => {
+    await K.hold(); if (!K.alive()) throw 0;
+    K.sub.innerHTML = `<b>${who}:</b> ${LINES[id]}`; K.sub.classList.add("on");
+    await say(id); await K.hold(); if (!K.alive()) throw 0; await sleep(350);
+  };
+  K.R = id => K.svg.querySelector(`[data-id="${id}"]`);
+  K.cheekAt = () => { const b = K.cheek.getBoundingClientRect(), r = st.getBoundingClientRect(); return [(b.left + b.width / 2 - r.left) / r.width * 100, (b.top + b.height / 2 - r.top) / r.height * 100]; };
+  K.pop = (text, x, y) => { const p = el("div", { class: "pop", style: `left:${x}%;top:${y}%` }, text); st.append(p); setTimeout(() => p.remove(), 1300); };
+  K.sparkleBox = (x, y, w, h) => {          /* scene units (1200 × 700) */
+    for (let k = 0; k < 3; k++) {
+      const s = el("div", { class: "sparkle", style: `left:${(x + Math.random() * w) / 12}%;top:${(y + Math.random() * h) / 7}%;animation-delay:${k * .15}s` }, `<svg viewBox="0 0 40 40"><path d="M20 0l5 15 15 5-15 5-5 15-5-15L0 20l15-5z" fill="#fff59a" stroke="#fff" stroke-width="2"/></svg>`);
+      st.append(s); setTimeout(() => s.remove(), 1300);
+    }
+  };
+  K.sparkle = id => { const r = K.R(id).getBBox(); K.sparkleBox(r.x, r.y, r.width, r.height); };
+  /* Buntelo stands beside a thing, never on top of it, and keeps clear of Lina */
+  K.standBy = bb => { const l = bb.x / 12 - 20, r = (bb.x + bb.width) / 12 + 1; K.bunt.style.left = (l >= 16 ? l : Math.min(80, r)) + "%"; };
+  K.zap = c => { K.wand.querySelector("#wandTip").setAttribute("fill", c); K.wand.classList.add("zap"); setTimeout(() => K.wand.classList.remove("zap"), 400); };
+  K.hop = () => { K.bunt.style.transform = "translateY(-4%)"; setTimeout(() => K.bunt.style.transform = "", 400); };
+  return K;
+}
+
+async function episode() {                 /* Garten der Farben: „Der graue Garten“ */
+  const K = stageKit("🎬 Der graue Garten", gardenSVG("grey"));
+  const { st, svg, bunt, cheek, line, wait, R, cheekAt, pop, sparkle } = K;
+  const steps = [
+    ["rot", "apfel2", "g_rot1", "g_rot2"], ["gelb", "schmetterling", "g_gelb1", "g_gelb2"],
+    ["blau", "teich", "g_blau1", "g_blau2"], ["gruen", "blatt", "g_gruen1", "g_gruen2"]];
+  try {
+    await wait(500);
+    await line("g_e1", "Lina");
+    await line("g_e2", "Buntelo");
+    for (const [g, hint, l1, l2] of steps) {
+      const r = R(hint), bb = r.getBBox();
+      r.setAttribute("fill", r.dataset.c); sparkle(hint);            // one thing still has its colour
+      K.standBy(bb);
+      await wait(1700);
+      await line(l1, "Buntelo");
+      // the colour flies into Buntelo's cheek: Mampf!
+      const orb = el("div", { class: "orb", style: `background:${COL[g]};left:${(bb.x + bb.width / 2) / 12 - 2.5}%;top:${(bb.y + bb.height / 2) / 7 - 4}%` }); st.append(orb);
+      await sleep(60); const ck = cheekAt();
+      orb.style.left = ck[0] - 2.5 + "%"; orb.style.top = ck[1] - 4 + "%"; orb.style.transform = "scale(.6)";
+      await sleep(900); orb.remove(); cheek.style.background = COL[g]; cheek.classList.add("full"); fx("mampf"); pop("Mampf!", ck[0] - 4, ck[1] - 22); say("mampf");
+      await wait(1200);
+      bunt.style.left = "20%"; await wait(1700);
+      // Ptui! into Lina's magic pencil
+      const c2 = cheekAt(), orb2 = el("div", { class: "orb", style: `background:${COL[g]};left:${c2[0] - 2.5}%;top:${c2[1] - 4}%` }); st.append(orb2);
+      cheek.classList.remove("full"); fx("ptui"); pop("Ptui!", c2[0] - 3, c2[1] - 22); say("ptui");
+      await sleep(60); orb2.style.left = "14%"; orb2.style.top = "56%"; orb2.style.transform = "scale(.5)";
+      await sleep(900); orb2.remove();
+      K.zap(COL[g]);
+      // what Lina paints comes alive
+      const group = [...svg.querySelectorAll(`[data-g="${g}"]`)];
+      group.forEach((p, k) => setTimeout(() => { p.setAttribute("fill", p.dataset.c); sparkle(p.dataset.id); fx("tap"); }, 250 * k));
+      await line(l2, "Lina");
+      await wait(group.length * 250);
+    }
+    svg.querySelectorAll('[data-g="weiss"]').forEach(p => p.setAttribute("fill", p.dataset.c));
+    K.hop();
+    await line("g_e3", "Buntelo");
+    await line("g_e4", "Lina");
+    await wait(500); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+/* Buchstaben-Wald: „Die verwehten Buchstaben“ – each letter of BUNTELO hides next to a thing that begins with it */
+const FOREST_STEPS = [   // letter, thing it hides beside, where the letter waits (scene units)
+  ["B", "biene", 238, 140], ["U", "uhu", 930, 352], ["N", "nuss", 812, 612], ["T", "tanne", 1090, 300],
+  ["E", "erdbeere", 740, 560], ["L", "loewenzahn", 352, 548], ["O", "orange", 1080, 640]];
+async function forestEpisode() {
+  const K = stageKit("🎬 Die verwehten Buchstaben", forestSVG("colour"));
+  const { st, svg, bunt, cheek, line, wait, R, cheekAt, pop } = K;
+  const slots = NAME_LETTERS.map((L, i) => R("l" + i));
+  slots.forEach(t => { t.style.transition = "opacity .5s"; t.style.opacity = 0; });
+  const tileAt = (t, x, y) => { t.style.left = x - 3 + "%"; t.style.top = y - 5.1 + "%"; };   // % of the stage
+  try {
+    await wait(500);
+    await line("b_e1", "Lina");
+    await line("b_e2", "Buntelo");
+    for (const [L, obj, tx, ty] of FOREST_STEPS) {
+      const i = NAME_LETTERS.indexOf(L);
+      const tile = el("div", { class: "ltr", style: `--c:${LCOL[L]}` }, L); tileAt(tile, tx / 12, ty / 7); st.append(tile);
+      K.sparkleBox(tx - 40, ty - 40, 80, 80); fx("ok");
+      K.standBy(R(obj).getBBox());
+      await wait(1700);
+      await line("b_" + L, "Buntelo");
+      // the letter jumps into Buntelo's cheek: Mampf!
+      const ck = cheekAt(); tileAt(tile, ck[0], ck[1]); tile.style.transform = "scale(.4)";
+      await sleep(900); tile.style.opacity = 0;
+      cheek.style.background = LCOL[L]; cheek.classList.add("full"); fx("mampf"); pop("Mampf!", ck[0] - 4, ck[1] - 22); say("mampf");
+      await wait(1100);
+      bunt.style.left = "20%"; await wait(1700);
+      // Ptui! onto Lina's signpost, right into its place in the name
+      const c2 = cheekAt(); tile.style.transition = "none"; tileAt(tile, c2[0], c2[1]); tile.style.opacity = 1; void tile.offsetWidth; tile.style.transition = "";
+      cheek.classList.remove("full"); fx("ptui"); pop("Ptui!", c2[0] - 3, c2[1] - 22); say("ptui");
+      await sleep(60); tileAt(tile, slotX(i) / 12, 290 / 7); tile.style.transform = "scale(.9)";
+      await sleep(900); tile.remove(); slots[i].style.opacity = 1; K.sparkleBox(slotX(i) - 30, 240, 60, 80); K.zap(LCOL[L]); fx("tap");
+      await wait(500);
+    }
+    K.hop();
+    await line("b_e3", "Buntelo");
+    slots.forEach((t, k) => { t.style.animationDelay = k * .12 + "s"; t.classList.add("dance"); });   // the letters come alive
+    await line("b_e4", "Lina");
+    await wait(600); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+
+/* Zahlen-Stadt: „Der Backen-Express“ – Buntelo counts nuts into his cheek and delivers them */
+async function cityEpisode() {
+  const K = stageKit("🎬 Der Backen-Express", citySVG("colour", null, true));
+  const { st, svg, bunt, cheek, line, wait, R, cheekAt, pop } = K;
+  const HOME = "17%";
+  bunt.style.left = HOME;
+  const nutEl = (x, y) => { const e = el("div", { class: "nutfly", style: `left:${x - 1.75}%;top:${y - 3}%` }, nutSVG()); st.append(e); return e; };
+  const moveNut = (e, x, y, s = 1) => { e.style.left = x - 1.75 + "%"; e.style.top = y - 3 + "%"; e.style.transform = `scale(${s})`; };
+  const treeNuts = [...svg.querySelectorAll("g[transform^='translate']")];   // the nuts drawn in the tree
+  let used = 0;
+  try {
+    await wait(500);
+    await line("c_e1", "Lina");
+    await line("c_e2", "Buntelo");
+    for (let i = 0; i < 5; i++) {
+      const n = i + 1;
+      await line("hz_" + n, "Buntelo");
+      cheek.style.background = "#c98a4b";
+      for (let k = 1; k <= n; k++) {           // count each nut into the cheek
+        const [nx, ny] = NUT_SPOTS[used % NUT_SPOTS.length]; used++;
+        const tn = treeNuts[(used - 1) % treeNuts.length]; if (tn) tn.style.opacity = 0;
+        const e = nutEl(nx / 12, ny / 7); await sleep(40);
+        const ck = cheekAt(); moveNut(e, ck[0], ck[1], .5);
+        await sleep(700); e.remove();
+        cheek.classList.add("full"); cheek.style.transform = `scale(${.6 + k * .09})`; fx("mampf");
+        K.sub.innerHTML = `<b>Buntelo:</b> ${LINES["z_" + k]}`; await say("z_" + k); await K.hold(); if (!K.alive()) throw 0;
+      }
+      const hx = houseX(i);
+      K.standBy(R("haus" + n).getBBox()); await wait(1700);
+      // Ptui! the nuts land in front of the door
+      const c2 = cheekAt(); cheek.classList.remove("full"); cheek.style.transform = ""; fx("ptui"); pop("Ptui!", c2[0] - 3, c2[1] - 22); say("ptui");
+      for (let k = 0; k < n; k++) {
+        const e = nutEl(c2[0], c2[1]); await sleep(30);
+        moveNut(e, (hx + 60 + (k - (n - 1) / 2) * 22) / 12, 648 / 7, .7);
+      }
+      await wait(800);
+      // what Lina paints comes alive
+      [...svg.querySelectorAll(`[data-g="h${n}"]`)].forEach((p, k) => setTimeout(() => { p.setAttribute("fill", p.dataset.c); fx("tap"); }, 150 * k));
+      K.sparkle("haus" + n); K.zap(HOUSE[i][0]);
+      await line("c_w" + n, "Lina");
+      if (n < 5) { bunt.style.left = HOME; await wait(1600); treeNuts.forEach(t => t.style.opacity = 1); used = 0; }
+    }
+    K.hop();
+    await line("c_e3", "Buntelo");
+    await line("c_e4", "Lina");
+    await wait(500); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+function levelPicker(again) {
+  const lv = el("span", { class: "small" }, `Stufe ${[1, 2, 3].map(n => `<button style="padding:4px 12px;margin-left:4px" data-l="${n}" ${S.level === n ? 'class="big"' : ""}>${n}</button>`).join("")}`);
+  return [lv.outerHTML, P => P.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.level = +b.dataset.l; save(); again(); })];
+}
+/* Zahlen-Stadt game: tap nuts into Buntelo's cheek (he counts), tap Buntelo to spit one back, Ptui delivers */
+function numberGame() {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const [lvHTML, wire] = levelPicker(numberGame);
+  P.append(titlebar("🌰 Nüsse liefern", leave, lvHTML)); wire(P);
+  const max = [5, 10, 10][S.level - 1], dots = S.level < 3, nuts = max + 2;
+  const nums = shuffle([...Array(max)].map((_, i) => i + 1)).slice(0, 4);
+  const bar = el("div", { class: "gamebar" }, `<div class="dots">${nums.map((n, k) => `<span style="background:${HOUSE[k][0]}" data-k="${k}">${n}</span>`).join("")}</div>`);
+  const top = el("div", { class: "gb" }, `<div class="buddy" id="nbuddy" role="button" tabindex="0" aria-label="Buntelo – eine Nuss zurück"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek" id="gcheek" style="background:#c98a4b"></div><b class="count" id="ncount"></b></div><div class="ask" id="ask"></div>`);
+  const field = el("div", { class: "field nuts" });
+  const ctr = el("div", { class: "controls" }), go = el("button", { class: "big" }, "Ptui! Liefern 🏠");
+  ctr.append(go); P.append(bar, top, field, ctr);
+  let round = 0, count = 0, busy = false; const taken = [];
+  const cheek = $("#gcheek"), badge = $("#ncount");
+  const show_ = () => { cheek.classList.toggle("full", count > 0); cheek.style.transform = count ? `scale(${.6 + Math.min(count, 10) * .07})` : ""; badge.textContent = dots && count ? count : ""; };
+  function next() {
+    if (my !== run) return;
+    if (round === nums.length) { say("n_ende").then(() => my === run && finishStation()); return; }
+    const n = nums[round]; count = 0; taken.length = 0; busy = false; show_();
+    $("#ask").innerHTML = `<div style="display:flex;align-items:center;gap:12px">${houseIcon(n, HOUSE[round], false, dots)}<span>Haus <b>${n}</b> möchte <b>${n}</b> ${n === 1 ? "Nuss" : "Nüsse"}.</span></div>`;
+    $("#ask").onclick = () => say("hz_" + n);
+    field.innerHTML = "";
+    for (let k = 0; k < nuts; k++) {
+      const b = el("button", { class: "thing", "aria-label": "Nuss" }, nutSVG());
+      b.onclick = () => { if (busy || b.classList.contains("gone")) return; b.classList.add("gone"); taken.push(b); count++; show_(); fx("mampf"); say("z_" + Math.min(count, 10)); };
+      field.append(b);
+    }
+    say(round ? "hz_" + n : ["hz_" + n, "n_tipp"]);
+  }
+  $("#nbuddy").onclick = () => { if (busy || !count) return; taken.pop().classList.remove("gone"); count--; show_(); fx("ptui"); say(count ? ["ptui", "z_" + count] : "ptui"); };
+  go.onclick = async () => {
+    if (busy) return; const n = nums[round];
+    if (count === n) {
+      busy = true; fx("ptui"); count = 0; show_();
+      $("#ask").querySelector("svg").outerHTML = houseIcon(n, HOUSE[round], true, dots);
+      bar.querySelector(`[data-k="${round}"]`).classList.add("got"); fx("win");
+      await say("n_richtig"); round++; next();
+    } else { fx("no"); say(count > n ? "n_zuviel" : "n_zuwenig"); }
+  };
+  next();
+}
+
+/* Zahlen-Stadt story: Sechs Blumen für Lina */
+function cityStory() {
+  const page = storyBook("📖 Sechs Blumen für Lina");
+  const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner(svg)}</g>`;
+  const scene = (extra = "") => citySVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const p1 = () => page(scene(at(busSVG(2, "#ffcf2e"), 520, 470, 1.3) + at(busSVG(5, "#3d9be9"), 820, 470, 1.3)), "zs_1",
+    [["Bus 2", busSVG(2, "#ffcf2e"), () => p2(2)], ["Bus 5", busSVG(5, "#3d9be9"), () => p2(5)]]);
+  const p2 = n => {
+    const who = n === 2 ? thing("biene", "gelb") : thing("maus", "#b8b8c8");
+    page(scene(at(busSVG(n, n === 2 ? "#ffcf2e" : "#3d9be9"), 560, 380, 2.6) + [...Array(n)].map((_, k) => at(who, 590 + k * 46, 300, .5)).join("")), "zs_2_" + n, [["weiter", "▶", p3]]);
+  };
+  const p3 = () => {
+    const wrongN = shuffle([4, 5, 7])[0];
+    const wrong = b => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say("zs_falsch"); };
+    page(scene(), "zs_3", shuffle([["", bouquetSVG(6), p4], ["", bouquetSVG(wrongN), wrong]]).map((c, k) => [k ? "Strauß B" : "Strauß A", c[1], c[2]]));
+  };
+  const p4 = () => page(scene(at(bouquetSVG(6), 560, 400, 2.4)), "zs_4",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+
+
+/* Rätselburg: „Das Tor der Rätselburg“ – Buntelo spits things out of his cheek; each finds its shape hole */
+async function castleEpisode() {
+  const K = stageKit("🎬 Das Tor der Rätselburg", castleSVG("colour"));
+  const { st, svg, bunt, cheek, line, wait, R, cheekAt, pop } = K;
+  bunt.style.left = "22%";
+  HOLES.forEach(([id]) => R(id).setAttribute("fill", "#5a4a6e"));          // empty holes
+  const steps = [["ball", "kreis"], ["fisch", null], ["kaese", "dreieck"], ["geschenk", "quadrat"], ["stern", "stern"]];
+  const place = (e, x, y, s) => { e.style.left = x - 4.5 + "%"; e.style.top = y - 7.7 + "%"; e.style.transform = `scale(${s})`; };
+  try {
+    await wait(500);
+    await line("rb_e1", "Lina");
+    await line("rb_e2", "Buntelo");
+    for (const [obj, hole] of steps) {
+      cheek.style.background = "#f2a33a"; cheek.classList.add("full"); await wait(500);
+      // Ptui! out of the cheek
+      const ck = cheekAt(), e = el("div", { class: "obj" }, pic(obj)); st.append(e);
+      e.style.transition = "none"; place(e, ck[0], ck[1], .3); void e.offsetWidth; e.style.transition = "";
+      cheek.classList.remove("full"); fx("ptui"); pop("Ptui!", ck[0] - 3, ck[1] - 22); say("ptui");
+      await sleep(40); place(e, 44, 40, 1.3);
+      await wait(900);
+      await line("rb_" + obj, "Buntelo");
+      if (hole) {
+        const [, c, hx, hy] = HOLES.find(h => h[0] === hole);
+        place(e, hx / 12, hy / 7, .55); await wait(800);
+        e.remove(); R(hole).setAttribute("fill", c); K.sparkle(hole); K.zap(c); fx("ok");
+        await wait(600);
+      } else {                                  // the fish fits nowhere – back into the cheek it goes
+        const c2 = cheekAt(); place(e, c2[0], c2[1], .3); await wait(700); e.remove();
+        cheek.classList.add("full"); fx("mampf"); pop("Mampf!", c2[0] - 4, c2[1] - 22); await wait(800); cheek.classList.remove("full");
+      }
+    }
+    // the gate opens, the flags wave
+    R("torL").classList.add("open-l"); R("torR").classList.add("open-r"); fx("win");
+    svg.querySelectorAll('[data-g="flag"]').forEach(f => f.classList.add("wave-flag"));
+    K.hop();
+    await line("rb_e3", "Buntelo");
+    await line("rb_e4", "Lina");
+    await wait(500); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+/* Rätselburg game: what is in Buntelo's cheek? Match the shadow to the picture */
+function shadowGame() {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const [lvHTML, wire] = levelPicker(shadowGame);
+  P.append(titlebar("🌰 Backen-Rätsel", leave, lvHTML)); wire(P);
+  const choices = [3, 4, 4][S.level - 1], ROUNDS = 5;
+  const all = SHADOW_CATS.flat();
+  const targets = shuffle(all.slice()).slice(0, ROUNDS);
+  const bar = el("div", { class: "gamebar" }, `<div class="dots">${targets.map((t, k) => `<span style="background:#7946b3" data-k="${k}"></span>`).join("")}</div>`);
+  const top = el("div", { class: "gb" }, `<div class="buddy"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek full" id="gcheek" style="background:#f2a33a;transform:scale(1.1)"></div></div><div class="ask riddle" id="ask"></div>`);
+  const field = el("div", { class: "field" });
+  P.append(bar, top, field);
+  field.style.gridTemplateColumns = `repeat(${choices},1fr)`;
+  let round = 0, busy = false;
+  function next() {
+    if (my !== run) return;
+    if (round === ROUNDS) { say("q_ende").then(() => my === run && finishStation()); return; }
+    const t = targets[round], cat = SHADOW_CATS.find(c => c.includes(t));
+    const pool = (S.level === 3 ? cat : all.filter(x => !cat.includes(x))).filter(x => x !== t);
+    const opts = shuffle([t, ...shuffle(pool.slice()).slice(0, choices - 1)]);
+    $("#gcheek").classList.add("full");
+    $("#ask").innerHTML = `<div class="shadow" id="shadow">${cheekBubble(inner(pic(t)))}</div><span>Was steckt in meiner Backe?</span>`;
+    $("#ask").onclick = () => say("q_start");
+    field.innerHTML = ""; busy = false;
+    opts.forEach(o => {
+      const b = el("button", { class: "thing", "aria-label": o }, pic(o));
+      b.onclick = async () => {
+        if (busy) return;
+        if (o === t) {
+          busy = true; $("#shadow").classList.remove("shadow"); $("#gcheek").classList.remove("full"); fx("ptui");
+          b.classList.add("right"); bar.querySelector(`[data-k="${round}"]`).classList.add("got");
+          await say("q_richtig" + (1 + round % 3)); round++; next();
+        } else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say("q_falsch"); }
+      };
+      field.append(b);
+    });
+    say(round ? "q_next" : "q_start");
+  }
+  next();
+}
+
+/* Rätselburg story: Die Krone von König Kugelrund */
+function castleStory() {
+  const page = storyBook("📖 Die Krone von König Kugelrund");
+  const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner(svg)}</g>`;
+  const scene = (extra = "") => castleSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
+  const p1 = () => page(scene(at(doorSVG("rund"), 560, 470, 1.2) + at(doorSVG("eckig"), 720, 470, 1.2) + at(doorSVG("spitz"), 880, 470, 1.2)), "rs_1",
+    shuffle([["runde Tür", doorSVG("rund"), p2], ["eckige Tür", doorSVG("eckig"), b => wrong(b, "rs_falsch1")], ["spitze Tür", doorSVG("spitz"), b => wrong(b, "rs_falsch1")]]));
+  const p2 = () => page(scene(), "rs_2",
+    shuffle([["Backe mit Zacken", `<span class="shadow">${cheekBubble(inner(pic("krone")))}</span>`, p3], ["runde Backe", `<span class="shadow">${cheekBubble(inner(pic("ball")))}</span>`, b => wrong(b, "rs_falsch2")]]));
+  const p3 = () => page(scene(at(pic("krone"), 600, 380, 2.2)), "rs_3",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+
+/* ---------------- station 2: the cheek game ----------------
+   Buntelo collects into his cheek. Each world says what belongs in this round. */
+function bagGame(title, rounds, endLine, again) {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const lv = el("span", { class: "small" }, `Stufe ${[1, 2, 3].map(n => `<button style="padding:4px 12px;margin-left:4px" data-l="${n}" ${S.level === n ? 'class="big"' : ""}>${n}</button>`).join("")}`);
+  P.append(titlebar(title, leave, lv.outerHTML));
+  P.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.level = +b.dataset.l; save(); again(); });
+  const bar = el("div", { class: "gamebar" }, `<div class="dots">${rounds.map((r, k) => `<span style="background:${r.colour}" data-k="${k}">${r.mark || ""}</span>`).join("")}</div>`);
+  const top = el("div", { class: "gb" }, `<div class="buddy"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek" id="gcheek"></div></div><div class="ask" id="ask"></div>`);
+  const field = el("div", { class: "field" });
+  P.append(bar, top, field);
+  const n = [6, 9, 12][S.level - 1], cols = [3, 3, 4][S.level - 1], want = [2, 3, 4][S.level - 1];
+  field.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  let round = 0;
+  function next() {
+    if (my !== run) return;
+    if (round === rounds.length) { say(endLine).then(() => my === run && finishStation()); return; }
+    const R = rounds[round], items = R.make(n, want), need = items.filter(x => x.ok).length;
+    $("#ask").innerHTML = R.ask; $("#ask").onclick = () => say(R.say); say(R.say);
+    field.innerHTML = ""; let got = 0;
+    const cheek = $("#gcheek"); cheek.style.background = R.colour; cheek.classList.remove("full"); cheek.style.transform = "";
+    items.forEach(it => {
+      const b = el("button", { class: "thing", "aria-label": it.label }, it.svg);
+      b.onclick = () => {
+        if (b.classList.contains("gone")) return;
+        if (it.ok) {
+          b.classList.add("gone"); got++; fx("mampf"); say(it.okSay);
+          cheek.classList.add("full"); cheek.style.transform = `scale(${.7 + got / need * .45})`;
+          if (got === need) {
+            bar.querySelector(`[data-k="${round}"]`).classList.add("got");
+            setTimeout(async () => { if (my !== run) return; fx("ptui"); await say(R.full); round++; next(); }, 900);
+          }
+        } else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(it.noSay); }
+      };
+      field.append(b);
+    });
+  }
+  next();
+}
+const SHAPES = ["apfel", "stern", "tropfen", "blatt", "herz", "fisch", "pilz", "ball", "blume", "schmetterling"];
+function game() {                          /* Garten: Farben-Backen */
+  const pick = () => shuffle(SHAPES.slice())[0];
+  bagGame("🌰 Farben-Backen", shuffle(["rot", "gelb", "blau", "gruen"]).map(c => {
+    const others = ["rot", "gelb", "blau", "gruen"].filter(x => x !== c);
+    const item = ic => ({ svg: thing(pick(), ic), label: NAME[ic], ok: ic === c, okSay: "richtig_" + c, noSay: "falsch_" + ic });
+    return { colour: COL[c], full: "backe_voll", say: ["spiel_start", c, "ist"],
+      ask: `Tipp auf alles, was <span class="chip" style="background:${COL[c]}"></span> <b>${NAME[c]}</b> ist!`,
+      make: (n, want) => shuffle([...Array(want)].map(() => item(c)).concat([...Array(n - want)].map(() => item(shuffle(others.slice())[0])))) };
+  }), "spiel_ende", game);
+}
+function letterGame() {                    /* Buchstaben-Wald: Anlaut-Backen */
+  const LC = { B: "#713cdc", T: "#fa8912", M: "#c63376", A: "#079b91" };
+  bagGame("🌰 Anlaut-Backen", ROUND_LETTERS.map(L => {
+    const item = w => ({ svg: thing(w.shape, w.c), label: w.name, ok: w.l === L, okSay: "r_" + w.id, noSay: "n_" + w.id });
+    return { colour: LC[L], mark: L, full: "backe_voll_b", say: "a_" + L,
+      ask: `Tipp auf alles, was mit <span class="lchip" style="--c:${LC[L]}">${L}</span> anfängt!`,
+      make: (n, want) => { const yes = shuffle(WORDS.filter(w => w.l === L)).slice(0, want); return shuffle(yes.concat(shuffle(WORDS.filter(w => w.l !== L)).slice(0, n - yes.length)).map(item)); } };
+  }), "spiel_ende_b", letterGame);
+}
+
+/* ---------------- station 3: colouring + print (each world has its own picture) ---------------- */
+function colouring() {
+  ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const w = world(cur.world), store = colStore(w.id), [lStart, lTipp, lFertig] = w.malen;
+  P.append(titlebar("🖍️ " + w.stations.find(s => s.id === "malen").name, leave));
+  const wrap = el("div", { class: "colour-wrap" });
+  const st = el("div", { class: "stage colour" }, w.scene("outline", store));
+  const pal = el("div", { class: "palette" });
+  const PAL = ["#e53935", "#ff8a1f", "#ffcf2e", "#4caf50", "#3d9be9", "#8e4fd6", "#f06ba8", "#8a5a36", "#ffffff"];
+  let pen = PAL[0]; const history = [];
+  PAL.forEach((c, i) => { const b = el("button", { style: `background:${c}`, "aria-label": "Farbe" }); if (!i) b.classList.add("sel"); b.onclick = () => { pen = c; pal.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); fx("tap"); }; pal.append(b); });
+  wrap.append(st, pal); P.append(wrap);
+  st.querySelectorAll(".region").forEach(r => r.addEventListener("pointerdown", () => {
+    history.push([r.dataset.id, r.getAttribute("fill")]);
+    r.setAttribute("fill", pen); store[r.dataset.id] = pen; save(); fx("tap");
+  }));
+  const ctr = el("div", { class: "controls" });
+  const undo = el("button", {}, "↶ Zurück"), clear = el("button", {}, "🧽 Neu"), pr = el("button", {}, "🖨️ Ausdrucken"), dl = el("button", {}, "💾 Speichern"), done = el("button", { class: "big" }, "✓ Fertig");
+  undo.onclick = () => { const h = history.pop(); if (!h) return; st.querySelector(`[data-id="${h[0]}"]`).setAttribute("fill", h[1]); store[h[0]] = h[1]; save(); };
+  clear.onclick = () => { S.cols[w.id] = {}; if (w.id === "garten") S.colouring = {}; save(); colouring(); };
+  pr.onclick = () => printSheet(w);
+  dl.onclick = () => savePNG(st.querySelector("svg"), "Buntelo-" + w.name.replace(/\s+/g, "-") + ".png");
+  done.onclick = () => { if (Object.keys(store).length < 3) { say(lTipp); return; } say(lFertig).then(finishStation); };
+  ctr.append(undo, clear, pr, dl, done); P.append(ctr);
+  say(Object.keys(store).length ? lTipp : lStart);
+}
+function printSheet(w) {
+  $("#print").innerHTML = `<h2>Buntelos ${w.name} – Ausmalbild</h2>${w.scene("outline", {}).replace('class="scene"', "")}<p>${w.print} · Buntelo-Welt</p>`;
+  setTimeout(() => window.print(), 100);
+}
+function savePNG(svg, name) {
+  const xml = new XMLSerializer().serializeToString(svg).replace('class="scene"', 'width="1200" height="700"');
+  const img = new Image(), url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+  img.onload = () => { const c = document.createElement("canvas"); c.width = 1200; c.height = 700; c.getContext("2d").drawImage(img, 0, 0); URL.revokeObjectURL(url); const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click(); };
+  img.src = url;
+}
+
+/* ---------------- station 4: interactive stories ---------------- */
+function storyBook(title) {
+  ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  P.append(titlebar(title, leave));
+  const book = el("div", { class: "book" }); P.append(book);
+  return (pic, id, choices) => {
+    book.innerHTML = `<div class="pg">${pic}</div><div><p>${LINES[id]} <button class="icon" style="width:44px;height:44px;font-size:20px" aria-label="Vorlesen">🔊</button></p><div class="choices"></div></div>`;
+    book.querySelector(".icon").onclick = () => say(id);
+    const ch = book.querySelector(".choices");
+    choices.forEach(([label, svg, fn]) => { const b = el("button", {}, `${svg}<span>${label}</span>`); b.onclick = () => { fx("tap"); fn(b); }; ch.append(b); });
+    say(id);
+  };
+}
+const inner = svg => svg.replace(/<\/?svg[^>]*>/g, "");
+function story() {                         /* Garten: Buntelos Farben-Picknick */
+  const page = storyBook("📖 Buntelos Farben-Picknick");
+  let pack = "";
+  const scene = (extra = "") => gardenSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="60" y="300" height="360"/><image href="img/buntelo.webp" x="220" y="360" height="320"/>${extra}</svg>`);
+  const p1 = () => page(scene(), "s1", [["Erdbeere", thing("erdbeere", "rot"), () => { pack = "erdbeere"; p2(); }], ["Banane", thing("banane", "gelb"), () => { pack = "banane"; p2(); }], ["Apfel", thing("apfel", "gruen"), () => { pack = "apfel"; p2(); }]]);
+  const p2 = () => page(scene(`<g transform="translate(470 470) scale(1.6)">${inner(thing(pack, { erdbeere: "rot", banane: "gelb", apfel: "gruen" }[pack]))}</g>`), "s2_" + pack,
+    [["blaue Brücke", thing("bruecke", "blau"), () => p3("blau")], ["rote Brücke", thing("bruecke", "rot"), () => p3("rot")]]);
+  const p3 = c => page(scene(`<g transform="translate(560 440) scale(2.4)">${inner(thing("bruecke", c))}</g>` + (c === "blau" ? [0, 1, 2].map(k => `<g transform="translate(${600 + k * 70} 610) scale(.5)">${inner(thing("fisch", "gelb"))}</g>`).join("") : "")), "s3_" + c, [["weiter", "▶", p4]]);
+  const p4 = () => page(scene(`<g transform="translate(560 560)"><rect width="240" height="80" rx="10" fill="#f06ba8" stroke="#3a2a55" stroke-width="5"/><g transform="translate(30 0) scale(.8)">${inner(thing(pack, { erdbeere: "rot", banane: "gelb", apfel: "gruen" }[pack]))}</g><g transform="translate(130 0) scale(.8)">${inner(thing("herz", "rot"))}</g></g>`), "s4",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+function forestStory() {                   /* Buchstaben-Wald: Der B-Weg und der M-Weg */
+  const page = storyBook("📖 Der B-Weg und der M-Weg");
+  const MC = "#c63376";
+  const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner(svg)}</g>`;
+  const scene = (extra = "", withName = false) => {
+    let v = forestSVG("colour").replace('class="scene"', "");
+    if (!withName) v = v.replace(/<text[^>]*>[A-Z]<\/text>/g, "");
+    return v.replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  };
+  const W = id => WORDS.find(w => w.id === id), pic = id => thing(W(id).shape, W(id).c);
+  const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(["n_" + id, "w_s_nochmal"]); };
+  const p1 = () => page(scene(at(letterTile("B", LCOL.B), 560, 470, 1.1) + at(letterTile("M", MC), 900, 470, 1.1)), "w_s1",
+    [["B-Weg", letterTile("B", LCOL.B), () => p2("B")], ["M-Weg", letterTile("M", MC), () => p2("M")]]);
+  const p2 = L => {
+    const [ok, no] = L === "B" ? ["banane", "fisch"] : ["moehre", "ball"];
+    const extra = L === "B" ? [[600, 360], [700, 420], [980, 380]].map(([x, y]) => at(thing("biene", "gelb"), x, y, .7)).join("") : at(thing("mond", "gelb"), 620, 60, 1.6);
+    const choices = shuffle([[W(ok).name, pic(ok), () => p3(L, ok)], [W(no).name, pic(no), b => wrong(b, no)]]);
+    page(scene(extra), "w_s2_" + L, choices);
+  };
+  const p3 = (L, id) => page(scene(at(pic(id), 560, 520, 1.4) + at(letterTile(L, L === "B" ? LCOL.B : MC), 700, 480, 1)), "w_s3_" + L, [["weiter", "▶", p4]]);
+  const p4 = () => page(scene(at(STAR_WAND, 690, 150, 1), true), "w_s4",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+
+/* ---------------- parents ---------------- */
+function parents() {
+  const d = $("#parents"), a = 3 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 6);
+  d.innerHTML = `<h2>Für Eltern</h2><p class="small">Bitte rechnen, um weiterzugehen.</p><form><b>${a} × ${b} =</b> <input inputmode="numeric" autocomplete="off" aria-label="Ergebnis"> <button class="big">OK</button> <button type="button" id="pclose">✕</button></form>`;
+  d.showModal(); d.querySelector("input").focus();
+  $("#pclose").onclick = () => d.close();
+  d.querySelector("form").onsubmit = e => { e.preventDefault(); if (+d.querySelector("input").value === a * b) parentArea(); else d.querySelector("input").value = ""; };
+}
+function parentArea() {
+  const d = $("#parents");
+  const rows = WORLDS.filter(w => w.open).map(w => `<tr><th colspan="4">${w.name} · ${w.age}<div class="small">Ziel: ${w.goal}<br>Ohne Bildschirm: ${w.offline}</div></th></tr>` +
+    w.stations.map(s => `<tr><td>${s.icon} ${s.name}</td><td>${s.type.map(t => DOORS.find(x => x.id === t).name).join(", ")}</td><td>ca. ${s.min} Min.</td><td>${s.goal}${isDone(w.id, s.id) ? " · ✓ geschafft" : ""}</td></tr>`).join("")).join("");
+  d.innerHTML = `<h2>Für Eltern</h2>
+  <p class="small">Die Buntelo-Welt ist für Kinder von 3 bis 6 Jahren. Jede Welt erzählt eine Geschichte: erst ein kurzer Film, dann ein Spiel, ein Ausmalbild zum Ausdrucken und eine Mitmach-Geschichte. Keine Werbung, keine Links nach draußen, kein Konto. Der Fortschritt bleibt nur auf diesem Gerät.</p>
+  <table>${rows}</table>
+  <p class="small">Die Figuren Buntelo und Lina kennt Ihr Kind auch aus den Buntelo-Büchern („Lernen mit Buntelo“, „Mal mit Buntelo“). Zum Buchstaben-Wald passt das Buch „Mein ABC“, zur Zahlen-Stadt passen „Zahlen bis 10“ und „Rechnen bis 10“, zur Rätselburg passt „Buntelos Oster-Rätselblock“ (alle aus der Reihe „Lernen mit Buntelo“).</p>
+  <p class="small">Version: ${VERSION}</p>
+  <div class="controls"><button id="reset">Fortschritt löschen</button><button class="big" id="pdone">Schließen</button></div>`;
+  $("#pdone").onclick = () => d.close();
+  $("#reset").onclick = () => { if ($("#reset").dataset.sure) { S = { sound: S.sound, done: {}, level: 1, colouring: {} }; save(); d.close(); home(); } else { $("#reset").dataset.sure = 1; $("#reset").textContent = "Wirklich löschen?"; } };
+}
+
+/* ---------------- update button ----------------
+   Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
+   Needed most when the site is installed on the home screen, where there is no browser reload. */
+const VERSION = "19.12.2026 17:02";
+const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
+const ONLINE = location.protocol.startsWith("http");
+/* the newest version number online (or null: no internet / already newest) */
+async function newerVersion() {
+  try { const r = await fetch((ONLINE ? "" : SITE) + "version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return null; const j = await r.json(); return j.version && j.version !== VERSION ? j.version : null; } catch (e) { return null; }
+}
+async function refreshApp(manual = true) {
+  const b = $("#refresh"); b.classList.add("spin"); stopVoice();
+  if (!ONLINE) { /* the offline copy: jump to the always-new online page */
+    const v = await newerVersion(); b.classList.remove("spin");
+    if (v || navigator.onLine) { location.href = SITE; return; }
+    if (manual) toast("Kein Internet – diese Version bleibt."); return;
+  }
+  const files = ["index.html", "version.json", "manifest.webmanifest", "img/buntelo.webp", "img/buntelo-jubel.webp", "img/lina.webp", "img/welt.webp", "img/kopf.webp",
+    ...Object.keys(LINES).map(k => "audio/" + k + ".mp3")];
+  await Promise.race([Promise.all(files.map(f => fetch(f, { cache: "reload" }).catch(() => {}))), sleep(15000)]);
+  try { sessionStorage.setItem("bunteloUpdated", "1"); } catch (e) {}
+  location.replace(location.pathname + "?v=" + Date.now());
+}
+function toast(text) { const t = el("div", { class: "toast", role: "status" }, text); document.body.append(t); setTimeout(() => t.remove(), 3500); }
+
+/* ---------------- start ---------------- */
+$("#refresh").onclick = () => refreshApp(true);
+if (ONLINE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* every start: is there something new? then load it by itself */
+newerVersion().then(v => { let seen = ""; try { seen = sessionStorage.getItem("bunteloAuto"); sessionStorage.setItem("bunteloAuto", v || ""); } catch (e) {} if (v && (seen !== v || !ONLINE)) { toast("✨ Neue Version " + v + " wird geladen …"); setTimeout(() => refreshApp(false), 900); } });
+try { if (sessionStorage.getItem("bunteloUpdated")) { sessionStorage.removeItem("bunteloUpdated"); toast("✓ Aktualisiert – Version " + VERSION); history.replaceState(null, "", location.pathname); } } catch (e) {}
+$("#sound").textContent = S.sound ? "🔊" : "🔇";
+$("#sound").onclick = () => { S.sound = !S.sound; save(); $("#sound").textContent = S.sound ? "🔊" : "🔇"; if (!S.sound) stopVoice(); };
+$("#parentsBtn").onclick = parents;
+home();
+</script>
+</body>
+</html>
