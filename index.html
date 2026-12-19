@@ -270,6 +270,64 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .wbanner .wfriend.hop{animation:fhop .6s ease}
 @keyframes fbob{50%{transform:translateY(-2%) rotate(-1deg)}}
 @keyframes fhop{40%{transform:translateY(-10%) scale(1.04)}}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 4px 14px}
+.hhead h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1;color:var(--ink)}
+.hhead h1 span{display:inline-block;animation:drop .8s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.2s + var(--i) * 60ms)}
+.hhead h1 span:nth-child(7n+1){color:#7946b3}.hhead h1 span:nth-child(7n+2){color:#e2366f}.hhead h1 span:nth-child(7n+3){color:#2e9e5b}.hhead h1 span:nth-child(7n+4){color:#ff8a1f}.hhead h1 span:nth-child(7n+5){color:#2765ad}.hhead h1 span:nth-child(7n+6){color:#c63376}.hhead h1 span:nth-child(7n){color:#0e9aa7}
+.hhead .nutpill{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--line),0 10px 24px #3a2a5514}
+.hhead .nutpill svg{background:#fff3dd}
+.hstage{--c:#2e9e5b;position:relative;border-radius:36px;overflow:hidden;aspect-ratio:1.9;min-height:440px;box-shadow:0 26px 60px -28px #3a2a55aa,0 0 0 6px #fff;margin-bottom:18px;isolation:isolate;touch-action:pan-y;transition:box-shadow .4s}
+.hs-art,.hs-out,.hs-col{position:absolute;inset:0}
+.hs-art svg{position:absolute;inset:0;width:100%;height:100%}
+.hs-out{background:#fffdf7}
+.hs-shade{position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 94%,#000) 0,color-mix(in srgb,var(--c) 72%,#0000) 36%,#0000 60%);transition:background .6s;z-index:1}
+.hs-copy{position:absolute;left:clamp(20px,4vw,52px);top:7%;z-index:4;color:#fff;max-width:44%}
+.hs-kick{display:inline-block;background:#ffffff30;backdrop-filter:blur(6px);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
+.hs-copy h2{margin:12px 0 6px;font-size:clamp(30px,4.2vw,54px);line-height:1.02;text-shadow:0 4px 18px #0005}
+.hs-copy p{margin:0 0 12px;font-size:clamp(16px,1.6vw,20px);font-weight:600;text-shadow:0 2px 8px #0005}
+.hs-nuts{display:flex;gap:6px;margin-bottom:18px;min-height:30px}.hs-nuts svg{width:30px;height:30px;filter:drop-shadow(0 2px 3px #0004)}.hs-nuts .nn{opacity:.45;display:inline-flex}
+.hs-host,.hs-bunt{position:absolute;bottom:0;z-index:3;border:0;background:none;padding:0;box-shadow:none;border-radius:0;transform-origin:50% 100%}
+.hs-host:active,.hs-bunt:active{transform:none;box-shadow:none}
+.hs-host{right:4%;height:80%;filter:drop-shadow(0 12px 18px #0006)}
+.hs-host img{height:100%;width:auto;display:block;animation:fbob 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.hs-host.hop img{animation:fhop .6s ease}
+.hs-host.lina{height:96%}
+.hs-bunt{left:8%;height:40%;filter:drop-shadow(0 10px 14px #0005)}
+.hs-bunt img{height:100%;width:auto;display:block;animation:bbob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.hs-bunt.ptui img{animation:ptui .45s ease}
+@keyframes bbob{50%{transform:translateY(-3%) rotate(2deg)}}
+@keyframes ptui{40%{transform:scale(1.12,.9)}}
+.hs-wand{position:absolute;width:48px;z-index:5;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 8px #0005)}
+.hs-arrow{position:absolute;top:50%;translate:0 -50%;z-index:6;width:52px;height:52px;padding:0;border-radius:50%;font-size:34px;line-height:1;font-weight:800;color:var(--ink);background:#fffffff0;box-shadow:0 6px 16px #0003}
+.hs-arrow.l{left:10px}.hs-arrow.r{right:10px}
+.hs-copy{padding-left:34px}
+.hstage .fly{position:absolute;z-index:6;width:var(--s);height:var(--s);pointer-events:none}
+.hstage .pop2{z-index:7}
+.picker{display:flex;gap:14px;justify-content:center;padding:10px 4px 26px;margin-bottom:22px;overflow-x:auto;scroll-snap-type:x mandatory}
+.pot{flex:none;scroll-snap-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:118px;padding:10px 6px 10px;border:0;border-radius:26px;background:#fff;box-shadow:0 6px 0 var(--line),0 12px 22px -12px #3a2a5544;transition:transform .25s,box-shadow .25s}
+.pot .pface{width:86px;height:86px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:inset 0 0 0 4px var(--c);display:block}
+.pot .pface img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pot b{font-size:16px;margin-top:4px}.pot small{font-size:12.5px;opacity:.75}
+.pot:hover .pface img{transform:scale(1.1)}
+.pot.on{transform:translateY(-8px) scale(1.07);box-shadow:0 0 0 4px var(--c),0 10px 0 color-mix(in srgb,var(--c) 60%,#000),0 22px 30px -12px var(--c)}
+.pot.on b{color:var(--c)}
+.pot.soon{opacity:.7}
+.pot .pstar{position:absolute;top:4px;right:10px;color:#ffc61a;font-size:24px;text-shadow:0 2px 0 #b78300}
+@media (max-width:760px){
+ .hhead{margin:12px 2px 10px}.hhead .nutpill small{display:none}
+ .hstage{aspect-ratio:.78;min-height:0;border-radius:28px}
+ .hs-shade{background:linear-gradient(0deg,color-mix(in srgb,var(--c) 94%,#000) 0,color-mix(in srgb,var(--c) 75%,#0000) 36%,#0000 56%)}
+ .hs-copy{top:auto;bottom:16px;translate:none;left:16px;right:16px;max-width:none;padding-left:0;text-align:center}
+ .hs-kick{font-size:13px}.hs-copy h2{font-size:30px;margin:8px 0 2px}.hs-copy p{font-size:15px;margin-bottom:6px}.hs-nuts{justify-content:center;margin-bottom:10px}
+ .hs-copy .play{font-size:19px;padding:12px 26px 12px 14px}
+ .hs-host{right:-1%;bottom:auto;top:7%;height:42%}
+ .hs-host.lina{height:50%}
+ .hs-bunt{left:2%;bottom:auto;top:27%;height:22%}
+ .hs-arrow{display:none}
+ .picker{justify-content:flex-start;gap:10px;margin:0 -2vw 18px;padding-inline:2vw}
+ .pot{width:96px}.pot .pface{width:70px;height:70px}
+}
+@media (prefers-reduced-motion:reduce){.hs-host img,.hs-bunt img,.play{animation:none!important}}
 .kasten{position:relative;margin:0 0 44px;padding:22px 22px 18px;border-radius:30px;background:linear-gradient(#8b5a35,#6d4326);box-shadow:inset 0 0 0 6px #a9744a,0 22px 44px -22px #3a2a55aa}
 .kasten .klid{display:flex;align-items:center;gap:14px;color:#fff4d6;margin:0 4px 14px;cursor:pointer}
 .kasten .klid svg{width:40px;height:40px;flex:none}
@@ -482,7 +540,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
    Every spoken line has an id. If audio/<id>.mp3 exists it is played; otherwise the
    device's German voice is used; and if there is none, the line still shows as a subtitle. */
 const LINES = {
-  hallo: "Hallo! Ich bin Buntelo. Komm mit in meine Welt! Tipp auf den Garten der Farben.",
+  hallo: "Hallo! Ich bin Buntelo. Wer spielt heute mit dir? Tipp auf einen Freund – oder tipp auf mich!",
   tuer_spielen: "Hier kannst du spielen.", tuer_lernen: "Hier lernst du Neues.", tuer_anschauen: "Hier gibt es Filme.",
   tuer_geschichten: "Hier gibt es Geschichten.", tuer_kreativ: "Hier kannst du malen und basteln.",
   bald: "Diese Welt malt Lina gerade noch. Bald wird sie lebendig!",
@@ -1416,7 +1474,7 @@ function spielStory() {
 }
 
 const WORLDS = [
-  { id: "garten", friend: { id: "mila", img: "img/team/mila.webp", name: "Mila", pet: "Tropfi", tool: "Wasserfarben", icon: "💧" }, name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
+  { id: "garten", friend: { id: "mila", img: "img/team/mila.webp", face: "img/team/face-mila.webp", name: "Mila", pet: "Tropfi", tool: "Wasserfarben", icon: "💧" }, name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
     goal: "Die vier Grundfarben Rot, Gelb, Blau und Grün erkennen und benennen.",
     offline: "Sucht zu Hause gemeinsam Dinge in einer Farbe und legt sie in eine Schüssel – wie Buntelo in seine Backe.",
     scene: gardenSVG, malen: ["malen_start", "malen_tipp", "malen_fertig"],
@@ -1427,7 +1485,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Garten an", min: 10, goal: "Feinmotorik, Farben frei wählen, zum Ausdrucken", run: () => colouring(), pic: () => gardenSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos Farben-Picknick", min: 4, goal: "Zuhören, Entscheidungen treffen, Farben in Sätzen", run: () => story(), pic: () => tilesRow([thing("erdbeere", "rot"), thing("bruecke", "blau"), thing("herz", "rot")]) }
     ] },
-  { id: "buchstaben", friend: { id: "theo", img: "img/team/theo.webp", name: "Theo", pet: "Spitzo", tool: "Bleistifte", icon: "✏️" }, name: "Buchstaben-Wald", icon: "🌲", hello: "wald_willkommen", done: "geschafft_b", open: true, x: 18, y: 32, c: "#c63376", age: "4–6 Jahre",
+  { id: "buchstaben", friend: { id: "theo", img: "img/team/theo.webp", face: "img/team/face-theo.webp", name: "Theo", pet: "Spitzo", tool: "Bleistifte", icon: "✏️" }, name: "Buchstaben-Wald", icon: "🌲", hello: "wald_willkommen", done: "geschafft_b", open: true, x: 18, y: 32, c: "#c63376", age: "4–6 Jahre",
     goal: "Anlaute hören: Mit welchem Buchstaben fängt ein Wort an? Erste Buchstaben (B, T, M, A und die Buchstaben von BUNTELO) erkennen.",
     offline: "Spielt „Ich packe in meine Backe …“: Jeder nennt ein Ding mit demselben Anfangsbuchstaben, z. B. B wie Ball, Brot, Bett.",
     scene: forestSVG, malen: ["wmalen_start", "wmalen_tipp", "wmalen_fertig"],
@@ -1438,7 +1496,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Wald an", min: 10, goal: "Feinmotorik, Buchstaben anmalen, zum Ausdrucken", run: () => colouring(), pic: () => forestSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Der B-Weg und der M-Weg", min: 4, goal: "Zuhören, Anlaute in einer Geschichte entscheiden", run: () => forestStory(), pic: () => tilesRow([letterTile("B", LCOL.B), letterTile("M", "#c63376"), thing("moehre", "#ff8a1f")]) }
     ] },
-  { id: "zahlen", friend: { id: "ben", img: "img/team/ben.webp", name: "Ben", pet: "Tupfi", tool: "Fingerfarbe", icon: "🖐️" }, name: "Zahlen-Stadt", icon: "🏙️", hello: "stadt_willkommen", done: "geschafft_z", open: true, x: 41, y: 32, c: "#2765ad", age: "3–5 Jahre",
+  { id: "zahlen", friend: { id: "ben", img: "img/team/ben.webp", face: "img/team/face-ben.webp", name: "Ben", pet: "Tupfi", tool: "Fingerfarbe", icon: "🖐️" }, name: "Zahlen-Stadt", icon: "🏙️", hello: "stadt_willkommen", done: "geschafft_z", open: true, x: 41, y: 32, c: "#2765ad", age: "3–5 Jahre",
     goal: "Zählen bis 10, Mengen und Ziffern verbinden: Wie viele Nüsse gehören zur Zahl an der Tür?",
     offline: "Spielt Backen-Express: Schreibt Zahlen auf Zettel, legt sie auf Teller und füllt jeden Teller mit so vielen Nudeln oder Knöpfen, wie draufsteht.",
     scene: citySVG, malen: ["zmalen_start", "zmalen_tipp", "zmalen_fertig"],
@@ -1449,7 +1507,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Stadt an", min: 10, goal: "Feinmotorik, Zahlen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => citySVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Sechs Blumen für Lina", min: 4, goal: "Zuhören, Mengen vergleichen, bis 6 zählen", run: () => cityStory(), pic: () => tilesRow([busSVG(2, "#ffcf2e"), busSVG(5, "#3d9be9"), bouquetSVG(6)]) }
     ] },
-  { id: "raetsel", friend: { id: "ida", img: "img/team/ida.webp", name: "Ida", pet: "Schnippi", tool: "Schere & Papier", icon: "✂️" }, name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
+  { id: "raetsel", friend: { id: "ida", img: "img/team/ida.webp", face: "img/team/face-ida.webp", name: "Ida", pet: "Schnippi", tool: "Schere & Papier", icon: "✂️" }, name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
     goal: "Formen erkennen (Kreis, Dreieck, Quadrat, Stern), genau hinschauen, Schatten zuordnen, einfache Schlüsse ziehen.",
     offline: "Spielt Backen-Rätsel: Einer versteckt etwas hinter dem Rücken und gibt Hinweise („Es ist rund und rot …“), die anderen raten.",
     scene: castleSVG, malen: ["rmalen_start", "rmalen_tipp", "rmalen_fertig"],
@@ -1460,7 +1518,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Burg an", min: 10, goal: "Feinmotorik, Formen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => castleSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Die Krone von König Kugelrund", min: 4, goal: "Zuhören, Hinweise nutzen, logisch entscheiden", run: () => castleStory(), pic: () => tilesRow([doorSVG("rund"), pic("krone"), doorSVG("spitz")]) }
     ] },
-  { id: "kino", friend: { id: "nour", img: "img/team/nour.webp", name: "Nour", pet: "Funzel", tool: "Tinte", icon: "🖋️" }, name: "Buntelos Kino", icon: "🎬", hello: "kino_willkommen", done: "geschafft_k", open: true, x: 87, y: 32, c: "#c84331", age: "3–6 Jahre",
+  { id: "kino", friend: { id: "nour", img: "img/team/nour.webp", face: "img/team/face-nour.webp", name: "Nour", pet: "Funzel", tool: "Tinte", icon: "🖋️" }, name: "Buntelos Kino", icon: "🎬", hello: "kino_willkommen", done: "geschafft_k", open: true, x: 87, y: 32, c: "#c84331", age: "3–6 Jahre",
     goal: "Reihenfolgen verstehen (zuerst – dann – zum Schluss), Bildergeschichten ordnen und nacherzählen, Gefühle erkennen und benennen.",
     offline: "Legt drei Fotos oder Bilder eines Tages (Frühstück, Spielplatz, Bett) durcheinander und ordnet sie gemeinsam: Was war zuerst? Was kam dann? Was zum Schluss?",
     scene: kinoSVG, malen: ["kmalen_start", "kmalen_tipp", "kmalen_fertig"],
@@ -1471,7 +1529,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal das Kino an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => kinoSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos erster Kinoabend", min: 4, goal: "Gefühle erkennen und benennen: froh, traurig, ängstlich", run: () => kinoStory(), pic: () => tilesRow([nutFace("froh"), nutFace("traurig"), nutFace("angst")]) }
     ] },
-  { id: "abenteuer", friend: { id: "emil", img: "img/team/emil.webp", name: "Emil", pet: "Mimi", tool: "Kreide", icon: "🖍️" }, name: "Abenteuer-Spielplatz", icon: "🛝", hello: "abenteuer_willkommen", done: "geschafft_a", open: true, x: 22, y: 82, c: "#c36a16", age: "3–6 Jahre",
+  { id: "abenteuer", friend: { id: "emil", img: "img/team/emil.webp", face: "img/team/face-emil.webp", name: "Emil", pet: "Mimi", tool: "Kreide", icon: "🖍️" }, name: "Abenteuer-Spielplatz", icon: "🛝", hello: "abenteuer_willkommen", done: "geschafft_a", open: true, x: 22, y: 82, c: "#c36a16", age: "3–6 Jahre",
     goal: "Lagewörter verstehen und benutzen (auf, unter, neben, hinter, in, durch), genau zuhören, abwechseln und Rücksicht nehmen.",
     offline: "Versteckt ein Kuscheltier im Zimmer und gebt Tipps nur mit Lagewörtern: „Es ist unter etwas Weichem, neben dem Fenster …“. Danach versteckt das Kind.",
     scene: spielSVG, malen: ["amalen_start", "amalen_tipp", "amalen_fertig"],
@@ -1537,66 +1595,81 @@ function home() {
   const [got, all] = nutsTotal();
   const nextW = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0];
   const title = "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("");
-  const sky = el("section", { class: "sky" });
-  sky.innerHTML = [[180, 38, 0, 8], [120, 70, -22, 22], [240, 95, -50, 50], [150, 55, -70, 70]].map(([w, t, d, top]) => `<div class="cloud" style="--w:${w}px;--t:${t}s;--d:${d}s;top:${top}%">${CLOUD}</div>`).join("") + HILLS +
-    `<div class="inner"><div class="copy"><h1>${title}</h1>
-      <p class="lead">Filme, Spiele, Malbilder und Mitmach-Geschichten für Kinder von 3 bis 6 – mit Buntelo und Lina.</p>
-      <div class="cta"><button class="play" id="playBtn"><i>▶</i>${got ? "Weiter spielen" : "Los geht's!"}</button>
-      <div class="nutpill">${nutSVG()}<b>${got} / ${all}</b><small>Nüsse in<br>Buntelos Backen</small></div></div></div>
-      <div class="stagebox" id="stagebox"><div class="hbub2" id="hbub" role="button" tabindex="0"></div><img class="hb" id="greet" src="img/buntelo.webp" alt="Buntelo – tippen!"></div></div>
-      <div class="scrollhint" aria-hidden="true"></div>`;
-  h.append(sky);
-  $("#playBtn").onclick = () => { fx("tap"); openWorld(nextW.id); };
-  const bub = $("#hbub"); typeInto(bub, LINES.hallo);
-  /* Ptui! – a letter, number, shape or nut flies out of Buntelo's cheek and floats over the sky */
-  const flies = [];
-  function spit(sound) {
-    if (!sky.isConnected) return;
-    const g = $("#greet"), sr = sky.getBoundingClientRect(), br = g.getBoundingClientRect();
-    const cx = br.left - sr.left + br.width * .74, cy = br.top - sr.top + br.height * .32;
-    const size = 46 + Math.random() * 30;
-    const f = el("div", { class: "fly", style: `--s:${size}px;left:${cx - size / 2}px;top:${cy - size / 2}px;--t:${2.4 + Math.random() * 2}s;--d:${-Math.random() * 2}s` }, `<div>${SPIT[Math.floor(Math.random() * SPIT.length)]()}</div>`);
-    sky.append(f); flies.push(f);
-    const wide = sr.width > 760, R = (a, b) => a + Math.random() * (b - a);
-    /* keep the text free: on wide screens things float around Buntelo and above/below the copy; on phones beside Buntelo */
-    let tx, ty;
-    if (wide) { const z = [[.48, .97, .05, .62], [.48, .97, .05, .62], [.04, .44, .03, .12], [.04, .44, .82, .9]][Math.floor(Math.random() * 4)]; tx = sr.width * R(z[0], z[1]); ty = sr.height * R(z[2], z[3]); }
-    else { const st = $("#stagebox").getBoundingClientRect(); tx = sr.width * (Math.random() < .5 ? R(.03, .2) : R(.8, .95)); ty = R(st.top - sr.top + 130, sr.height - 60); }
-    const dx = tx - cx, dy = ty - cy;
-    f.animate([{ transform: "translate(0,0) scale(.2)", opacity: 0 }, { offset: .15, opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 120}px) scale(1.1)` }, { transform: `translate(${dx}px,${dy}px) scale(1)` }],
-      { duration: 1100, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
-    g.classList.remove("ptui"); void g.offsetWidth; g.classList.add("ptui");
-    const p = el("div", { class: "pop2", style: `left:${cx - 30}px;top:${cy - 60}px` }, "Ptui!"); sky.append(p); setTimeout(() => p.remove(), 1100);
-    if (sound) { fx("ptui"); say("ptui"); }
-    if (flies.length > 12) { const old = flies.shift(); old.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.3)" }], { duration: 500, fill: "forwards" }).onfinish = () => old.remove(); }
-  }
-  [500, 900, 1300, 1700, 2100].forEach(t => setTimeout(() => spit(false), t));
-  const timer = setInterval(() => { if (!sky.isConnected) return clearInterval(timer); if (!document.hidden) spit(false); }, 4200);
-  const greet = () => { spit(true); typeInto(bub, LINES.hallo); setTimeout(() => say("hallo"), 600); };
-  $("#greet").onclick = greet; bub.onclick = () => { typeInto(bub, LINES.hallo); say("hallo"); };
-  /* gentle depth: things move with the mouse */
-  sky.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = sky.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; flies.forEach((f, k) => f.style.translate = `${x * (10 + k % 4 * 8)}px ${y * (8 + k % 3 * 6)}px`); });
-
-  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.15s"><h2>Deine Welten</h2><p>Jede Welt: ein Film, ein Spiel, ein Malbild und eine Geschichte</p></div>`);
-  const cards = el("div", { class: "wcards" });
-  WORLDS.forEach((wd, k) => {
-    let c;
-    if (wd.open) {
-      c = el("button", { class: "wcard rise", style: `--c:${wd.c};--d:${.2 + k * .07}s` },
-        `<div class="wart">${wd.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}</div>
-         <div class="wbody"><div class="wtop"><span class="wage">${wd.age}</span><span class="wnuts">${wd.stations.map(s => (isDone(wd.id, s.id) ? nutSVG() : `<span style="opacity:.25;display:inline-flex">${nutSVG("#ddd")}</span>`)).join("")}</span></div>
-         <h3>${wd.name}</h3><span class="wgo">Los geht's →</span></div>`);
-      c.onclick = () => { fx("tap"); openWorld(wd.id); };
-    } else {
-      c = el("button", { class: "wcard sketch rise", style: `--c:${wd.c};--d:${.2 + k * .07}s` },
-        `<div class="wart">${sketchSVG(wd.id)}</div><div class="wbody"><div class="wtop"><span class="wage">bald</span></div><h3>${wd.name}</h3><p>Lina malt diese Welt gerade …</p></div>`);
-      c.onclick = () => { fx("tap"); say("bald"); typeInto(bub, LINES.bald); window.scrollTo({ top: 0, behavior: "smooth" }); };
-    }
-    c.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-6px)`; });
-    c.addEventListener("pointerleave", () => c.style.transform = "");
-    cards.append(c);
+  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1>${title}</h1><div class="nutpill">${nutSVG()}<b>${got} / ${all}</b><small>Nüsse in<br>Buntelos Backen</small></div></div>`);
+  /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
+  const stage = el("section", { class: "hstage" });
+  stage.innerHTML = `<div class="hs-art"><div class="hs-out"></div><div class="hs-col"></div></div><div class="hs-shade"></div>
+    <div class="hs-copy"><small class="hs-kick">Wer spielt heute mit dir?</small><h2 id="hsName"></h2><p id="hsWho"></p><div class="hs-nuts" id="hsNuts"></div>
+      <button class="play" id="playBtn"><i>▶</i><span>Los geht's!</span></button></div>
+    <button class="hs-bunt" id="greet" aria-label="Buntelo – tippen!"><img src="img/buntelo.webp" alt=""></button>
+    <button class="hs-host" id="hsHost"><img alt=""></button>
+    <div class="hs-wand" id="hsWand">${STAR_WAND}</div>
+    <button class="hs-arrow l" id="hsPrev" aria-label="Voriger Freund">‹</button><button class="hs-arrow r" id="hsNext" aria-label="Nächster Freund">›</button>`;
+  h.append(stage);
+  const picker = el("div", { class: "picker", role: "tablist" });
+  h.append(picker);
+  const LIST = WORLDS.map(wd => wd.friend ? wd : Object.assign({}, wd, { friend: { id: "lina", img: "img/lina.webp", face: "img/team/face-lina.webp", name: "Lina", pet: "Buntelo", icon: "⭐" }, soon: true }));
+  let idx = Math.max(0, LIST.findIndex(wd => wd.id === (S.lastWorld || nextW.id)));
+  LIST.forEach((wd, k) => {
+    const f = wd.friend, done = !wd.soon && friendDone(wd), nuts = wd.soon ? 0 : wd.stations.filter(st => isDone(wd.id, st.id)).length;
+    const pot = el("button", { class: "pot" + (wd.soon ? " soon" : ""), role: "tab", style: `--c:${wd.c}`, "aria-label": `${f.name} – ${wd.name}` },
+      `<span class="pface"><img src="${f.face}" alt=""></span>${done ? '<span class="pstar">★</span>' : ""}<b>${f.name}</b><small>${wd.soon ? "bald" : nuts + " / 4 🌰"}</small>`);
+    pot.onclick = () => { fx("tap"); pick(k, true); };
+    picker.append(pot);
   });
-  h.append(cards);
+  let busy = 0;
+  function pick(k, talk) {
+    idx = (k + LIST.length) % LIST.length; const wd = LIST[idx], f = wd.friend, my = ++busy;
+    S.lastWorld = wd.id; save();
+    picker.querySelectorAll(".pot").forEach((p, i) => { p.classList.toggle("on", i === idx); p.setAttribute("aria-selected", i === idx); });
+    const pc = picker.children[idx]; if (picker.scrollWidth > picker.clientWidth) picker.scrollTo({ left: pc.offsetLeft - picker.clientWidth / 2 + pc.offsetWidth / 2, behavior: talk ? "smooth" : "auto" });
+    stage.style.setProperty("--c", wd.c);
+    const out = stage.querySelector(".hs-out"), col = stage.querySelector(".hs-col"), host = $("#hsHost"), wand = $("#hsWand");
+    const fit = svg => svg.replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"');
+    out.innerHTML = wd.soon ? fit(sketchSVG(wd.id)) : fit(wd.scene("outline"));
+    col.innerHTML = wd.soon ? "" : fit(wd.scene("colour", {}));
+    $("#hsName").textContent = wd.name;
+    $("#hsWho").textContent = wd.soon ? "Lina malt diese Welt gerade …" : `${f.name} & ${f.pet} warten auf dich!`;
+    $("#hsNuts").innerHTML = wd.soon ? "" : wd.stations.map(st => isDone(wd.id, st.id) ? nutSVG() : `<span class="nn">${nutSVG("#ddd")}</span>`).join("");
+    $("#playBtn span").textContent = wd.soon ? "Bald!" : "Los geht's!";
+    host.querySelector("img").src = f.img; host.setAttribute("aria-label", `${f.name} und ${f.pet} – tippen!`);
+    host.classList.toggle("lina", f.id === "lina");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    host.getAnimations().forEach(a => a.cancel()); col.getAnimations().forEach(a => a.cancel());
+    if (still) { col.style.clipPath = "none"; }
+    else {
+      host.animate([{ transform: "translateY(30%) scale(.6)", opacity: 0 }, { offset: .5, opacity: 0, transform: "translateY(30%) scale(.6)" }, { offset: .8, transform: "translateY(-6%) scale(1.05)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "ease-out" });
+      col.style.clipPath = "";
+      col.animate([{ clipPath: "circle(0% at 18% 78%)" }, { clipPath: "circle(140% at 18% 78%)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
+      wand.getAnimations().forEach(a => a.cancel());
+      wand.animate([{ left: "10%", top: "60%", opacity: 0, rotate: "-20deg" }, { offset: .1, opacity: 1 }, { left: "40%", top: "20%", rotate: "15deg" }, { left: "70%", top: "55%", rotate: "-10deg" }, { offset: .9, opacity: 1 }, { left: "88%", top: "15%", opacity: 0, rotate: "20deg" }], { duration: 1300, easing: "ease-in-out", fill: "forwards" });
+      if (talk) fx("ok");
+    }
+    if (talk) setTimeout(() => { if (my === busy && stage.isConnected) say(wd.soon ? "bald" : "f_" + f.id); }, still ? 0 : 900);
+  }
+  pick(idx, false);
+  $("#playBtn").onclick = () => { const wd = LIST[idx]; fx("tap"); if (wd.soon) say("bald"); else openWorld(wd.id); };
+  $("#hsPrev").onclick = () => { fx("tap"); pick(idx - 1, true); };
+  $("#hsNext").onclick = () => { fx("tap"); pick(idx + 1, true); };
+  $("#hsHost").onclick = () => { const wd = LIST[idx], hst = $("#hsHost"); fx("tap"); hst.classList.remove("hop"); void hst.offsetWidth; hst.classList.add("hop"); say(wd.soon ? "bald" : "f_" + wd.friend.id); };
+  let x0 = null; stage.addEventListener("pointerdown", e => x0 = e.clientX);
+  stage.addEventListener("pointerup", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 60 && !e.target.closest("button")) pick(idx + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
+  document.onkeydown = e => { if (!stage.isConnected || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight") pick(idx + 1, true); if (e.key === "ArrowLeft") pick(idx - 1, true); };
+  /* Ptui! – tap Buntelo: something flies out of his cheek over to his friend */
+  function spit(sound) {
+    if (!stage.isConnected) return;
+    const g = $("#greet"), sr = stage.getBoundingClientRect(), br = g.getBoundingClientRect(), hr = $("#hsHost").getBoundingClientRect();
+    const cx = br.left - sr.left + br.width * .72, cy = br.top - sr.top + br.height * .3, size = 50 + Math.random() * 24;
+    const tx = hr.left - sr.left + hr.width * (.2 + Math.random() * .6), ty = hr.top - sr.top + hr.height * (.05 + Math.random() * .3);
+    const fl = el("div", { class: "fly", style: `--s:${size}px;left:${cx - size / 2}px;top:${cy - size / 2}px;--t:2.6s;--d:0s` }, `<div>${SPIT[Math.floor(Math.random() * SPIT.length)]()}</div>`);
+    stage.append(fl);
+    fl.animate([{ transform: "translate(0,0) scale(.2)", opacity: 0 }, { offset: .15, opacity: 1 }, { transform: `translate(${(tx - cx) * .5}px,${(ty - cy) * .5 - 110}px) scale(1.1)` }, { offset: .85, opacity: 1, transform: `translate(${tx - cx}px,${ty - cy}px) scale(1)` }, { transform: `translate(${tx - cx}px,${ty - cy + 20}px) scale(.4)`, opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).onfinish = () => fl.remove();
+    g.classList.remove("ptui"); void g.offsetWidth; g.classList.add("ptui");
+    const pp = el("div", { class: "pop2", style: `left:${cx - 30}px;top:${cy - 60}px` }, "Ptui!"); stage.append(pp); setTimeout(() => pp.remove(), 1100);
+    if (sound) { fx("ptui"); say("ptui"); }
+  }
+  $("#greet").onclick = () => spit(true);
+  const timer = setInterval(() => { if (!stage.isConnected) return clearInterval(timer); if (!document.hidden) spit(false); }, 5200);
 
   h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.25s"><h2>Oma Ellas Zauber-Malkasten</h2><p>Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein</p></div>`);
   h.append(malkasten());
@@ -1610,7 +1683,7 @@ function home() {
   h.append(doors);
   h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
   $("#ver2").onclick = refreshApp;
-  if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hbub,#playBtn")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
+  if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
 }
 /* Oma Ella's magic paint box: one compartment per world. Its friend moves in once all four nuts of that world are collected. */
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
@@ -2219,7 +2292,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 22:56";
+const VERSION = "19.12.2026 23:03";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
