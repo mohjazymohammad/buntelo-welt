@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Buntelo – Demo: lebendiger Spielplatz</title>
+<style>
+html,body{margin:0;height:100%;background:#9ad7f0;overflow:hidden;font-family:system-ui,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#view{position:fixed;inset:0;overflow:hidden}
+#world{position:absolute;left:0;top:0;width:1920px;height:1084px;transform-origin:0 0;will-change:transform}
+#bg{position:absolute;inset:0;width:1920px;height:1084px}
+.layer{position:absolute;inset:0;pointer-events:none}
+.actor{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform}
+.actor svg{display:block;overflow:visible}
+.shadow{position:absolute;left:0;top:0;width:200px;height:36px;margin:-18px 0 0 -100px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,70,10,.45),rgba(40,70,10,0));will-change:transform}
+#buntelo{cursor:pointer;pointer-events:auto}
+#lina{cursor:pointer;pointer-events:auto}
+.say{position:fixed;z-index:8;left:0;top:0;transform:translate(-50%,-100%);background:#fff;border-radius:26px;padding:14px 24px;font-size:34px;font-weight:800;color:#3b2a1a;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none}
+.say.on{opacity:1}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,60,90,.35);backdrop-filter:blur(3px);z-index:10;cursor:pointer}
+#start button{font-size:30px;font-weight:900;border:0;border-radius:999px;padding:22px 44px;background:#ff8a1f;color:#fff;box-shadow:0 10px 0 #c45f00,0 18px 30px rgba(0,0,0,.25);cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#again{position:fixed;right:18px;bottom:18px;z-index:9;font-size:20px;font-weight:800;border:0;border-radius:999px;padding:12px 22px;background:#fff;color:#c45f00;box-shadow:0 6px 16px rgba(0,0,0,.2);display:none;cursor:pointer}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:rgba(255,255,255,.92);border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;color:#3b2a1a;display:none}
+</style>
+</head>
+<body>
+<div id="view">
+ <div id="world">
+  <img id="bg" src="bg-spielplatz.webp" alt="">
+  <svg class="layer" id="sky" width="1920" height="1084" viewBox="0 0 1920 1084"></svg>
+  <div class="layer" id="actors"></div>
+  <svg class="layer" id="fx" width="1920" height="1084" viewBox="0 0 1920 1084"></svg>
+  <svg class="layer" id="front" width="1920" height="1084" viewBox="0 0 1920 1084"></svg>
+ </div>
+</div>
+<div id="start"><button>▶ Los geht's!</button></div>
+<button id="again">↻ Nochmal ansehen</button>
+<div id="hint">Tipp auf Buntelo, Lina oder die Rutsche!</div>
+<script src="lipsync.js"></script>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease={io:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,back:t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+let NOW=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------------- Kamera ---------------- */
+const cam={x:960,y:560,z:1,tx:960,ty:560,tz:1,speed:2.2};
+function camTo(x,y,z,speed){cam.tx=x;cam.ty=y;cam.tz=z;cam.speed=speed||2.2;}
+function applyCam(dt){
+  const k=1-Math.exp(-cam.speed*dt);
+  cam.x=lerp(cam.x,cam.tx,k);cam.y=lerp(cam.y,cam.ty,k);cam.z=lerp(cam.z,cam.tz,k);
+  const W=innerWidth,H=innerHeight,base=Math.max(W/1920,H/1084),s=base*cam.z;
+  const hw=W/2/s,hh=H/2/s;
+  const fx=clamp(cam.x,hw,1920-hw),fy=clamp(cam.y,hh,1084-hh);
+  $("#world").style.transform=`translate(${W/2-fx*s}px,${H/2-fy*s}px) scale(${s})`;
+}
+
+/* ---------------- Puppe: gemeinsame Teile ---------------- */
+function makePuppet(o){
+  const wrap=document.createElement("div");wrap.className="actor";wrap.id=o.id;
+  const sh=document.createElement("div");sh.className="shadow";
+  const W=o.w,H=o.h;
+  const svg=el("svg",{width:W*o.px,height:H*o.px,viewBox:`0 0 ${W} ${H}`});
+  wrap.style.width=W*o.px+"px";wrap.style.height=H*o.px+"px";
+  const defs=el("defs",{},svg);
+  el("image",{href:o.src,width:W,height:H},svg);
+  const P={wrap,sh,svg,defs,x:0,y:0,s:1,rot:0,sx:1,sy:1,lift:0,px:o.px,W,H,lids:[],blink:0,nextBlink:1.5,lidBase:0,mouth:null,env:null,envT:0,talkLevel:0,cheek:0,cheekGs:[],flip:1,breath:Math.random()*6,extraY:0};
+  // Wangen (nur Buntelo)
+  (o.cheeks||[]).forEach((c,i)=>{
+    const mid=o.id+"cm"+i;
+    const m=el("radialGradient",{id:mid+"g"},defs);
+    el("stop",{offset:"0.55","stop-color":"#fff"},m);el("stop",{offset:"1","stop-color":"#fff","stop-opacity":"0"},m);
+    const mask=el("mask",{id:mid,maskUnits:"userSpaceOnUse",x:0,y:0,width:W,height:H},defs);
+    el("ellipse",{cx:c.cx,cy:c.cy,rx:c.rx,ry:c.ry,fill:`url(#${mid}g)`},mask);
+    const g=el("g",{mask:`url(#${mid})`},svg);
+    const gi=el("g",{},g);
+    el("image",{href:o.src,width:W,height:H},gi);
+    // Maske muss mitwachsen: daher Maske auf äußerer g, Bild skaliert innen -> Maske auch skalieren
+    P.cheekGs.push({g,gi,c,mask:mask.firstChild});
+  });
+  // Mund
+  if(o.mouth){
+    const M=o.mouth,mg=el("g",{},svg);
+    const half=el("path",{d:M.half,fill:M.fill},mg);
+    const closed=el("g",{},mg);
+    el("path",{d:M.cover,fill:M.fill},closed);
+    if(M.teeth){const cid=o.id+"tc";const cp=el("clipPath",{id:cid},defs);el("path",{d:M.teeth},cp);el("image",{href:o.src,width:W,height:H,"clip-path":`url(#${cid})`},closed);}
+    el("path",{d:M.line,fill:"none",stroke:M.lineColor,"stroke-width":M.lw||2.6,"stroke-linecap":"round"},closed);
+    if(M.blush)el("path",{d:M.blush,fill:"none",stroke:M.lineColor,"stroke-width":1.6,"stroke-linecap":"round",opacity:.6},closed);
+    P.mouth={half,closed,state:-1};
+  }
+  // Augenlider (oben + unten, weiche Kante)
+  (o.eyes||[]).forEach((e,i)=>{
+    const mid=o.id+"em"+i;
+    const rg=el("radialGradient",{id:mid+"g"},defs);el("stop",{offset:.82,"stop-color":"#fff"},rg);el("stop",{offset:1,"stop-color":"#fff","stop-opacity":0},rg);
+    const mask=el("mask",{id:mid,maskUnits:"userSpaceOnUse",x:0,y:0,width:W,height:H},defs);
+    el("ellipse",{cx:e.cx,cy:e.cy,rx:e.rx+5,ry:e.ry+5,fill:`url(#${mid}g)`,transform:`rotate(${e.rot||0} ${e.cx} ${e.cy})`},mask);
+    const g=el("g",{mask:`url(#${mid})`},svg);
+    const lo=el("ellipse",{cx:e.cx,rx:e.rx*1.6,ry:e.ry*1.2,fill:e.lo},g);
+    const up=el("ellipse",{cx:e.cx,rx:e.rx*1.6,ry:e.ry*1.3,fill:e.up,stroke:o.lashColor,"stroke-width":3.2},g);
+    g.style.display="none";
+    P.lids.push({g,up,lo,e});
+  });
+  sh.style.width=o.shadowW+"px";sh.style.marginLeft=(-o.shadowW/2)+"px";
+  wrap.appendChild(svg);
+  $("#actors").appendChild(sh);$("#actors").appendChild(wrap);
+  return P;
+}
+function setMouth(P,state){ // 0 zu, 1 halb, 2 offen (Original)
+  if(!P.mouth||P.mouth.state===state)return;P.mouth.state=state;
+  P.mouth.closed.style.display=state===0?"":"none";
+  P.mouth.half.style.display=state===1?"":"none";
+}
+function updatePuppet(P,dt){
+  // Blinzeln
+  P.nextBlink-=dt;
+  if(P.nextBlink<=0){P.blink=0.0001;P.nextBlink=2+Math.random()*3.2;if(Math.random()<.2)P.nextBlink=.25;}
+  let b=0;if(P.blink>0){P.blink+=dt;const t=P.blink/0.16;b=t<1?t:t<2?2-t:0;if(t>=2)P.blink=0;}
+  const close=Math.max(b,P.lidBase,P.cheek*0.45);
+  P.lids.forEach(({g,up,lo,e})=>{if(close<.02){g.style.display="none";return;}g.style.display="";const meet=e.cy+e.ry*.3;
+    const ub=lerp(e.cy-e.ry-6,meet,close),lt=lerp(e.cy+e.ry+6,meet+1,close);
+    up.setAttribute("cy",ub-e.ry*1.3);lo.setAttribute("cy",lt+e.ry*1.2);});
+  // Sprechen (Lippensynchron)
+  if(P.env){const i=Math.floor((NOW-P.envT)*30);const v=P.env[i];if(v===undefined){P.env=null;P.talkLevel=0;}else P.talkLevel=v;}
+  if(P.mouth){const v=P.talkLevel;setMouth(P,P.env?(v>=5?2:v>=2?1:0):(P.restMouth??2));}
+  // Backen aufblasen
+  P.cheekGs.forEach(({gi,c,mask})=>{const s=1+P.cheek*c.max;const tr=`translate(${c.ax} ${c.ay}) scale(${s}) translate(${-c.ax} ${-c.ay})`;gi.setAttribute("transform",tr);mask.setAttribute("transform",tr);});
+  // Atmen + Transform
+  P.breath+=dt;
+  const br=1+Math.sin(P.breath*2.4)*0.012;
+  const talkBob=P.env?P.talkLevel*0.004:0;
+  const sx=P.sx*(1+P.cheek*0.05)*(2-br)*0.5+P.sx*0.5, sy=P.sy*br*(1+talkBob);
+  const w=P.W*P.px,h=P.H*P.px;
+  P.wrap.style.transform=`translate(${P.x-w/2}px,${P.y-h-P.lift+P.extraY}px) rotate(${P.rot}deg) scale(${P.s*sx*P.flip},${P.s*sy})`;
+  const shS=P.s*(1-clamp(P.lift/400,0,.6));
+  P.sh.style.transform=`translate(${P.x}px,${P.y+P.extraY}px) scale(${shS})`;
+  P.sh.style.opacity=P.hideShadow?0:1-clamp(P.lift/500,0,.6);
+}
+
+/* ---------------- Buntelo ---------------- */
+const B=makePuppet({id:"buntelo",src:"buntelo.webp",w:364,h:520,px:0.5,shadowW:165,
+  lidColor:["#f2ad2e","#f5b739","#e59a25"],lashColor:"#3a1a08",
+  eyes:[{cx:141,cy:164,rx:31,ry:25,rot:-8,up:"#f4a92c",lo:"#f8b48e"},{cx:239,cy:131,rx:24,ry:25,rot:0,up:"#fbc448",lo:"#fbe8d2"}],
+  cheeks:[{cx:300,cy:222,rx:72,ry:80,ax:248,ay:205,max:.2},{cx:92,cy:238,rx:58,ry:62,ax:150,ay:230,max:.1}],
+  mouth:{fill:"#f9e0bb",lineColor:"#6b2c12",
+    cover:"M171 194 C180 188 200 190 214 189 C226 187 236 182 241 184 C244 205 242 240 238 252 C230 262 214 262 204 256 C192 244 178 222 171 204 Z",
+    half:"M190 222 C204 230 224 228 239 220 L239 252 C230 262 214 262 204 256 C196 247 192 235 190 222 Z",
+    teeth:"M204 188 L231 186 L230 207 C224 210 210 211 206 207 Z",
+    line:"M172 196 C186 210 214 214 240 189"}});
+/* ---------------- Lina ---------------- */
+const L=makePuppet({id:"lina",src:"lina.webp",w:281,h:560,px:0.8,shadowW:210,
+  lidColor:["#f9b27c","#fcbf8a","#ec9a68"],lashColor:"#2a0c02",
+  eyes:[{cx:169,cy:141,rx:18,ry:16,rot:-6,up:"#f6ae6c",lo:"#fda070"},{cx:224,cy:121,rx:13.5,ry:14,rot:0,up:"#f9b882",lo:"#ffc08a"}],
+  mouth:{fill:"#fdc086",lineColor:"#8a2e12",
+    cover:"M184 156 C200 154 222 150 238 146 C240 162 236 178 224 184 C210 190 194 184 186 172 Z",
+    half:"M190 170 C204 176 222 172 238 162 C238 172 232 182 222 186 C208 190 196 184 190 170 Z",
+    line:"M186 160 C200 172 224 168 238 150"}});
+B.restMouth=2;L.restMouth=2;
+
+/* ---------------- Ton ---------------- */
+const AUD={};
+function say(P,id,text,bubbleAt){
+  return new Promise(res=>{
+    let a=AUD[id];if(!a){a=AUD[id]=new Audio("audio/"+id+".mp3");}
+    a.currentTime=0;
+    const bub=bubble(text,P);
+    const go=()=>{P.env=window.LIPS[id];P.envT=NOW;};
+    a.onended=()=>{P.env=null;bub.classList.remove("on");setTimeout(()=>bub.remove(),300);res();};
+    a.play().then(go).catch(()=>{go();setTimeout(a.onended,(window.LIPS[id].length/30)*1000);});
+  });
+}
+function bubble(text,P){
+  const d=document.createElement("div");d.className="say";d.textContent=text;document.body.appendChild(d);
+  d.style.fontSize=clamp(innerWidth/38,17,32)+"px";
+  const pos=()=>{const r=P.wrap.getBoundingClientRect();const w=d.offsetWidth/2+10;d.style.left=clamp(r.left+r.width/2,w,innerWidth-w)+"px";d.style.top=Math.max(d.offsetHeight+8,r.top+6)+"px";if(d.isConnected)requestAnimationFrame(pos);};
+  pos();requestAnimationFrame(()=>d.classList.add("on"));return d;
+}
+
+/* ---------------- Tween-Helfer ---------------- */
+function tween(dur,fn,ez){return new Promise(r=>{const t0=performance.now();const step=()=>{const t=clamp((performance.now()-t0)/(dur*1000),0,1);fn(ez?ez(t):t);if(t<1)requestAnimationFrame(step);else r();};step();});}
+async function squash(P,amt,dur){await tween(dur*.4,t=>{P.sy=1-amt*t;P.sx=1+amt*.8*t;},ease.out);await tween(dur*.6,t=>{P.sy=lerp(1-amt,1,t);P.sx=lerp(1+amt*.8,1,t);},ease.back);}
+async function hop(P,x2,y2,height,dur,dustOn=true){
+  const x1=P.x,y1=P.y,s1=P.s,s2=depth(y2);
+  await tween(.12,t=>{P.sy=1-.14*t;P.sx=1+.1*t;},ease.out);
+  await tween(dur,t=>{P.x=lerp(x1,x2,t);P.y=lerp(y1,y2,t);P.s=lerp(s1,s2,t);P.lift=Math.sin(Math.PI*t)*height;const st=Math.sin(Math.PI*t);P.sy=1+.12*(1-Math.abs(1-2*t))-.0*st;P.sx=1-.07*(1-Math.abs(1-2*t));P.rot=(x2>x1?1:-1)*8*Math.cos(Math.PI*t);});
+  P.lift=0;P.rot=0;if(dustOn)dust(x2,y2,P.s);
+  await tween(.16,t=>{P.sy=1-.16*Math.sin(Math.PI*t);P.sx=1+.12*Math.sin(Math.PI*t);});
+  P.sx=P.sy=1;
+}
+function depth(y){return clamp(0.62+(y-450)/(860-450)*0.38,0.55,1.12);} // Perspektive
+
+/* ---------------- Effekte ---------------- */
+const fx=$("#fx");
+function dust(x,y,s){for(let i=0;i<7;i++){const c=el("circle",{cx:x,cy:y,r:10*s,fill:"#fffbe8",opacity:.8},fx);const a=(i/6)*Math.PI,dx=Math.cos(a)*(60+Math.random()*30)*s*(i%2?1:-1),dy=-Math.random()*25*s;tween(.6,t=>{c.setAttribute("cx",x+dx*t);c.setAttribute("cy",y+dy*t);c.setAttribute("r",(10+14*t)*s);c.setAttribute("opacity",.8*(1-t));},ease.out).then(()=>c.remove());}}
+function starBurst(x,y,n=16){const cols=["#ffd23f","#ff6fa8","#5bc0ff","#8be36b","#ffffff","#b47bff"];for(let i=0;i<n;i++){const g=el("g",{},fx);el("path",{d:"M0-14 L4-4 14-3 6 4 9 14 0 8-9 14-6 4-14-3-4-4Z",fill:cols[i%cols.length]},g);const a=Math.random()*Math.PI*2,v=180+Math.random()*220,rs=Math.random()*720-360,sc=.6+Math.random()*.9;tween(1.3,t=>{const px=x+Math.cos(a)*v*t,py=y+Math.sin(a)*v*t*0.8+420*t*t-120*t;g.setAttribute("transform",`translate(${px} ${py}) rotate(${rs*t}) scale(${sc*(1-t*.6)})`);g.setAttribute("opacity",1-Math.pow(t,3));}).then(()=>g.remove());}}
+function sparkle(x,y){const g=el("g",{},fx);for(let i=0;i<4;i++){const a=i*Math.PI/2;el("line",{x1:Math.cos(a)*10,y1:Math.sin(a)*10,x2:Math.cos(a)*34,y2:Math.sin(a)*34,stroke:"#fff6a8","stroke-width":6,"stroke-linecap":"round"},g);}tween(.6,t=>{g.setAttribute("transform",`translate(${x} ${y}) scale(${.5+t}) rotate(${t*45})`);g.setAttribute("opacity",1-t);}).then(()=>g.remove());}
+function speedLines(P,ang){const g=el("g",{opacity:.85},fx);for(let i=0;i<3;i++){const off=(i-1)*26*P.s;const l=el("line",{x1:0,y1:off,x2:-90*P.s,y2:off,stroke:"#fff","stroke-width":6*P.s,"stroke-linecap":"round"},g);}g.setAttribute("transform",`translate(${P.x} ${P.y-60*P.s}) rotate(${ang})`);tween(.35,t=>g.setAttribute("opacity",.85*(1-t))).then(()=>g.remove());}
+
+/* ---------------- Nuss ---------------- */
+function makeNut(){const g=el("g",{},fx);el("ellipse",{cx:0,cy:4,rx:26,ry:28,fill:"#a8632a"},g);el("ellipse",{cx:-7,cy:-2,rx:9,ry:13,fill:"#d79a5c",opacity:.6},g);el("path",{d:"M-24-6 C-18-30 18-30 24-6 C14-12-14-12-24-6Z",fill:"#6b3a14"},g);el("circle",{cx:0,cy:-24,r:4,fill:"#6b3a14"},g);return g;}
+
+/* ---------------- Himmel & Vordergrund ---------------- */
+const sky=$("#sky"),front=$("#front");
+// Sonnenglanz
+const glowG=el("radialGradient",{id:"glow"},sky);el("stop",{offset:0,"stop-color":"#fff8c8","stop-opacity":.85},glowG);el("stop",{offset:1,"stop-color":"#fff8c8","stop-opacity":0},glowG);
+const sun=el("circle",{cx:1722,cy:98,r:150,fill:"url(#glow)"},sky);
+// Wolken (weich, ziehend)
+const clouds=[];
+[[260,150,1.1,9],[1180,95,.75,6],[1560,230,.6,5]].forEach(([x,y,s,v])=>{const g=el("g",{opacity:.92},sky);[[0,0,70],[60,-22,58],[118,4,54],[52,22,60]].forEach(([dx,dy,r])=>el("circle",{cx:dx,cy:dy,r,fill:"#ffffff"},g));clouds.push({g,x,y,s,v});});
+// Schmetterlinge
+const flies=[];
+[["#ff7eb6",420,560],["#ffd23f",1500,520],["#7ec8ff",820,420]].forEach(([c,x,y],i)=>{const g=el("g",{},sky);const wl=el("ellipse",{cx:-9,cy:0,rx:11,ry:15,fill:c},g),wr=el("ellipse",{cx:9,cy:0,rx:11,ry:15,fill:c},g);el("ellipse",{cx:0,cy:0,rx:2.5,ry:10,fill:"#3a2a1a"},g);flies.push({g,wl,wr,x,y,p:i*2.1});});
+// Pollen / Lichtstaub
+const motes=[];for(let i=0;i<26;i++){const c=el("circle",{r:2+Math.random()*3,fill:"#fffbe0",opacity:.0},front);motes.push({c,x:Math.random()*1920,y:300+Math.random()*700,p:Math.random()*10,v:6+Math.random()*12});}
+// Grashalme im Vordergrund
+const blades=[];
+function tuft(x,y,s,col){const g=el("g",{transform:`translate(${x} ${y}) scale(${s})`},front);for(let i=0;i<9;i++){const bx=(i-4)*9,h=60+Math.random()*50,p=el("path",{fill:col[i%col.length]},g);blades.push({p,bx,h,ph:Math.random()*6,w:5+Math.random()*3});}}
+tuft(70,1090,1.6,["#4f9d2a","#63b336","#3f8a22"]);tuft(560,1095,1.3,["#58a92f","#6cbd3c"]);tuft(1010,1100,1.2,["#4f9d2a","#63b336"]);tuft(1500,1092,1.5,["#58a92f","#3f8a22","#6cbd3c"]);tuft(1860,1090,1.4,["#4f9d2a","#63b336"]);
+// Blümchen im Vordergrund
+const flowers=[];[[200,1060],[700,1075],[1290,1066],[1700,1070]].forEach(([x,y],i)=>{const g=el("g",{},front);for(let k=0;k<6;k++){const a=k*Math.PI/3;el("ellipse",{cx:Math.cos(a)*11,cy:Math.sin(a)*11,rx:8,ry:6,fill:"#fff",transform:`rotate(${a*57.3} ${Math.cos(a)*11} ${Math.sin(a)*11})`},g);}el("circle",{r:7,fill:"#ffc93c"},g);flowers.push({g,x,y,p:i});});
+
+function ambient(dt,t){
+  sun.setAttribute("r",150+Math.sin(t*1.2)*10);
+  clouds.forEach(c=>{c.x+=c.v*dt;if(c.x>2100)c.x=-250;c.g.setAttribute("transform",`translate(${c.x} ${c.y}) scale(${c.s})`);});
+  flies.forEach(f=>{f.p+=dt;const x=f.x+Math.sin(f.p*.5)*160+Math.sin(f.p*1.3)*30,y=f.y+Math.sin(f.p*.8)*50+Math.cos(f.p*2.1)*14;const flap=Math.abs(Math.sin(f.p*14));f.wl.setAttribute("rx",3+8*flap);f.wl.setAttribute("cx",-3-6*flap);f.wr.setAttribute("rx",3+8*flap);f.wr.setAttribute("cx",3+6*flap);const dir=Math.cos(f.p*.5)>=0?1:-1;f.g.setAttribute("transform",`translate(${x} ${y}) rotate(${dir*12})`);});
+  motes.forEach(m=>{m.p+=dt;m.y-=m.v*dt;if(m.y<250){m.y=1050;m.x=Math.random()*1920;}m.c.setAttribute("cx",m.x+Math.sin(m.p)*18);m.c.setAttribute("cy",m.y);m.c.setAttribute("opacity",.35+.35*Math.sin(m.p*2));});
+  blades.forEach(b=>{const sw=Math.sin(t*1.6+b.ph+b.bx*.02)*12;const tipx=b.bx+sw,tipy=-b.h;b.p.setAttribute("d",`M${b.bx-b.w} 0 Q${b.bx+sw*.4} ${-b.h*.55} ${tipx} ${tipy} Q${b.bx+sw*.35+2} ${-b.h*.5} ${b.bx+b.w} 0Z`);});
+  flowers.forEach(f=>f.g.setAttribute("transform",`translate(${f.x} ${f.y}) rotate(${Math.sin(t*1.4+f.p)*8})`));
+}
+
+/* ---------------- Hauptschleife ---------------- */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;NOW=now/1000;ambient(dt,NOW);updatePuppet(B,dt);updatePuppet(L,dt);applyCam(dt);requestAnimationFrame(frame);}
+
+/* ---------------- Rutsche ---------------- */
+const SLIDE=[[1150,452],[1205,436],[1268,428],[1290,444],[1262,474],[1200,494],[1140,506],[1112,526],[1140,556],[1210,574],[1288,596],[1335,628],[1326,672],[1280,704],[1218,728],[1165,748]];
+function catmull(pts,t){const n=pts.length-1;const f=t*n,i=Math.min(n-1,Math.floor(f)),u=f-i;const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(n,i+2)];const q=(a,b,c,d)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);return[q(p0[0],p1[0],p2[0],p3[0]),q(p0[1],p1[1],p2[1],p3[1])];}
+async function climbAndSlide(){
+  busy=true;
+  camTo(1080,600,1.35,1.6);
+  // zur Leiter
+  if(Math.abs(B.x-880)>40||Math.abs(B.y-815)>30){const n=Math.max(1,Math.round(Math.hypot(880-B.x,815-B.y)/170));const x0=B.x,y0=B.y;for(let i=1;i<=n;i++)await hop(B,lerp(x0,880,i/n),lerp(y0,815,i/n),70,.38);}
+  // klettern
+  const rungs=[[905,760],[928,705],[950,650],[972,595],[993,540],[1012,488],[1030,458]];
+  for(let ri=0;ri<rungs.length;ri++){const [x,y]=rungs[ri];const x0=B.x,y0=B.y,s0=B.s;await tween(.26,t=>{B.x=lerp(x0,x,t);B.y=lerp(y0,y,ease.io(t));B.s=lerp(s0,depth(y),t);B.rot=Math.sin(t*Math.PI)*6*(ri%2?1:-1);B.sy=1+.06*Math.sin(t*Math.PI);});}
+  B.rot=0;B.hideShadow=false;
+  // oben laufen
+  await hop(B,1090,454,30,.3,false);await hop(B,1150,452,30,.3,false);
+  sparkle(1150,330);
+  await squash(B,.12,.35);
+  // rutschen
+  const N=SLIDE.length;let prev=catmull(SLIDE,0);const T=2.6;let lastLine=0;
+  B.hideShadow=true;
+  await tween(T,t=>{
+    const p=catmull(SLIDE,t);const dx=p[0]-prev[0],dy=p[1]-prev[1];prev=p;
+    B.x=p[0];B.y=p[1];B.s=depth(p[1]);B.flip=dx<0?-1:1;
+    B.rot=clamp(Math.atan2(dy,Math.abs(dx)+.001)*57.3*.35,-18,18)*B.flip;
+    B.sy=.9;B.sx=1.08;B.cheek=.25;
+    if(t-lastLine>.06&&t>.05){lastLine=t;speedLines(B,Math.atan2(dy,dx)*57.3);}
+    camTo(lerp(1150,1150,t),lerp(560,700,t),1.35,3);
+  },t=>t<.15?t*t/.15*.5/.5*.5:(.075+(t-.15)*(.925/.85)));
+  // Absprung ins Gras
+  B.hideShadow=false;B.cheek=0;B.flip=-1;B.rot=0;
+  camTo(900,720,1.2,2);
+  await hop(B,960,850,150,.7);
+  B.flip=1;
+  starBurst(960,760,22);
+  await squash(B,.22,.45);
+  busy=false;
+}
+
+/* ---------------- Ablauf ---------------- */
+let busy=false;
+async function backenTrick(){
+  // aufblasen
+  B.restMouth=0;
+  await tween(.7,t=>{B.cheek=t;},ease.out);
+  for(let i=0;i<3;i++){await tween(.14,t=>{B.rot=Math.sin(t*Math.PI)*(i%2?4:-4);});}
+  await sleep(150);
+  // Plopp!
+  const nut=makeNut();const sx=B.x+(B.flip>0?30:-30)*B.s,sy=B.y-200*B.s;const tx=L.x+70,ty=L.y-6;
+  B.restMouth=2;
+  tween(.18,t=>{B.cheek=1-t;},ease.out);squash(B,.15,.3);
+  sparkle(sx,sy);
+  await tween(.85,t=>{const x=lerp(sx,tx,t),y=lerp(sy,ty,t)-Math.sin(Math.PI*t)*220;nut.setAttribute("transform",`translate(${x} ${y}) rotate(${t*540}) scale(${lerp(.7,1,t)})`);});
+  await tween(.35,t=>{nut.setAttribute("transform",`translate(${tx+16*t} ${ty-Math.sin(Math.PI*t)*40}) rotate(${540+t*90})`);});
+  sparkle(tx+16,ty-30);
+  return nut;
+}
+async function story(){
+  busy=true;$("#again").style.display="none";$("#hint").style.display="none";
+  fx.querySelectorAll("g").forEach(g=>g.remove());
+  // Startpositionen
+  L.x=250;L.y=1000;L.s=1;L.flip=1;
+  B.x=-150;B.y=870;B.s=depth(870);B.flip=1;B.cheek=0;B.restMouth=2;B.lift=0;B.rot=0;B.hideShadow=false;
+  cam.x=cam.tx=960;cam.y=cam.ty=560;cam.z=cam.tz=1.0;
+  await sleep(500);
+  camTo(520,760,1.3,1.1);
+  for(const x of [140,380,620])await hop(B,x,870,90,.42);
+  await sleep(150);
+  await squash(B,.1,.3);
+  await say(B,"d_hallo","Hallo! Ich bin Buntelo!");
+  await sleep(250);
+  await say(B,"d_backen","Schau mal, was ich in meinen Backen habe!");
+  await backenTrick();
+  await say(B,"d_nuss","Eine Nuss! Die ist für dich!");
+  // Lina freut sich
+  hop(L,L.x,L.y,60,.4,false);
+  await say(L,"d_lina_lacht","Hihi, Buntelo!");
+  await sleep(200);
+  L.flip=1;
+  await say(L,"d_lina","Buntelo, traust du dich auf die Rutsche?");
+  await squash(B,.1,.3);
+  camTo(700,720,1.35,2);
+  await say(B,"d_quiek","Quiek, quiek – ich schaff das!");
+  await climbAndSlide();
+  await say(B,"d_juhu","Juhuuu! Nochmal!");
+  camTo(960,600,1.05,1);
+  busy=false;$("#again").style.display="block";$("#hint").style.display="block";
+}
+/* Antippen */
+$("#buntelo").addEventListener("pointerdown",async e=>{e.stopPropagation();if(busy)return;busy=true;squash(B,.18,.4);await tween(.3,t=>B.cheek=t,ease.out);await say(B,"d_kitzel","Hihi! Das kitzelt!");await tween(.2,t=>B.cheek=1-t);busy=false;});
+$("#lina").addEventListener("pointerdown",async e=>{e.stopPropagation();if(busy)return;busy=true;hop(L,L.x,L.y,70,.45,false);await say(L,"d_lina_lacht","Hihi, Buntelo!");busy=false;});
+$("#view").addEventListener("pointerdown",async e=>{if(busy)return;const r=$("#bg").getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1920,y=(e.clientY-r.top)/r.height*1084;if(x>1080&&x<1360&&y>380&&y<780){await say(B,"d_quiek","Quiek, quiek – ich schaff das!");await climbAndSlide();await say(B,"d_juhu","Juhuuu! Nochmal!");camTo(960,600,1.05,1);}});
+$("#again").addEventListener("click",()=>{if(!busy)story();});
+$("#start").addEventListener("click",()=>{$("#start").remove();Object.keys(window.LIPS).forEach(id=>{AUD[id]=new Audio("audio/"+id+".mp3");AUD[id].preload="auto";});story();});
+// Vorschau-Stand vor dem Start
+L.x=250;L.y=1000;B.x=620;B.y=870;B.s=depth(870);
+requestAnimationFrame(frame);
+window.__dbg={B,L,cam,story,climbAndSlide,backenTrick,camTo};
+</script>
+</body>
+</html>
