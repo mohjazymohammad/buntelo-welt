@@ -1713,7 +1713,8 @@ const HOME_LOOPS = {
   mila: { src: "videos/home-mila.mp4", pos: "62% 50%", mpos: "42% 50%" },
   theo: { src: "videos/home-theo.mp4", pos: "14% 50%", mpos: "33% 50%" },
   ben: { src: "videos/home-ben.mp4", pos: "100% 50%", mpos: "82% 50%" },
-  ida: { src: "videos/home-ida.mp4", pos: "42% 50%", mpos: "48% 50%" }
+  ida: { src: "videos/home-ida.mp4", pos: "42% 50%", mpos: "48% 50%" },
+  nour: { src: "videos/home-nour.mp4", pos: "50% 50%", mpos: "52% 50%" }
 };
 /* Oma Ella's magic paint box: one compartment per world. Its friend moves in once all four nuts of that world are collected. */
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
@@ -2322,7 +2323,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 23:35";
+const VERSION = "19.12.2026 23:40";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
