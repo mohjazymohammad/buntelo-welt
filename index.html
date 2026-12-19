@@ -90,7 +90,7 @@ main{width:min(1180px,96vw);margin:auto;padding-bottom:40px}
 .orb{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px #fff;transition:left .9s ease-in-out,top .9s ease-in-out,transform .9s;pointer-events:none;z-index:4}
 .wand{position:absolute;left:12%;bottom:30%;width:7%;transform:rotate(-30deg);transition:transform .3s}
 .wand.zap{transform:rotate(-30deg) scale(1.25)}
-.controls{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.controls{display:flex;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap}
 .sparkle{position:absolute;width:3%;aspect-ratio:1;pointer-events:none;animation:spark .9s ease-out forwards}
 @keyframes spark{from{transform:scale(0) rotate(0)}60%{transform:scale(1.3) rotate(90deg)}to{transform:scale(0) rotate(180deg);opacity:0}}
 
@@ -343,6 +343,33 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 }
 @media (prefers-reduced-motion:reduce){.sky .cloud,.fly>div,.hb,.play{animation:none!important}}
 
+/* Buntelos Kino */
+.stage .say{z-index:6}
+.kscreen{position:absolute;left:27.5%;top:12.57%;width:45%;height:41.7%;z-index:3;overflow:hidden;border-radius:6px;opacity:0;transition:opacity .4s}
+.kscreen.on{opacity:1}
+.kscreen svg,.kmini svg{width:100%;height:100%;display:block}
+.kbeam{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(250deg,#fff9c8cc,#fff9c800 80%);clip-path:polygon(88.5% 8%,27.5% 13%,27.5% 54%,72.5% 54%,88.5% 11%);opacity:0;transition:opacity .4s}
+.kbeam.on{opacity:.55;animation:flicker .18s steps(2) infinite}
+@keyframes flicker{50%{opacity:.42}}
+svg.grow{animation:grow .7s cubic-bezier(.3,1.6,.5,1)}
+svg.flick{animation:flickback .5s}
+@keyframes grow{from{transform:scale(.9);filter:brightness(1.4)}}
+@keyframes flickback{from{filter:brightness(2) grayscale(1)}}
+.kstrip{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px;padding:12px 12px;background:#2b2233;border-radius:12px;
+  background-image:repeating-linear-gradient(90deg,#fff8 0 8px,transparent 8px 18px),repeating-linear-gradient(90deg,#fff8 0 8px,transparent 8px 18px);background-size:100% 5px;background-position:0 3px,0 calc(100% - 3px);background-repeat:no-repeat}
+.kstrip.ep{position:absolute;left:36%;top:62%;width:28%;z-index:4;padding:1% 1%;gap:4%;border-radius:8px}
+.kstrip.game{width:min(560px,94%);margin:12px auto 0}
+.kslot{position:relative;aspect-ratio:1;background:#4a3d57;border-radius:6px;overflow:hidden;transition:transform .3s,box-shadow .3s}
+.kslot:empty:before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;color:#fff8;font:700 clamp(14px,3vw,34px) Fredoka,Arial}
+.kslot svg{width:100%;height:100%;display:block}
+.kslot.in{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.kslot.now{transform:scale(1.08);box-shadow:0 0 0 4px #ffd43b}
+.kask{display:flex;align-items:center;gap:14px}
+.kmini{width:clamp(130px,22vw,210px);aspect-ratio:1.86;flex:none;border-radius:10px;overflow:hidden;background:#241a33;border:6px solid #d6393a;box-shadow:inset 0 0 0 3px #b82b30}
+.kmini:not(.on){background:linear-gradient(90deg,#d6393a 0 50%,#c33035 50%) 0 0/24px 100%}
+.kframe{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;overflow:hidden;padding:0!important}
+.kframe svg{border-radius:20px}
+
 @media (max-width:760px){
  html,body{font-size:16px}.logo{font-size:26px}.logo img{width:40px;height:40px}.icon{width:46px;height:46px;font-size:22px}
  .welcome img{height:86px}.bubble{font-size:16px}
@@ -539,7 +566,43 @@ Object.assign(LINES, {
   rs_2: "Der König jammert: Meine Krone! Da kichert Buntelo. Seine Backen sind ganz dick. In einer Backe steckt etwas Rundes. In der anderen steckt etwas mit Zacken. Wo ist die Krone?",
   rs_falsch2: "Ptui! Das ist nur ein Ball. Eine Krone hat Zacken!",
   rs_3: "Ptui! Da ist die Krone! Buntelo hatte sie aus Versehen eingesteckt, weil sie so schön glänzt. König Kugelrund lacht so sehr, dass sein runder Bauch wackelt. Und Buntelo ruft: Quiek, quiek – ich schaff das!",
-  geschafft_r: "Du hast alles in der Rätselburg geschafft! Meine Backen sind voll. Danke!"
+  geschafft_r: "Du hast alles in der Rätselburg geschafft! Meine Backen sind voll. Danke!",
+  kino_willkommen: "Willkommen in meinem Kino! Hier laufen Linas Filme. Aber nur, wenn die Bilder in der richtigen Reihenfolge sind. Schau zuerst den Film.",
+  kn_e1: "Heute ist Premiere in Buntelos Kino! Ich habe einen kleinen Film gemalt. Er hat drei Bilder. Laufen sie in der richtigen Reihenfolge, wird mein Film lebendig.",
+  kn_e2: "Und ich habe die Bilder gut aufgehoben. In meinen Backen! Da sind sie ganz sicher. Film ab!",
+  kn_e3: "Huch! Die Blume wird immer kleiner! Der Film läuft ja rückwärts!",
+  kn_e4: "Oh, Buntelo! Die Bilder sind durcheinander. Ein Film braucht eine Reihenfolge: zuerst, dann, zum Schluss. Was passiert zuerst?",
+  kn_z1: "Zuerst liegt ein kleiner Samen in der Erde.",
+  kn_z2: "Dann wächst ein grüner Keim.",
+  kn_z3: "Und zum Schluss blüht eine Blume!",
+  kn_e5: "Jetzt stimmt die Reihenfolge. Film ab!",
+  kn_e6: "Sie wächst! Die Blume ist lebendig! Ich habe noch einen Film in der Backe. Den mache ich jetzt ganz allein: zuerst, dann, zum Schluss.",
+  kn_y1: "Zuerst ist da ein Ei.",
+  kn_y2: "Dann macht es knack!",
+  kn_y3: "Und zum Schluss schlüpft ein Küken!",
+  kn_e7: "Piep! Das Küken sitzt jetzt bei uns im Kino! Zuerst, dann, zum Schluss. Quiek, quiek – ich schaff das!",
+  kn_e8: "Was ich male, wird lebendig. Jetzt bist du dran: In Buntelos Backen steckt noch mehr Filmsalat!",
+  k_start: "Oh nein, Filmsalat! In meiner Backe sind die Bilder durcheinander gekommen. Was passiert zuerst? Tipp auf das Bild.",
+  k_zuerst: "Was passiert zuerst?",
+  k_dann: "Und was passiert dann?",
+  k_schluss: "Und was passiert zum Schluss?",
+  k_ok1: "Ja!", k_ok2: "Genau!", k_ok3: "Stimmt!",
+  k_falsch: "Hmm, ist das schon dran? Schau noch einmal.",
+  k_extra: "Ptui! Das Bild gehört gar nicht in diesen Film!",
+  k_ab: "Film ab!",
+  k_bravo1: "Bravo! Der Film ist lebendig!", k_bravo2: "Toll! Alles in der richtigen Reihenfolge!", k_bravo3: "Super! Das war ein schöner Film!",
+  k_ende: "Kein Filmsalat mehr! Du bist ein echter Kino-Profi!",
+  kmalen_start: "Jetzt malst du mein Kino an. Welche Farbe bekommen der Vorhang und die Sessel?",
+  kmalen_tipp: "Male auch die Sterne und die Lampen an. Dann leuchtet mein Kino!",
+  kmalen_fertig: "Wie schön! Jetzt ist mein Kino bereit für die Premiere!",
+  ks_1: "Heute gehen Buntelo und Lina zum ersten Mal ins Kino. Buntelo hüpft auf und ab und quiekt. Wie fühlt sich Buntelo?",
+  ks_falsch: "Hmm, überleg noch einmal. Was passiert gerade in der Geschichte?",
+  ks_2: "Der Film beginnt. Ein kleiner Igel sucht seine Mama. Er ruft und ruft, aber sie ist nicht da. Wie fühlt sich der kleine Igel?",
+  ks_3: "Plötzlich wird es ganz dunkel im Film. Buntelo zittert und hält sich die Augen zu. Er hat Angst. Was hilft Buntelo?",
+  ks_nuesse: "Mmpf! Jetzt sind die Backen voll, aber die Angst ist immer noch da. Was hilft wirklich?",
+  ks_4: "Lina hält Buntelos Pfote. Das tut gut. Und schau: Im Film wird es hell. Der kleine Igel findet seine Mama! Wie fühlt sich der Igel jetzt?",
+  ks_5: "Buntelo freut sich so sehr, dass er laut jubelt. Ptui! Eine Nuss fliegt aus seiner Backe direkt auf die Leinwand. Der kleine Igel fängt sie und winkt. Was Lina malt, wird lebendig! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
+  geschafft_k: "Du hast alles in meinem Kino geschafft! Meine Backen sind voll. Danke!"
 });
 
 
@@ -825,6 +888,221 @@ function bouquetSVG(n) {
 }
 
 
+/* ---------------- WORLD 5: Buntelos Kino ---------------- */
+/* Lina paints little films, three or four pictures each. They only come alive when they run in the right order.
+   Buntelo keeps the pictures "safe" in his cheeks – and that is how the Filmsalat happens. */
+const scallops = (x0, x1, y, w = 74, dip = 34) => { let d = `M${x0} ${y - 24}H${x1}V${y}`; for (let x = x1; x > x0; x -= w) d += `Q${x - w / 2} ${y + dip} ${Math.max(x - w, x0)} ${y}`; return d + "Z"; };
+const SEATS_A = [0, 1, 2, 3, 4, 5].map(i => 430 + i * 122), SEATS_B = [0, 1, 2, 3, 4].map(i => 400 + i * 160);
+const KINO = [
+  ["wand", "x", "#6b3a7a", '<rect x="0" y="0" width="1200" height="500"/>'],
+  ...[[110, 90], [190, 180], [1010, 300], [1120, 200], [70, 260]].map(([x, y], i) => ["stern" + i, "x", "#ffcf2e", `<path d="M${x} ${y - 20}l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z"/>`]),
+  ["schild", "x", "#ffcf2e", '<rect x="500" y="10" width="200" height="54" rx="16"/>'],
+  ["schrift", "x", "#c84331", '<text x="600" y="53" font-size="42" font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle" stroke-width="2">KINO</text>'],
+  ["leinwand", "x", "#fffdf5", '<rect x="330" y="88" width="540" height="292" rx="6"/>'],
+  ["vorhangL", "x", "#d6393a", '<path d="M232 70H352C344 200 326 330 296 442H232Z"/>'],
+  ["vorhangR", "x", "#d6393a", '<path d="M968 70H848C856 200 874 330 904 442H968Z"/>'],
+  ["volant", "x", "#b82b30", `<path d="${scallops(224, 976, 96)}"/>`],
+  ["projektor", "x", "#3d9be9", '<rect x="1066" y="36" width="96" height="62" rx="14"/>'],
+  ["linse", "x", "#fff59a", '<circle cx="1062" cy="67" r="19"/>'],
+  ["lampeL", "x", "#ffd43b", '<path d="M120 300h56l-12 42h-32z"/>'],
+  ["lampeR", "x", "#ffd43b", '<path d="M1024 380h56l-12 42h-32z"/>'],
+  ["buehne", "x", "#a8743f", '<rect x="196" y="440" width="808" height="42" rx="8"/>'],
+  ["boden", "x", "#4a2f5e", '<rect x="0" y="482" width="1200" height="218"/>'],
+  ...SEATS_A.map((x, i) => ["sitzA" + i, "x", i % 2 ? "#e53935" : "#f06ba8", `<rect x="${x}" y="508" width="96" height="86" rx="26"/>`]),
+  ...SEATS_B.map((x, i) => ["sitzB" + i, "x", i % 2 ? "#f06ba8" : "#e53935", `<rect x="${x}" y="600" width="124" height="130" rx="32"/>`])
+];
+const KINO_DECO =
+  '<g fill="none" stroke="#3a2a55" stroke-width="4" stroke-linecap="round" opacity=".45"><path d="M262 110C258 220 250 330 248 430M300 110C296 230 284 340 270 430M938 110C942 220 950 330 952 430M900 110C904 230 916 340 930 430"/></g>' +
+  '<g fill="none" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M136 356l-8 14M148 360v16M160 356l8 14M1040 436l-8 14M1052 440v16M1064 436l8 14"/></g>';
+const kinoSVG = (mode, store) => sceneSVG(KINO, KINO_DECO, mode, store || colStore("kino"));
+
+/* the films: 4 pictures each, `three` = the 3 pictures for level 1 */
+const innerK = svg => svg.replace(/<\/?svg[^>]*>/g, "");
+const FS = 'stroke="#3a2a55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const sky = (c, ground, gy) => `<rect x="-43" y="0" width="186" height="100" fill="${c}"/><rect x="-43" y="${gy}" width="186" height="${100 - gy}" fill="${ground}"/>`;
+const SUN = `<circle cx="82" cy="16" r="10" fill="#ffcf2e" ${FS}/>`;
+const egg = `<ellipse cx="50" cy="56" rx="16" ry="21" fill="#fff6e3" ${FS}/>`;
+const nest = `<path d="M18 70c4 20 60 20 64 0z" fill="#c98a4b" ${FS}/><path d="M24 74l9 5M36 79l10 3M54 82l10-3M67 79l9-5" stroke="#8a5a2e" stroke-width="2.5"/>`;
+const chickHead = `<circle cx="50" cy="48" r="11" fill="#ffd43b" ${FS}/><circle cx="46" cy="46" r="1.8" fill="#3a2a55"/><circle cx="54" cy="46" r="1.8" fill="#3a2a55"/><path d="M47 51l3 4 3-4z" fill="#ff8a1f" ${FS}/>`;
+const CHICK = `<ellipse cx="54" cy="58" rx="15" ry="13" fill="#ffd43b" ${FS}/><circle cx="45" cy="40" r="10" fill="#ffd43b" ${FS}/><circle cx="43" cy="38" r="1.8" fill="#3a2a55"/><path d="M35 40l-7 3 7 3z" fill="#ff8a1f" ${FS}/><path d="M52 56c6-3 12-1 14 5-6 2-12 0-14-5z" fill="#ffc21a" ${FS}/><path d="M50 70v6M58 70v6" ${FS}/>`;
+const stem = (top, lv) => `<path d="M50 78V${top}" stroke="#3f9b3f" stroke-width="4" stroke-linecap="round"/>` + lv.map(y => `<path d="M50 ${y}c-9-7-15-4-17 0 6 5 12 5 17 0z" fill="#7bc96f" ${FS}/><path d="M50 ${y - 6}c9-7 15-4 17 0-6 5-12 5-17 0z" fill="#7bc96f" ${FS}/>`).join("");
+const seed = `<ellipse cx="50" cy="82" rx="7" ry="4.5" fill="#c98a4b" ${FS}/>`;
+const cone = `<path d="M40 52l10 30 10-30z" fill="#e8b46a" ${FS}/><path d="M44 58l9 8M47 66l6 5M56 58l-9 8" stroke="#b07a35" stroke-width="2"/><ellipse cx="50" cy="83" rx="11" ry="6" fill="#f2a33a" ${FS}/>`;
+const appleAt = (x, y, sc = .5) => `<g transform="translate(${x} ${y}) scale(${sc})">${innerK(thing("apfel", "rot"))}</g>`;
+const FILMS = {
+  blume: { bg: sky("#d9f0ff", "#8a5a36", 66), three: [0, 1, 3], f: [
+    seed, seed + stem(64, [70]), seed + stem(32, [62, 48]) + `<path d="M43 30c0-10 7-16 7-16s7 6 7 16c0 5-14 5-14 0z" fill="#f06ba8" ${FS}/>`,
+    seed + stem(34, [62, 48]) + `<g transform="translate(26 6) scale(.48)">${innerK(thing("blume", "#f06ba8"))}</g>`] },
+  ei: { bg: sky("#fff1d6", "#f2dfb8", 80), three: [0, 1, 3], f: [
+    egg + nest, egg + `<path d="M36 52l5 5 5-6 5 6 5-6 6 5" fill="none" ${FS}/><path d="M28 40l-5-3M72 40l5-3M50 28v-6" ${FS}/>` + nest,
+    chickHead + `<path d="M34 56c0 14 7 21 16 21s16-7 16-21l-5 4-5-5-6 5-5-5-6 5z" fill="#fff6e3" ${FS}/><path d="M39 40c2-11 20-11 22 0l-5-3-5 4-4-4-4 4z" fill="#fff6e3" ${FS}/>` + nest,
+    CHICK + `<path d="M12 70c0 8 6 11 11 11s11-3 11-11l-4 3-4-4-3 4-4-4-3 4z" fill="#fff6e3" ${FS}/>` + nest] },
+  ballon: { bg: sky("#cfe9ff", "#8bc96a", 80), three: [0, 2, 3], f: [
+    `<path d="M24 86c6-9 22-9 28-2 5 6-5 8-13 6s-13 2-15-4z" fill="#e53935" ${FS}/><path d="M50 84h20" ${FS}/><rect x="70" y="76" width="7" height="14" fill="#a8743f" ${FS}/>`,
+    `<circle cx="50" cy="56" r="12" fill="#e53935" ${FS}/><path d="M50 68q6 6 22 8" fill="none" ${FS}/><rect x="70" y="76" width="7" height="14" fill="#a8743f" ${FS}/>`,
+    `<ellipse cx="46" cy="38" rx="21" ry="25" fill="#e53935" ${FS}/><path d="M38 24c2-5 6-7 10-7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M46 63q8 10 26 13" fill="none" ${FS}/><rect x="70" y="76" width="7" height="14" fill="#a8743f" ${FS}/>`,
+    `<ellipse cx="78" cy="18" rx="11" ry="13" fill="#e53935" ${FS}/><path d="M78 31q-8 10 0 18t-4 16" fill="none" ${FS}/><path d="M10 24c-6 0-8-8-1-9 1-7 12-8 14-2 5-3 12 0 10 6 6 1 5 7-1 7z" fill="#fff" ${FS}/><rect x="70" y="76" width="7" height="14" fill="#a8743f" ${FS}/>`] },
+  schnee: { bg: sky("#dbe9ff", "#ffffff", 78), three: [0, 2, 3], f: [
+    `<circle cx="50" cy="68" r="15" fill="#fff" ${FS}/>`,
+    `<circle cx="50" cy="68" r="15" fill="#fff" ${FS}/><circle cx="50" cy="45" r="11" fill="#fff" ${FS}/>`,
+    `<path d="M38 46l-14-8M62 46l14-8" stroke="#8a5a36" stroke-width="3"/><circle cx="50" cy="68" r="15" fill="#fff" ${FS}/><circle cx="50" cy="45" r="11" fill="#fff" ${FS}/><circle cx="50" cy="27" r="9" fill="#fff" ${FS}/><circle cx="47" cy="25" r="1.6" fill="#3a2a55"/><circle cx="53" cy="25" r="1.6" fill="#3a2a55"/><path d="M50 28l11 2-11 2z" fill="#ff8a1f" ${FS}/><rect x="43" y="10" width="14" height="10" fill="#3a2a55"/><rect x="39" y="19" width="22" height="3" fill="#3a2a55"/><circle cx="50" cy="42" r="1.6" fill="#3a2a55"/><circle cx="50" cy="48" r="1.6" fill="#3a2a55"/>`,
+    SUN + `<ellipse cx="50" cy="84" rx="28" ry="6" fill="#bfe3ff" ${FS}/><path d="M36 82l11 2-11 2z" fill="#ff8a1f" ${FS}/><rect x="56" y="72" width="14" height="10" fill="#3a2a55" transform="rotate(14 63 77)"/>`] },
+  eis: { bg: sky("#ffe9a8", "#f3d9a8", 88), three: [0, 2, 3], f: [
+    cone + `<circle cx="50" cy="42" r="13" fill="#f48fb1" ${FS}/><circle cx="50" cy="27" r="4" fill="#e53935" ${FS}/>`,
+    SUN + cone + `<circle cx="50" cy="43" r="13" fill="#f48fb1" ${FS}/><path d="M39 49c-1 7 4 9 4 2M60 49c0 9 4 10 4 2" fill="#f48fb1" ${FS}/><circle cx="50" cy="28" r="4" fill="#e53935" ${FS}/><path d="M66 66c-2 4-2 6 0 7 2-1 2-3 0-7z" fill="#f48fb1"/>`,
+    SUN + cone + `<path d="M38 52c0-8 6-12 12-12s12 4 12 12c-4 3-20 3-24 0z" fill="#f48fb1" ${FS}/><ellipse cx="50" cy="94" rx="14" ry="3.5" fill="#f48fb1" ${FS}/><circle cx="60" cy="92" r="3.5" fill="#e53935" ${FS}/>`,
+    SUN + cone + `<ellipse cx="50" cy="94" rx="26" ry="4.5" fill="#f48fb1" ${FS}/><circle cx="64" cy="92" r="3.5" fill="#e53935" ${FS}/>`] },
+  apfel: { bg: sky("#e3f6d8", "#8bc96a", 80), three: [1, 2, 3], f: [
+    `<path d="M-43 14C0 8 40 16 90 6" stroke="#8a5a36" stroke-width="6" fill="none"/><path d="M30 12c-8-8-16-6-18-2 8 4 14 4 18 2z" fill="#7bc96f" ${FS}/>` + appleAt(26, 10),
+    appleAt(26, 40),
+    appleAt(26, 40) + `<path d="M72 54c-7 3-7 15 0 19 3 2 6 1 6 1-2-6-2-14 0-20 0 0-3-2-6 0z" fill="#fff6d9" ${FS}/>`,
+    `<path d="M42 50c5 3 11 3 16 0-3 7-3 14 0 20 3 7 3 11 0 15-5-3-11-3-16 0-3-4-3-8 0-15 3-6 3-13 0-20z" fill="#fff6d9" ${FS}/><path d="M43 50c4-4 10-4 14 0M43 85c4 3 10 3 14 0" stroke="#e53935" stroke-width="4"/><path d="M50 48v-8" ${FS}/><path d="M48 64l-1 4M53 64l1 4" stroke="#3a2a55" stroke-width="3"/>`] }
+};
+/* one picture of a film; wide = for the cinema screen */
+const frameSVG = (film, i, wide) => `<svg viewBox="${wide ? "-43 0 186 100" : "0 0 100 100"}" preserveAspectRatio="xMidYMid slice">${FILMS[film].bg}${FILMS[film].f[i]}</svg>`;
+/* Gefühls-Nüsse: Buntelo's feelings, drawn on hazelnuts */
+function nutFace(mood) {
+  const k = 'stroke="#3a2a55" stroke-width="4" stroke-linecap="round" fill="none"';
+  const eyes = mood === "angst" ? `<circle cx="40" cy="60" r="6" fill="#fff" stroke="#3a2a55" stroke-width="3"/><circle cx="60" cy="60" r="6" fill="#fff" stroke="#3a2a55" stroke-width="3"/><circle cx="40" cy="61" r="2.5" fill="#3a2a55"/><circle cx="60" cy="61" r="2.5" fill="#3a2a55"/>` : `<circle cx="40" cy="60" r="3.5" fill="#3a2a55"/><circle cx="60" cy="60" r="3.5" fill="#3a2a55"/>`;
+  const m = {
+    froh: `<path d="M38 70q12 12 24 0" ${k}/><circle cx="32" cy="70" r="4" fill="#f48fb1"/><circle cx="68" cy="70" r="4" fill="#f48fb1"/>`,
+    traurig: `<path d="M39 78q11-9 22 0" ${k}/><path d="M64 66c-3 5-3 8 0 9 3-1 3-4 0-9z" fill="#3d9be9"/>`,
+    wuetend: `<path d="M33 51l11 5M67 51l-11 5" ${k}/><path d="M40 76h20" ${k}/>`,
+    angst: `<path d="M38 77q3-4 6 0t6 0t6 0t6 0" ${k}/>`
+  }[mood];
+  return `<svg viewBox="0 0 100 100"><g transform="scale(2.5)" stroke-width="1.6"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="#d9a066" stroke="#3a2a55"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#3a2a55"/></g>${eyes}${m}</svg>`;
+}
+const MOOD = { froh: "froh", traurig: "traurig", wuetend: "wütend", angst: "ängstlich" };
+function igel(x, y, sc, flip = false) {
+  return `<g transform="translate(${x} ${y}) scale(${flip ? -sc : sc} ${sc})"><path d="M-40 20L-36 0-28 8-24-12-16 0-10-18-2-4 6-18 12-2 20-12 24 6 32 0 36 20Z" fill="#8a5a36" ${FS}/><ellipse cx="34" cy="16" rx="14" ry="10" fill="#f5d6a8" ${FS}/><circle cx="47" cy="14" r="3" fill="#3a2a55"/><circle cx="36" cy="10" r="2.5" fill="#3a2a55"/><path d="M-24 20v6M10 20v6" ${FS}/></g>`;
+}
+
+/* Kino film: „Der Film im Backen" */
+async function kinoEpisode() {
+  const K = stageKit("🎬 Der Film im Backen", kinoSVG("colour"));
+  const { st, cheek, line, wait, cheekAt, pop } = K;
+  K.bunt.style.left = "20%";
+  const scr = el("div", { class: "kscreen" }), beam = el("div", { class: "kbeam" });
+  const strip = el("div", { class: "kstrip ep" }, [1, 2, 3].map(n => `<div class="kslot" data-n="${n}"></div>`).join(""));
+  st.append(beam, scr, strip);
+  const slots = [...strip.children];
+  const place = (e, x, y, s) => { e.style.left = x - 4.5 + "%"; e.style.top = y - 7.7 + "%"; e.style.transform = `scale(${s})`; };
+  const centre = elm => { const b = elm.getBoundingClientRect(), r = st.getBoundingClientRect(); return [(b.left + b.width / 2 - r.left) / r.width * 100, (b.top + b.height / 2 - r.top) / r.height * 100]; };
+  async function spit(film, i, slot) {
+    cheek.style.background = "#f2a33a"; cheek.classList.add("full"); await wait(350);
+    const ck = cheekAt(), e = el("div", { class: "obj kfly" }, frameSVG(film, i)); st.append(e);
+    e.style.transition = "none"; place(e, ck[0], ck[1], .3); void e.offsetWidth; e.style.transition = "";
+    cheek.classList.remove("full"); fx("ptui"); pop("Ptui!", ck[0] - 3, ck[1] - 22);
+    await sleep(40); const [sx, sy] = centre(slots[slot]); place(e, sx, sy, .95);
+    await wait(850); e.remove(); slots[slot].innerHTML = frameSVG(film, i); fx("tap");
+  }
+  async function play(film, order, alive) {
+    beam.classList.add("on"); scr.classList.add("on");
+    for (const [n, i] of order.entries()) {
+      slots.forEach((s, k) => s.classList.toggle("now", k === n));
+      scr.innerHTML = frameSVG(film, i, true); scr.firstChild.classList.add(alive ? "grow" : "flick");
+      await wait(1300);
+    }
+    slots.forEach(s => s.classList.remove("now")); beam.classList.remove("on");
+  }
+  try {
+    await wait(500);
+    await line("kn_e1", "Lina");
+    await line("kn_e2", "Buntelo");
+    const wrongOrder = [3, 1, 0];                                  // flower, sprout, seed
+    for (const [n, i] of wrongOrder.entries()) { await spit("blume", i, n); say("ptui"); }
+    await play("blume", wrongOrder, false);
+    await line("kn_e3", "Buntelo");
+    await line("kn_e4", "Lina");
+    await wait(2200);                                              // time to think: what comes first?
+    // Mampf – all back into the cheek, then in the right order
+    slots.forEach(s => s.innerHTML = ""); cheek.style.background = "#f2a33a"; cheek.classList.add("full"); fx("mampf");
+    const c0 = cheekAt(); pop("Mampf!", c0[0] - 4, c0[1] - 22); say("mampf"); scr.classList.remove("on"); await wait(1200);
+    for (const [n, i] of [0, 1, 3].entries()) { await spit("blume", i, n); await line("kn_z" + (n + 1), "Buntelo"); }
+    await line("kn_e5", "Lina");
+    await play("blume", [0, 1, 3], true); K.sparkleBox(380, 100, 440, 260); fx("win"); K.hop();
+    await line("kn_e6", "Buntelo");
+    slots.forEach(s => s.innerHTML = ""); scr.classList.remove("on"); await wait(500);
+    for (const [n, i] of [0, 1, 3].entries()) { await spit("ei", i, n); await line("kn_y" + (n + 1), "Buntelo"); }
+    await play("ei", [0, 1, 3], true);
+    // the chick hops off the screen and takes a seat
+    const chick = el("div", { class: "obj" }, `<svg viewBox="0 0 100 100">${CHICK}</svg>`); st.append(chick);
+    chick.style.transition = "none"; place(chick, 50, 34, 1.4); void chick.offsetWidth; chick.style.transition = "";
+    scr.innerHTML = frameSVG("ei", 3, true).replace(CHICK, ""); await sleep(60);
+    place(chick, (SEATS_A[3] + 48) / 12, 76, .9); fx("ok"); pop("Piep!", 50, 30); await wait(1100);
+    await line("kn_e7", "Buntelo");
+    await line("kn_e8", "Lina");
+    await wait(500); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+/* Kino game: Filmsalat – tap the pictures in the right order, then the film runs */
+function filmGame() {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const [lvHTML, wire] = levelPicker(filmGame);
+  P.append(titlebar("🌰 Filmsalat", leave, lvHTML)); wire(P);
+  const films = shuffle(Object.keys(FILMS)).slice(0, 4);
+  const bar = el("div", { class: "gamebar" }, `<div class="dots">${films.map((f, k) => `<span style="background:#c84331" data-k="${k}"></span>`).join("")}</div>`);
+  const top = el("div", { class: "gb" }, `<div class="buddy"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek full" id="gcheek" style="background:#f2a33a"></div></div><div class="ask kask" id="ask"><div class="kmini" id="kmini"></div><span id="ktext"></span></div>`);
+  const strip = el("div", { class: "kstrip game" });
+  const field = el("div", { class: "field" });
+  P.append(bar, top, strip, field);
+  let round = 0;
+  const prompt = (step, n) => step === 0 ? ["k_zuerst", "Was passiert zuerst?"] : step === n - 1 ? ["k_schluss", "Und zum Schluss?"] : ["k_dann", "Und dann?"];
+  function next() {
+    if (my !== run) return;
+    if (round === films.length) { say("k_ende").then(() => my === run && finishStation()); return; }
+    const film = films[round], order = S.level === 1 ? FILMS[film].three : [0, 1, 2, 3], n = order.length;
+    let deck = order.map(i => ({ film, i }));
+    if (S.level === 3) { const o = shuffle(Object.keys(FILMS).filter(f => f !== film))[0]; deck.push({ film: o, i: Math.floor(Math.random() * 4), extra: true }); }
+    do deck = shuffle(deck); while (deck.slice(0, n).every((d, k) => d.i === order[k] && d.film === film));
+    strip.innerHTML = order.map((_, k) => `<div class="kslot" data-n="${k + 1}"></div>`).join(""); strip.style.setProperty("--n", n);
+    const mini = $("#kmini"); mini.innerHTML = ""; mini.classList.remove("on");
+    field.innerHTML = ""; field.style.gridTemplateColumns = `repeat(${deck.length > 4 ? 5 : deck.length},1fr)`;
+    let step = 0, busy = false;
+    const ask = () => { const [id, t] = prompt(step, n); $("#ktext").textContent = t; return id; };
+    $("#ask").onclick = () => say(ask());
+    $("#gcheek").classList.add("full");
+    deck.forEach((d, k) => {
+      const b = el("button", { class: "thing kframe", "aria-label": "Bild " + (k + 1), style: `animation-delay:${k * .12}s` }, frameSVG(d.film, d.i));
+      b.onclick = async () => {
+        if (busy || b.classList.contains("gone")) return;
+        if (d.extra) { b.classList.add("gone"); fx("ptui"); say("k_extra"); return; }
+        if (d.i !== order[step]) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say("k_falsch"); return; }
+        b.classList.add("gone"); strip.children[step].innerHTML = frameSVG(film, d.i); strip.children[step].classList.add("in"); fx("tap");
+        step++;
+        if (step < n) { say(["k_ok1", "k_ok2", "k_ok3"][step % 3]).then(() => my === run && say(ask())); return; }
+        busy = true; $("#gcheek").classList.remove("full"); bar.querySelector(`[data-k="${round}"]`).classList.add("got");
+        $("#ktext").textContent = "Film ab!"; await say("k_ab"); if (my !== run) return;
+        mini.classList.add("on");
+        for (const [m, i] of order.entries()) { if (my !== run) return; strip.querySelectorAll(".kslot").forEach((s, q) => s.classList.toggle("now", q === m)); mini.innerHTML = frameSVG(film, i, true); mini.firstChild.classList.add("grow"); await sleep(1100); }
+        strip.querySelectorAll(".now").forEach(s => s.classList.remove("now")); fx("win");
+        await say("k_bravo" + (1 + round % 3)); round++; next();
+      };
+      field.append(b);
+    });
+    say(round ? ask() : "k_start"); ask();
+  }
+  next();
+}
+
+/* Kino story: Buntelos erster Kinoabend – feelings */
+function kinoStory() {
+  const page = storyBook("📖 Buntelos erster Kinoabend");
+  const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${innerK(svg)}</g>`;
+  const scene = (screen = "", jubel = false) => kinoSVG("colour").replace('class="scene"', "").replace("</svg>", `${screen}<image href="img/lina.webp" x="20" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/></svg>`);
+  const dark = '<rect x="330" y="88" width="540" height="292" rx="6" fill="#241a33"/><circle cx="560" cy="220" r="8" fill="#fff59a"/><circle cx="600" cy="220" r="8" fill="#fff59a"/>';
+  const wrong = (b, id = "ks_falsch") => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
+  const faces = (right, others, go) => shuffle([[MOOD[right], nutFace(right), go], ...others.map(m => [MOOD[m], nutFace(m), b => wrong(b)])]);
+  const p1 = () => page(scene("", true), "ks_1", faces("froh", ["traurig", "wuetend"], p2));
+  const p2 = () => page(scene(igel(560, 300, 1.4) + '<text x="660" y="200" font-size="70" font-family="Arial Black,Arial" fill="#3a2a55">?</text>'), "ks_2", faces("traurig", ["froh", "wuetend"], p3));
+  const p3 = () => page(scene(dark), "ks_3", shuffle([["Lina hält seine Pfote", thing("herz", "rot"), p4], ["Alle Nüsse in die Backen", thing("nuss", "#c98a4b"), b => wrong(b, "ks_nuesse")]]));
+  const p4 = () => page(scene(igel(520, 320, 1.2) + igel(680, 300, 1.8, true) + at(thing("herz", "rot"), 570, 110, .8)), "ks_4", faces("froh", ["traurig", "angst"], p5));
+  const p5 = () => page(scene(igel(520, 320, 1.2) + igel(680, 300, 1.8, true) + at(thing("nuss", "#c98a4b"), 470, 150, .7), true), "ks_5",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+
 const WORLDS = [
   { id: "garten", name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
     goal: "Die vier Grundfarben Rot, Gelb, Blau und Grün erkennen und benennen.",
@@ -870,7 +1148,17 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Burg an", min: 10, goal: "Feinmotorik, Formen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => castleSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Die Krone von König Kugelrund", min: 4, goal: "Zuhören, Hinweise nutzen, logisch entscheiden", run: () => castleStory(), pic: () => tilesRow([doorSVG("rund"), pic("krone"), doorSVG("spitz")]) }
     ] },
-  { id: "kino", name: "Buntelos Kino", x: 87, y: 32, c: "#c84331" },
+  { id: "kino", name: "Buntelos Kino", icon: "🎬", hello: "kino_willkommen", done: "geschafft_k", open: true, x: 87, y: 32, c: "#c84331", age: "3–6 Jahre",
+    goal: "Reihenfolgen verstehen (zuerst – dann – zum Schluss), Bildergeschichten ordnen und nacherzählen, Gefühle erkennen und benennen.",
+    offline: "Legt drei Fotos oder Bilder eines Tages (Frühstück, Spielplatz, Bett) durcheinander und ordnet sie gemeinsam: Was war zuerst? Was kam dann? Was zum Schluss?",
+    scene: kinoSVG, malen: ["kmalen_start", "kmalen_tipp", "kmalen_fertig"],
+    print: "Male Buntelos Kino an: den Vorhang, die Sessel, die Sterne – und male auf die Leinwand deinen eigenen Film!",
+    stations: [
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der Film im Backen", min: 3, goal: "Zuhören, Reihenfolge erkennen: zuerst – dann – zum Schluss", run: () => kinoEpisode(), pic: () => kinoSVG("colour") },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Filmsalat", min: 5, goal: "Bildergeschichten in die richtige Reihenfolge bringen", run: () => filmGame(), pic: () => tilesRow([0, 1, 3].map(i => `<div style="flex:1;border-radius:12px;overflow:hidden">${frameSVG("blume", i)}</div>`)) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal das Kino an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => kinoSVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos erster Kinoabend", min: 4, goal: "Gefühle erkennen und benennen: froh, traurig, ängstlich", run: () => kinoStory(), pic: () => tilesRow([nutFace("froh"), nutFace("traurig"), nutFace("angst")]) }
+    ] },
   { id: "abenteuer", name: "Abenteuer-Spielplatz", x: 22, y: 82, c: "#c36a16" },
   { id: "labor", name: "Linas Labor", x: 82, y: 82, c: "#067977" }
 ];
@@ -1585,7 +1873,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 17:02";
+const VERSION = "19.12.2026 17:16";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
