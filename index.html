@@ -370,6 +370,24 @@ svg.flick{animation:flickback .5s}
 .kframe{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;overflow:hidden;padding:0!important}
 .kframe svg{border-radius:20px}
 
+/* Abenteuer-Spielplatz */
+#bunt.roam{transition:left 1.3s ease-in-out,bottom 1.3s ease-in-out,width 1.3s ease-in-out,opacity .5s,transform .4s}
+#bunt.swing{animation:swing 1.2s ease-in-out infinite alternate;transform-origin:50% -60%}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.wordpop{font-size:clamp(26px,5vw,60px)!important;color:#ffd43b;animation-duration:1.9s!important}
+.locke{position:absolute;left:91.5%;top:57%;width:5%;z-index:3;animation:peek .6s ease-out both}
+.locke.wiggle{animation:wig .25s ease-in-out 4 alternate}
+@keyframes peek{from{transform:translateY(60%);opacity:0}}
+@keyframes wig{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.vbox{width:min(620px,96%);margin:12px auto 0;border-radius:28px;overflow:hidden;box-shadow:0 6px 0 var(--line);background:#fff}
+.vfield{display:block;width:100%;height:auto}
+.vn{cursor:pointer;transform-box:fill-box;animation:nutin .5s cubic-bezier(.3,1.6,.5,1) both}
+.vn.no{animation:shake .45s}
+.vn.got{transition:opacity .5s,transform .5s;opacity:0}
+@keyframes nutin{from{opacity:0;transform:translate(-40px,-60px) scale(.3)}}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.vword{color:#c36a16;font-size:1.3em}
+
 @media (max-width:760px){
  html,body{font-size:16px}.logo{font-size:26px}.logo img{width:40px;height:40px}.icon{width:46px;height:46px;font-size:22px}
  .welcome img{height:86px}.bubble{font-size:16px}
@@ -602,7 +620,49 @@ Object.assign(LINES, {
   ks_nuesse: "Mmpf! Jetzt sind die Backen voll, aber die Angst ist immer noch da. Was hilft wirklich?",
   ks_4: "Lina hält Buntelos Pfote. Das tut gut. Und schau: Im Film wird es hell. Der kleine Igel findet seine Mama! Wie fühlt sich der Igel jetzt?",
   ks_5: "Buntelo freut sich so sehr, dass er laut jubelt. Ptui! Eine Nuss fliegt aus seiner Backe direkt auf die Leinwand. Der kleine Igel fängt sie und winkt. Was Lina malt, wird lebendig! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
-  geschafft_k: "Du hast alles in meinem Kino geschafft! Meine Backen sind voll. Danke!"
+  geschafft_k: "Du hast alles in meinem Kino geschafft! Meine Backen sind voll. Danke!",
+  abenteuer_willkommen: "Willkommen auf dem Abenteuer-Spielplatz! Hier geht es rauf und runter, durch und hinter. Schau zuerst den Film.",
+  sp_e1: "Schau mal, ich habe einen Spielplatz gemalt! Aber er ist noch ganz weiß. Lebendig wird er erst, wenn jemand darauf spielt.",
+  sp_e2: "Das mache ich! Ich probiere alles aus. Quiek!",
+  sp_auf: "Ich klettere die Leiter hoch. Jetzt bin ich oben, auf der Rutsche!",
+  sp_runter: "Und jetzt: wuuusch! Die Rutsche runter!",
+  sp_schaukel: "Ich setze mich auf die Schaukel. Hoch, runter, hoch, runter!",
+  sp_durch: "Ich krabbele durch den Tunnel. Kuckuck, da bin ich wieder!",
+  sp_in: "Und hopp – ich springe in den Sandkasten!",
+  sp_e3: "Alles ist bunt! Jetzt spielen wir Verstecken. Ich zähle bis drei: eins, zwei, drei!",
+  sp_wo: "Wo ist Buntelo? Siehst du ihn?",
+  sp_hinter: "Da! Eine gelbe Locke! Buntelo ist hinter dem Busch!",
+  sp_e4: "Gefunden! Auf, runter, durch, in und hinter. Quiek, quiek – ich schaff das!",
+  sp_e5: "Was ich male, wird lebendig. Jetzt bist du dran: Buntelo hat seine Nüsse auf dem Spielplatz versteckt!",
+  v_start: "Ptui! Ich habe meine Nüsse versteckt. Hör gut zu!",
+  v_bank_auf: "Zeig mir die Nuss auf der Bank!",
+  v_bank_unter: "Zeig mir die Nuss unter der Bank!",
+  v_bank_neben: "Zeig mir die Nuss neben der Bank!",
+  v_bank_hinter: "Zeig mir die Nuss hinter der Bank!",
+  v_baum_auf: "Zeig mir die Nuss auf dem Baum!",
+  v_baum_unter: "Zeig mir die Nuss unter dem Baum!",
+  v_baum_neben: "Zeig mir die Nuss neben dem Baum!",
+  v_baum_hinter: "Zeig mir die Nuss hinter dem Baum!",
+  v_rutsche_auf: "Zeig mir die Nuss auf der Rutsche!",
+  v_rutsche_unter: "Zeig mir die Nuss unter der Rutsche!",
+  v_rutsche_neben: "Zeig mir die Nuss neben der Rutsche!",
+  v_tunnel_in: "Zeig mir die Nuss im Tunnel!",
+  v_tunnel_auf: "Zeig mir die Nuss auf dem Tunnel!",
+  v_tunnel_neben: "Zeig mir die Nuss neben dem Tunnel!",
+  v_richtig1: "Richtig! Mampf!", v_richtig2: "Genau da! Mampf!", v_richtig3: "Gefunden! Mampf!",
+  v_falsch: "Hmm, die meine ich nicht. Hör noch einmal gut zu:",
+  v_ende: "Alle Nüsse gefunden! Du kennst dich aus: auf, unter, neben, hinter und in!",
+  amalen_start: "Jetzt malst du den Spielplatz an. Welche Farbe bekommt die Rutsche?",
+  amalen_tipp: "Vergiss den Tunnel und die Schaukel nicht!",
+  amalen_fertig: "Super! Auf deinem Spielplatz möchte ich sofort spielen!",
+  ps_1: "Auf dem Spielplatz ist viel los. Lina, Buntelo und die kleine Maus Mimi wollen alle rutschen. Alle drängeln an der Leiter. Was machen sie jetzt?",
+  ps_draengeln: "Aua! Beim Drängeln fällt Mimi fast hin. Das ist keine gute Idee.",
+  ps_2: "Sie wechseln sich ab. Wer zuerst da war, rutscht zuerst. Mimi war als Erste da! Wer rutscht als Erstes?",
+  ps_buntelo: "Buntelo war aber erst als Zweiter da. Wer war zuerst da?",
+  ps_3: "Dann geht es zur Schaukel. Mimi will schaukeln, aber sie hat Angst, so hoch zu fliegen. Was sagt Buntelo zu Mimi?",
+  ps_angsthase: "Oh, das macht Mimi traurig. Was hilft ihr wirklich?",
+  ps_4: "Buntelo schubst ganz sanft. Hoch, runter, hoch, runter. Mimi lacht: Das macht Spaß! Und weil alle so schön gespielt haben, spuckt Buntelo für jeden eine Nuss aus: Ptui, ptui, ptui! Quiek, quiek – ich schaff das!",
+  geschafft_a: "Du hast alles auf dem Abenteuer-Spielplatz geschafft! Meine Backen sind voll. Danke!"
 });
 
 
@@ -1103,6 +1163,160 @@ function kinoStory() {
   p1();
 }
 
+/* ---------------- WORLD 6: Abenteuer-Spielplatz ---------------- */
+/* Lina painted a playground, still white. Each thing only comes alive when somebody plays on it.
+   Learning goal: words for places – auf, unter, neben, hinter, in, durch. */
+const SPIELPLATZ = [
+  ["himmel", "x", "#bfe6f5", '<rect x="0" y="0" width="1200" height="560"/>'],
+  ["sonne", "x", "#ffd43b", '<circle cx="1110" cy="90" r="48"/>'],
+  ["wolke", "x", "#ffffff", '<path d="M600 140c-26 0-34-32-6-40 4-26 46-30 56-8 18-14 50-4 46 20 26 4 22 30-4 28z"/>'],
+  ["huegel", "x", "#a6dc84", '<path d="M0 470Q300 400 600 460Q900 400 1200 450V560H0Z"/>'],
+  ["wiese", "x", "#8bc96a", '<rect x="0" y="540" width="1200" height="160"/>'],
+  ["busch", "busch", "#4caf50", '<path d="M1058 566c-34-8-26-72 16-72-2-52 70-62 92-22 32-20 84 2 72 42 30 12 20 52-10 52z"/>'],
+  ["dach", "rutsche", "#ffcf2e", '<path d="M360 232L420 170l60 62z"/>'],
+  ["pfosten", "rutsche", "#3d9be9", '<path d="M372 232h12v60h-12zM456 232h12v60h-12z"/>'],
+  ["leiter", "rutsche", "#e53935", '<path d="M378 560V300h14v260zM448 560V300h14v260z"/>'],
+  ["plattform", "rutsche", "#3d9be9", '<rect x="368" y="288" width="104" height="18" rx="4"/>'],
+  ["rutschbahn", "rutsche", "#ff8a1f", '<path d="M468 290C566 290 584 516 702 528V556C556 556 540 318 468 318Z"/>'],
+  ["gestell", "schaukel", "#8e4fd6", '<path d="M712 560L752 252h14L728 560zM928 560L888 252h-14l38 308zM740 244h176v16H740z"/>'],
+  ["sitz", "schaukel", "#ffcf2e", '<rect x="774" y="440" width="108" height="16" rx="6"/>'],
+  ["tunnel", "tunnel", "#e53935", '<path d="M950 610V570a85 85 0 0 1 170 0V610h-34v-40a51 51 0 0 0-102 0V610z"/>'],
+  ["ring", "tunnel", "#ffcf2e", '<path d="M984 610v-40a51 51 0 0 1 102 0v40h-14v-40a37 37 0 0 0-74 0v40z"/>'],
+  ["loch", "tunnel", "#5a4a6e", '<path d="M998 610v-40a37 37 0 0 1 74 0v40z"/>'],
+  ["rahmen", "sand", "#a8743f", '<rect x="470" y="604" width="240" height="70" rx="10"/>'],
+  ["sandfl", "sand", "#f6d48a", '<rect x="486" y="616" width="208" height="46" rx="6"/>'],
+  ["eimer", "sand", "#3d9be9", '<path d="M626 592h44l-6 40h-32z"/>']
+];
+const SPIEL_DECO =
+  '<g fill="none" stroke="#3a2a55" stroke-width="5" stroke-linecap="round"><path d="M392 340h56M392 390h56M392 440h56M392 490h56M392 540h56"/><path d="M790 260V440M866 260V440"/><path d="M626 592c0-14 44-14 44 0"/><path d="M540 600l-20-34"/></g>' +
+  '<g fill="none" stroke="#3a2a55" stroke-width="5" stroke-linecap="round"><path d="M1110 26v14M1110 140v14M1046 90h-14M1188 90h-14M1064 44l-10-10M1156 44l10-10M1064 136l-10 10M1156 136l10 10"/></g>';
+const spielSVG = (mode, store) => sceneSVG(SPIELPLATZ, SPIEL_DECO, mode, store || colStore("abenteuer"));
+const LOCKE = `<svg viewBox="0 0 60 50"><path d="M12 46C2 26 16 6 34 10c14 3 14 22 2 22-8 0-9-10-2-10" fill="none" stroke="#3a2a55" stroke-width="14" stroke-linecap="round"/><path d="M12 46C2 26 16 6 34 10c14 3 14 22 2 22-8 0-9-10-2-10" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round"/></svg>`;
+
+/* film: „Der weiße Spielplatz" */
+async function spielEpisode() {
+  const K = stageKit("🎬 Der weiße Spielplatz", spielSVG("colour"));
+  const { st, svg, bunt, line, wait, cheekAt, pop } = K;
+  const groups = ["rutsche", "schaukel", "tunnel", "sand", "busch"];
+  groups.forEach(g => svg.querySelectorAll(`[data-g="${g}"]`).forEach(p => p.setAttribute("fill", "#ffffff")));
+  bunt.classList.add("roam");
+  const go = async (left, bottom, width, ms = 1500) => { bunt.style.left = left + "%"; bunt.style.bottom = bottom + "%"; bunt.style.width = width + "%"; await wait(ms); };
+  const alive = async g => {
+    const parts = [...svg.querySelectorAll(`[data-g="${g}"]`)];
+    K.zap(parts[0].dataset.c);
+    parts.forEach((p, k) => setTimeout(() => { p.setAttribute("fill", p.dataset.c); K.sparkle(p.dataset.id); fx("tap"); }, 200 * k));
+    await wait(200 * parts.length + 300);
+  };
+  const word = (w, x, y) => { const e = el("div", { class: "pop wordpop", style: `left:${x}%;top:${y}%` }, w); st.append(e); setTimeout(() => e.remove(), 1900); };
+  try {
+    await wait(500);
+    await line("sp_e1", "Lina");
+    await line("sp_e2", "Buntelo");
+    // AUF die Rutsche
+    await go(31, 7, 12, 1000); await go(30.5, 58, 9, 1600); word("auf", 33, 22); await alive("rutsche");
+    await line("sp_auf", "Buntelo");
+    await go(53, 20, 10, 1300); fx("ptui"); word("runter", 52, 50);
+    await line("sp_runter", "Buntelo");
+    // AUF die Schaukel
+    await go(64.5, 36, 9); word("auf", 66, 36); await alive("schaukel");
+    bunt.classList.add("swing"); await line("sp_schaukel", "Buntelo"); bunt.classList.remove("swing");
+    // DURCH den Tunnel
+    await go(72, 11, 10); bunt.style.opacity = 0; await wait(900); word("durch", 82, 60);
+    await alive("tunnel"); bunt.style.transition = "none"; await go(88, 11, 10, 60); void bunt.offsetWidth; bunt.style.transition = ""; bunt.style.opacity = 1;
+    await line("sp_durch", "Buntelo");
+    // IN den Sandkasten
+    await go(44.7, 7, 9); fx("mampf"); word("in", 52, 70); await alive("sand");
+    await line("sp_in", "Buntelo");
+    // Verstecken: HINTER dem Busch
+    await go(22, 3, 19);
+    await line("sp_e3", "Lina");
+    await go(90, 22, 9, 1600); bunt.style.opacity = 0; await wait(700);
+    const lk = el("div", { class: "locke" }, LOCKE); st.append(lk);
+    await alive("busch");
+    await line("sp_wo", "Lina");
+    await wait(2200);
+    lk.classList.add("wiggle"); await wait(900);
+    await line("sp_hinter", "Lina"); word("hinter", 88, 50);
+    lk.remove(); bunt.style.opacity = 1; await go(78, 9, 13, 1200); K.hop();
+    await line("sp_e4", "Buntelo");
+    await go(22, 3, 19, 900);
+    await line("sp_e5", "Lina");
+    await wait(500); finishStation();
+  } catch (e) { /* left the episode */ }
+}
+
+/* game: Nuss-Versteck – Buntelo spat his nuts around a playground thing; find the one he names */
+const NUT_SVG = (x, y, pos) => `<g transform="translate(${x - 18} ${y - 18}) scale(.9)"><g class="vn" data-pos="${pos}"><circle cx="20" cy="20" r="26" fill="#fff0" stroke="none"/><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="#c98a4b" stroke="#3a2a55" stroke-width="3"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#3a2a55" stroke-width="3"/></g></g>`;
+const VS = 'stroke="#3a2a55" stroke-width="4" stroke-linejoin="round"';
+const VERSTECK = {   // drawing, nut places [x, y, drawn behind the thing?]
+  bank: { name: "der Bank", draw: `<rect x="70" y="58" width="160" height="18" rx="4" fill="#c98a4b" ${VS}/><rect x="70" y="82" width="160" height="18" rx="4" fill="#c98a4b" ${VS}/><rect x="76" y="124" width="12" height="48" fill="#8a5a36" ${VS}/><rect x="212" y="124" width="12" height="48" fill="#8a5a36" ${VS}/><rect x="58" y="108" width="184" height="16" rx="4" fill="#e58e1a" ${VS}/>`,
+    pos: { auf: [150, 92], unter: [150, 156], neben: [272, 156], hinter: [190, 50, true] } },
+  baum: { name: "dem Baum", draw: `<path d="M136 172c4-30 4-60 2-90h24c-2 30-2 60 2 90z" fill="#8a5a36" ${VS}/><circle cx="150" cy="66" r="56" fill="#5cb85c" ${VS}/>`,
+    pos: { auf: [168, 58], unter: [96, 158], neben: [262, 158], hinter: [170, 146, true] } },
+  rutsche: { name: "der Rutsche", draw: `<path d="M74 172V64h10v108zM110 172V64h10v108z" fill="#e53935" ${VS}/><path d="M80 96h34M80 124h34M80 152h34" stroke="#3a2a55" stroke-width="4"/><rect x="68" y="60" width="58" height="10" rx="3" fill="#3d9be9" ${VS}/><path d="M124 62C180 62 196 158 262 164V176C186 176 172 76 124 76Z" fill="#ff8a1f" ${VS}/>`,
+    pos: { auf: [98, 42], unter: [176, 156], neben: [36, 158] } },
+  tunnel: { name: "dem Tunnel", draw: `<path d="M60 172V132a90 90 0 0 1 180 0V172h-34v-40a56 56 0 0 0-112 0V172z" fill="#e53935" ${VS}/><path d="M94 172v-40a56 56 0 0 1 112 0v40z" fill="#5a4a6e" ${VS}/>`,
+    pos: { in: [150, 152], auf: [150, 30], neben: [272, 158] } }
+};
+function versteckSVG(obj, show) {          // show = list of positions with a nut
+  const V = VERSTECK[obj], nuts = b => show.filter(p => !!V.pos[p][2] === b).map(p => NUT_SVG(V.pos[p][0], V.pos[p][1], p)).join("");
+  return `<svg viewBox="0 0 300 200" class="vfield"><rect width="300" height="200" fill="#dff3ff"/><rect y="172" width="300" height="28" fill="#8bc96a"/>${nuts(true)}${V.draw}${nuts(false)}</svg>`;
+}
+function versteckGame() {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const [lvHTML, wire] = levelPicker(versteckGame);
+  P.append(titlebar("🌰 Nuss-Versteck", leave, lvHTML)); wire(P);
+  const pairs = shuffle(Object.entries(VERSTECK).flatMap(([o, V]) => Object.keys(V.pos).map(p => [o, p])));
+  const rounds = []; for (const pr of pairs) { if (rounds.length === 5) break; if (!rounds.some(r => r[0] === pr[0]) || rounds.length >= 4) rounds.push(pr); }
+  const bar = el("div", { class: "gamebar" }, `<div class="dots">${rounds.map((r, k) => `<span style="background:#c36a16" data-k="${k}"></span>`).join("")}</div>`);
+  const top = el("div", { class: "gb" }, `<div class="buddy"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek" id="gcheek" style="background:#c98a4b"></div></div><div class="ask" id="ask"></div>`);
+  const box = el("div", { class: "vbox" });
+  P.append(bar, top, box);
+  let round = 0;
+  function next() {
+    if (my !== run) return;
+    if (round === rounds.length) { say("v_ende").then(() => my === run && finishStation()); return; }
+    const [obj, pos] = rounds[round], V = VERSTECK[obj], n = Math.min(S.level + 1, Object.keys(V.pos).length);
+    const show = shuffle([pos, ...shuffle(Object.keys(V.pos).filter(p => p !== pos)).slice(0, n - 1)]);
+    const id = `v_${obj}_${pos}`;
+    $("#ask").innerHTML = `Zeig mir die Nuss <b class="vword">${pos}</b> ${V.name}!`; $("#ask").onclick = () => say(id);
+    box.innerHTML = versteckSVG(obj, show);
+    $("#gcheek").classList.remove("full");
+    let busy = false;
+    box.querySelectorAll(".vn").forEach((g, k) => {
+      g.style.animationDelay = k * .25 + "s";
+      g.addEventListener("click", async () => {
+        if (busy) return;
+        if (g.dataset.pos === pos) {
+          busy = true; g.classList.add("got"); fx("mampf"); $("#gcheek").classList.add("full");
+          bar.querySelector(`[data-k="${round}"]`).classList.add("got");
+          await say("v_richtig" + (1 + round % 3)); round++; setTimeout(next, 300);
+        } else { g.classList.remove("no"); void g.getBBox(); g.classList.add("no"); fx("no"); say(["v_falsch", id]); }
+      });
+    });
+    fx("ptui"); say(round ? id : ["v_start", id]);
+  }
+  next();
+}
+
+/* story: Wer rutscht zuerst? – taking turns and being kind */
+function spielStory() {
+  const page = storyBook("📖 Wer rutscht zuerst?");
+  const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${innerK(svg)}</g>`;
+  const scene = (extra = "") => spielSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="20" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const mimi = (x, y, sc = 1) => at(thing("maus", "#b8b8c8"), x, y, sc);
+  const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
+  const TURN = `<svg viewBox="0 0 100 100">${[1, 2, 3].map((n, k) => `<circle cx="${20 + k * 30}" cy="50" r="14" fill="${["#ffcf2e", "#3d9be9", "#f06ba8"][k]}" stroke="#3a2a55" stroke-width="4"/><text x="${20 + k * 30}" y="57" font-size="18" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" fill="#3a2a55">${n}</text>`).join("")}<path d="M20 76h60" stroke="#3a2a55" stroke-width="4" stroke-linecap="round" marker-end=""/><path d="M72 70l10 6-10 6" fill="none" stroke="#3a2a55" stroke-width="4" stroke-linecap="round"/></svg>`;
+  const PUSH = `<svg viewBox="0 0 100 100"><g fill="none" stroke="#e53935" stroke-width="7" stroke-linecap="round"><path d="M20 30l40 40M60 30L20 70M50 20l30 30M80 20L50 50"/></g><circle cx="70" cy="74" r="12" fill="#ffcf2e" stroke="#3a2a55" stroke-width="4"/></svg>`;
+  const HEAD = `<img src="img/kopf.webp" alt="" style="width:92px;height:92px;object-fit:contain">`;
+  const p1 = () => page(scene(mimi(450, 440, 1.3)), "ps_1", shuffle([["Abwechseln", TURN, p2], ["Drängeln", PUSH, b => wrong(b, "ps_draengeln")]]));
+  const p2 = () => page(scene(mimi(356, 160, 1.3)), "ps_2", shuffle([["Mimi", thing("maus", "#b8b8c8"), p3], ["Buntelo", HEAD, b => wrong(b, "ps_buntelo")]]));
+  const p3 = () => page(scene(mimi(762, 314, 1.3)), "ps_3", shuffle([["„Ich schubse dich ganz sanft.“", thing("herz", "rot"), p4], ["„Du Angsthase!“", nutFace("wuetend"), b => wrong(b, "ps_angsthase")]]));
+  const p4 = () => page(scene(mimi(762, 250, 1.3) + at(thing("nuss", "#c98a4b"), 560, 360, .5) + at(thing("nuss", "#c98a4b"), 640, 300, .5) + at(thing("nuss", "#c98a4b"), 700, 380, .5)), "ps_4",
+    [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
+  p1();
+}
+
 const WORLDS = [
   { id: "garten", name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
     goal: "Die vier Grundfarben Rot, Gelb, Blau und Grün erkennen und benennen.",
@@ -1159,7 +1373,17 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal das Kino an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => kinoSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos erster Kinoabend", min: 4, goal: "Gefühle erkennen und benennen: froh, traurig, ängstlich", run: () => kinoStory(), pic: () => tilesRow([nutFace("froh"), nutFace("traurig"), nutFace("angst")]) }
     ] },
-  { id: "abenteuer", name: "Abenteuer-Spielplatz", x: 22, y: 82, c: "#c36a16" },
+  { id: "abenteuer", name: "Abenteuer-Spielplatz", icon: "🛝", hello: "abenteuer_willkommen", done: "geschafft_a", open: true, x: 22, y: 82, c: "#c36a16", age: "3–6 Jahre",
+    goal: "Lagewörter verstehen und benutzen (auf, unter, neben, hinter, in, durch), genau zuhören, abwechseln und Rücksicht nehmen.",
+    offline: "Versteckt ein Kuscheltier im Zimmer und gebt Tipps nur mit Lagewörtern: „Es ist unter etwas Weichem, neben dem Fenster …“. Danach versteckt das Kind.",
+    scene: spielSVG, malen: ["amalen_start", "amalen_tipp", "amalen_fertig"],
+    print: "Male den Abenteuer-Spielplatz an: die Rutsche, die Schaukel, den Tunnel und den Sandkasten – und male Buntelos Nüsse dazu: eine auf, eine unter und eine hinter etwas!",
+    stations: [
+      { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der weiße Spielplatz", min: 3, goal: "Zuhören, Lagewörter erleben: auf, runter, durch, in, hinter", run: () => spielEpisode(), pic: () => spielSVG("colour") },
+      { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Nuss-Versteck", min: 5, goal: "Lagewörter verstehen: auf, unter, neben, hinter, in", run: () => versteckGame(), pic: () => versteckSVG("bank", ["auf", "unter", "hinter"]) },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Spielplatz an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => spielSVG("outline") },
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Wer rutscht zuerst?", min: 4, goal: "Abwechseln, warten können, andere ermutigen", run: () => spielStory(), pic: () => tilesRow([thing("maus", "#b8b8c8"), thing("herz", "rot"), thing("nuss", "#c98a4b")]) }
+    ] },
   { id: "labor", name: "Linas Labor", x: 82, y: 82, c: "#067977" }
 ];
 const DOORS = [
@@ -1873,7 +2097,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 17:16";
+const VERSION = "19.12.2026 17:26";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
