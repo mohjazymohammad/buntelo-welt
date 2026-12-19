@@ -1416,7 +1416,7 @@ function spielStory() {
 }
 
 const WORLDS = [
-  { id: "garten", friend: { id: "mila", name: "Mila", pet: "Tropfi", tool: "Wasserfarben", icon: "💧" }, name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
+  { id: "garten", friend: { id: "mila", img: "img/team/mila.webp", name: "Mila", pet: "Tropfi", tool: "Wasserfarben", icon: "💧" }, name: "Garten der Farben", icon: "🌻", hello: "garten_willkommen", done: "geschafft", open: true, x: 51, y: 66, c: "#2e9e5b", age: "3–5 Jahre",
     goal: "Die vier Grundfarben Rot, Gelb, Blau und Grün erkennen und benennen.",
     offline: "Sucht zu Hause gemeinsam Dinge in einer Farbe und legt sie in eine Schüssel – wie Buntelo in seine Backe.",
     scene: gardenSVG, malen: ["malen_start", "malen_tipp", "malen_fertig"],
@@ -1427,7 +1427,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Garten an", min: 10, goal: "Feinmotorik, Farben frei wählen, zum Ausdrucken", run: () => colouring(), pic: () => gardenSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos Farben-Picknick", min: 4, goal: "Zuhören, Entscheidungen treffen, Farben in Sätzen", run: () => story(), pic: () => tilesRow([thing("erdbeere", "rot"), thing("bruecke", "blau"), thing("herz", "rot")]) }
     ] },
-  { id: "buchstaben", friend: { id: "theo", name: "Theo", pet: "Spitzo", tool: "Bleistifte", icon: "✏️" }, name: "Buchstaben-Wald", icon: "🌲", hello: "wald_willkommen", done: "geschafft_b", open: true, x: 18, y: 32, c: "#c63376", age: "4–6 Jahre",
+  { id: "buchstaben", friend: { id: "theo", img: "img/team/theo.webp", name: "Theo", pet: "Spitzo", tool: "Bleistifte", icon: "✏️" }, name: "Buchstaben-Wald", icon: "🌲", hello: "wald_willkommen", done: "geschafft_b", open: true, x: 18, y: 32, c: "#c63376", age: "4–6 Jahre",
     goal: "Anlaute hören: Mit welchem Buchstaben fängt ein Wort an? Erste Buchstaben (B, T, M, A und die Buchstaben von BUNTELO) erkennen.",
     offline: "Spielt „Ich packe in meine Backe …“: Jeder nennt ein Ding mit demselben Anfangsbuchstaben, z. B. B wie Ball, Brot, Bett.",
     scene: forestSVG, malen: ["wmalen_start", "wmalen_tipp", "wmalen_fertig"],
@@ -1438,7 +1438,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Wald an", min: 10, goal: "Feinmotorik, Buchstaben anmalen, zum Ausdrucken", run: () => colouring(), pic: () => forestSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Der B-Weg und der M-Weg", min: 4, goal: "Zuhören, Anlaute in einer Geschichte entscheiden", run: () => forestStory(), pic: () => tilesRow([letterTile("B", LCOL.B), letterTile("M", "#c63376"), thing("moehre", "#ff8a1f")]) }
     ] },
-  { id: "zahlen", friend: { id: "ben", name: "Ben", pet: "Tupfi", tool: "Fingerfarbe", icon: "🖐️" }, name: "Zahlen-Stadt", icon: "🏙️", hello: "stadt_willkommen", done: "geschafft_z", open: true, x: 41, y: 32, c: "#2765ad", age: "3–5 Jahre",
+  { id: "zahlen", friend: { id: "ben", img: "img/team/ben.webp", name: "Ben", pet: "Tupfi", tool: "Fingerfarbe", icon: "🖐️" }, name: "Zahlen-Stadt", icon: "🏙️", hello: "stadt_willkommen", done: "geschafft_z", open: true, x: 41, y: 32, c: "#2765ad", age: "3–5 Jahre",
     goal: "Zählen bis 10, Mengen und Ziffern verbinden: Wie viele Nüsse gehören zur Zahl an der Tür?",
     offline: "Spielt Backen-Express: Schreibt Zahlen auf Zettel, legt sie auf Teller und füllt jeden Teller mit so vielen Nudeln oder Knöpfen, wie draufsteht.",
     scene: citySVG, malen: ["zmalen_start", "zmalen_tipp", "zmalen_fertig"],
@@ -1449,7 +1449,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Stadt an", min: 10, goal: "Feinmotorik, Zahlen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => citySVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Sechs Blumen für Lina", min: 4, goal: "Zuhören, Mengen vergleichen, bis 6 zählen", run: () => cityStory(), pic: () => tilesRow([busSVG(2, "#ffcf2e"), busSVG(5, "#3d9be9"), bouquetSVG(6)]) }
     ] },
-  { id: "raetsel", friend: { id: "ida", name: "Ida", pet: "Schnippi", tool: "Schere & Papier", icon: "✂️" }, name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
+  { id: "raetsel", friend: { id: "ida", img: "img/team/ida.webp", name: "Ida", pet: "Schnippi", tool: "Schere & Papier", icon: "✂️" }, name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
     goal: "Formen erkennen (Kreis, Dreieck, Quadrat, Stern), genau hinschauen, Schatten zuordnen, einfache Schlüsse ziehen.",
     offline: "Spielt Backen-Rätsel: Einer versteckt etwas hinter dem Rücken und gibt Hinweise („Es ist rund und rot …“), die anderen raten.",
     scene: castleSVG, malen: ["rmalen_start", "rmalen_tipp", "rmalen_fertig"],
@@ -1460,7 +1460,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Burg an", min: 10, goal: "Feinmotorik, Formen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => castleSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Die Krone von König Kugelrund", min: 4, goal: "Zuhören, Hinweise nutzen, logisch entscheiden", run: () => castleStory(), pic: () => tilesRow([doorSVG("rund"), pic("krone"), doorSVG("spitz")]) }
     ] },
-  { id: "kino", friend: { id: "nour", name: "Nour", pet: "Funzel", tool: "Tinte", icon: "🖋️" }, name: "Buntelos Kino", icon: "🎬", hello: "kino_willkommen", done: "geschafft_k", open: true, x: 87, y: 32, c: "#c84331", age: "3–6 Jahre",
+  { id: "kino", friend: { id: "nour", img: "img/team/nour.webp", name: "Nour", pet: "Funzel", tool: "Tinte", icon: "🖋️" }, name: "Buntelos Kino", icon: "🎬", hello: "kino_willkommen", done: "geschafft_k", open: true, x: 87, y: 32, c: "#c84331", age: "3–6 Jahre",
     goal: "Reihenfolgen verstehen (zuerst – dann – zum Schluss), Bildergeschichten ordnen und nacherzählen, Gefühle erkennen und benennen.",
     offline: "Legt drei Fotos oder Bilder eines Tages (Frühstück, Spielplatz, Bett) durcheinander und ordnet sie gemeinsam: Was war zuerst? Was kam dann? Was zum Schluss?",
     scene: kinoSVG, malen: ["kmalen_start", "kmalen_tipp", "kmalen_fertig"],
@@ -1471,7 +1471,7 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal das Kino an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => kinoSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Buntelos erster Kinoabend", min: 4, goal: "Gefühle erkennen und benennen: froh, traurig, ängstlich", run: () => kinoStory(), pic: () => tilesRow([nutFace("froh"), nutFace("traurig"), nutFace("angst")]) }
     ] },
-  { id: "abenteuer", friend: { id: "emil", name: "Emil", pet: "Mimi", tool: "Kreide", icon: "🖍️" }, name: "Abenteuer-Spielplatz", icon: "🛝", hello: "abenteuer_willkommen", done: "geschafft_a", open: true, x: 22, y: 82, c: "#c36a16", age: "3–6 Jahre",
+  { id: "abenteuer", friend: { id: "emil", img: "img/team/emil.webp", name: "Emil", pet: "Mimi", tool: "Kreide", icon: "🖍️" }, name: "Abenteuer-Spielplatz", icon: "🛝", hello: "abenteuer_willkommen", done: "geschafft_a", open: true, x: 22, y: 82, c: "#c36a16", age: "3–6 Jahre",
     goal: "Lagewörter verstehen und benutzen (auf, unter, neben, hinter, in, durch), genau zuhören, abwechseln und Rücksicht nehmen.",
     offline: "Versteckt ein Kuscheltier im Zimmer und gebt Tipps nur mit Lagewörtern: „Es ist unter etwas Weichem, neben dem Fenster …“. Danach versteckt das Kind.",
     scene: spielSVG, malen: ["amalen_start", "amalen_tipp", "amalen_fertig"],
@@ -1623,7 +1623,7 @@ function malkasten() {
   WORLDS.filter(w => w.friend).forEach(w => {
     const f = w.friend, on = friendDone(w);
     const b = el("button", { class: "fach" + (on ? "" : " zu") + (on && S.newFriend === f.id ? " neu" : ""), "aria-label": on ? `${f.name} und ${f.pet}` : `Noch nicht da: ${w.name}` },
-      `<img src="img/team/${f.id}.webp" alt="" loading="lazy"><span class="fn">${on ? `${f.name} & ${f.pet}` : f.icon + " " + f.tool}</span><span class="ft">${w.name}</span>`);
+      `<img src="${f.img}" alt="" loading="lazy"><span class="fn">${on ? `${f.name} & ${f.pet}` : f.icon + " " + f.tool}</span><span class="ft">${w.name}</span>`);
     b.onclick = () => { fx("tap"); if (on) say("f_" + f.id); else openWorld(w.id); };
     g.append(b);
   });
@@ -1664,7 +1664,7 @@ function passHTML(w) {
 function openWorld(id) {
   const w = world(id); cur.world = id; show("world"); const W = $("#world"); W.innerHTML = "";
   W.append(titlebar(w.icon + " " + w.name, home));
-  W.insertAdjacentHTML("beforeend", `<div class="wbanner rise" style="--c:${w.c}">${w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1>${w.friend ? `<button class="wfriend" id="wfriend" aria-label="${w.friend.name} und ${w.friend.pet}"><img src="img/team/${w.friend.id}.webp" alt=""><b>${w.friend.name} & ${w.friend.pet}</b></button>` : ""}</div>`);
+  W.insertAdjacentHTML("beforeend", `<div class="wbanner rise" style="--c:${w.c}">${w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1>${w.friend ? `<button class="wfriend" id="wfriend" aria-label="${w.friend.name} und ${w.friend.pet}"><img src="${w.friend.img}" alt=""><b>${w.friend.name} & ${w.friend.pet}</b></button>` : ""}</div>`);
   const wf = $("#wfriend"); if (wf) wf.onclick = () => { fx("tap"); wf.classList.remove("hop"); void wf.offsetWidth; wf.classList.add("hop"); say("f_" + w.friend.id); };
   const grid = el("div", { class: "stations" });
   const next = w.stations.find(s => !isDone(id, s.id));
@@ -1690,7 +1690,7 @@ function finishStation() {
   if (joined) { S.newFriend = w.friend.id; save(); }
   show("play"); const P = $("#play"); P.innerHTML = "";
   P.append(titlebar(w.name, leave));
-  const box = el("div", { style: "text-align:center" }, `<img src="img/buntelo-jubel.webp" alt="" style="height:260px">${joined ? `<div class="fjoin"><img src="img/team/${w.friend.id}.webp" alt="${w.friend.name} und ${w.friend.pet}"></div><p style="font-weight:800;font-size:20px;margin:4px 0">${w.friend.name} & ${w.friend.pet} wohnen jetzt in Oma Ellas Zauber-Malkasten!</p>` : ""}${passHTML(w)}<div class="controls"></div>`);
+  const box = el("div", { style: "text-align:center" }, `<img src="img/buntelo-jubel.webp" alt="" style="height:260px">${joined ? `<div class="fjoin"><img src="${w.friend.img}" alt="${w.friend.name} und ${w.friend.pet}"></div><p style="font-weight:800;font-size:20px;margin:4px 0">${w.friend.name} & ${w.friend.pet} wohnen jetzt in Oma Ellas Zauber-Malkasten!</p>` : ""}${passHTML(w)}<div class="controls"></div>`);
   P.append(box);
   const c = box.querySelector(".controls");
   const again = el("button", {}, "↻ Noch mal"); again.onclick = () => world(cur.world).stations.find(s => s.id === cur.station).run();
@@ -2219,7 +2219,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "19.12.2026 22:55";
+const VERSION = "19.12.2026 22:56";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
