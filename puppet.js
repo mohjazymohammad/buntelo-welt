@@ -268,65 +268,78 @@ function BRig(X, o) {
 }
 
 /* ================= Stufe 3: Tuti aus echten Animations-Clips =================
-   Bildfolgen aus KI-Animation (Greenscreen, freigestellt): Stehen, Hüpfen, Winken.
+   Bildfolgen aus KI-Animation (einfarbiger Hintergrund, freigestellt).
+   Satz a (sofort geladen): Stehen, Hüpfen, Winken.  Satz b (im Hintergrund): Sprechen, Jubeln, Traurig, Nein, großer Sprung.
    Gleiche Schnittstelle wie BPuppet/BRig. Zwischen den Clips wird weich übergeblendet. */
-BClip.CLIPS = { hop: [32, 47], idle: [48, 64], wave: [66, 123] };
-BClip.load = async (X, dir) => { const t = {}, [a] = BClip.CLIPS.hop, b = BClip.CLIPS.wave[1];
-  const ids = []; for (let i = a; i <= b; i++) ids.push(i);
-  await Promise.all(ids.map(async i => t[i] = await X.Assets.load(dir + String(i).padStart(3, "0") + ".webp"))); return t; };
+BClip.SETS = { a: { dir: "img/welt1/clip/tuti/", k: 1, ay: 1.048 }, b: { dir: "img/welt1/clip/tuti2/", k: 377 / 364 * 1.05, ay: .985 } };
+BClip.CLIPS = { hop: ["a", 32, 47], idle: ["a", 48, 64], wave: ["a", 66, 123],
+  talk: ["b", 0, 72], cheer: ["b", 74, 118], sad: ["b", 168, 228], no: ["b", 229, 283], jump: ["b", 284, 325, 291, 317] };
+BClip.loadSet = async (X, set, T = {}) => { const ids = new Set();
+  Object.values(BClip.CLIPS).forEach(([s, a, b]) => { if (s === set) for (let i = a; i <= b; i++) ids.add(i); });
+  await Promise.all([...ids].map(async i => T[set + i] = await X.Assets.load(BClip.SETS[set].dir + String(i).padStart(3, "0") + ".webp")));
+  return T; };
+BClip.load = X => BClip.loadSet(X, "a");
 function BClip(X, o) {
-  const T = o.tex, H0 = T[BClip.CLIPS.idle[0]].height, k = (o.height || 300) / H0;
+  const T = o.tex, FPS = 24, k0 = (o.height || 300) / T["a" + BClip.CLIPS.idle[1]].height;
+  const has = n => { const c = BClip.CLIPS[n]; return c && T[c[0] + c[1]] && T[c[0] + c[2]]; };
+  BClip.loadSet(X, "b", T).catch(() => {});                       /* Satz b im Hintergrund */
   const view = new X.Container(), body = new X.Container();
   const shadow = new X.Graphics().ellipse(0, 0, 150, 26).fill({ color: 0x2a3b1a, alpha: .22 });
-  const A = new X.Sprite(T[BClip.CLIPS.idle[0]]), B = new X.Sprite(T[BClip.CLIPS.idle[0]]);
-  [A, B].forEach(s => { s.anchor.set(.5, .985); }); B.alpha = 0;
-  body.addChild(A, B); view.addChild(shadow, body); body.scale.set(k);
+  const A = new X.Sprite(T["a" + BClip.CLIPS.idle[1]]), B = new X.Sprite(A.texture);
+  [A, B].forEach(sp => sp.anchor.set(.5, .985)); B.alpha = 0;
+  body.addChild(B, A); view.addChild(shadow, body);
   const spring = (kk = 120, dd = 12) => ({ x: 0, v: 0, t: 0, kk, dd });
-  const step = (s, dt) => { s.v += ((s.t - s.x) * s.kk - s.v * s.dd) * dt; s.x += s.v * dt; };
+  const step = (sp, dt) => { sp.v += ((sp.t - sp.x) * sp.kk - sp.v * sp.dd) * dt; sp.x += sp.v * dt; };
   const sq = spring(260, 14), wob = spring(110, 8);
-  let time = 0, clip = "idle", f = BClip.CLIPS.idle[0], dir = 1, acc = 0, fade = 0, queue = null, air = null, shake = 0, lastX = 0;
-  const FPS = 24;
-  const play = (n, then) => { if (!BClip.CLIPS[n]) return; B.texture = A.texture; B.alpha = 1; fade = 1; clip = n; f = BClip.CLIPS[n][0]; dir = 1; acc = 0; queue = then || null; };
-  const MAP = { "12-winkt": "wave", "07-jubelt": "hop", "06-springt": "hop", "04-tupft": "hop", "05-stempelt": "hop", "10-malt": "wave" };
+  let time = 0, clip = "idle", f = BClip.CLIPS.idle[1], dir = 1, acc = 0, fade = 0, queue = null, air = null, shake = 0, hold = 0, bk = 1;
+  const tex = () => { const c = BClip.CLIPS[clip]; return T[c[0] + f]; };
+  const play = (n, then, ms) => { if (!has(n)) return false; B.texture = A.texture; B.scale.copyFrom(A.scale); B.anchor.y = A.anchor.y; B.alpha = 1; fade = 1;
+    clip = n; f = BClip.CLIPS[n][1]; dir = 1; acc = 0; queue = then || null; hold = ms ? time + ms / 1000 : 0; return true; };
+  const MAP = { "12-winkt": "wave", "07-jubelt": "cheer", "06-springt": "hop", "04-tupft": "hop", "05-stempelt": "hop", "10-malt": "wave", "09-traurig": "sad", "08-schuettelt": "no" };
   const P = {
-    view, k, clip: true, get state() { return { clip, f, air: !!air }; },
+    view, k: k0, clip: true, get state() { return { clip, f, air: !!air }; },
     get busy() { return !!air; },
-    place(x, y) { view.x = x; view.y = y; lastX = x; },
-    pose(n) { const c = MAP[n]; if (n === "08-schuettelt") return P.no(); if (c && !(c === clip && c !== "idle")) play(c); },
-    hop() { if (air) return; play("hop"); },
+    place(x, y) { view.x = x; view.y = y; },
+    pose(n, ms) { const c = MAP[n]; if (!c) return; if (c === "no" && !has("no")) { shake = .9; return; }
+      if (c === "cheer" && !has("cheer")) return play("hop"); if (c === "sad" && !has("sad")) return; if (c !== clip || c === "hop") play(c, null, c === "sad" ? ms : 0); },
+    hop() { if (!air) play("hop"); },
     poke() { sq.v -= 8; wob.v += (Math.random() < .5 ? -1 : 1) * 6; },
-    no() { shake = .9; },
+    no() { if (!play("no")) shake = .9; },
     yes() { sq.v -= 4; },
-    cheer() { play("hop"); return P.jump(view.x, view.y, { h: 60, ms: (BClip.CLIPS.hop[1] - BClip.CLIPS.hop[0]) / FPS * 1000 }); },
+    cheer() { return play("cheer") || play("hop"); },
     jump(x, y, opt = {}) {
-      const ms = opt.ms ?? (BClip.CLIPS.hop[1] - BClip.CLIPS.hop[0] + 1) / FPS * 1000;
-      const h = Math.max(30, Math.min(opt.h ?? 120 + Math.hypot(x - view.x, y - view.y) * .2, Math.min(view.y, y) - (o.height || 300) - 8));
-      play("hop");
-      return new Promise(res => { air = { t: 0, a: { x: view.x, y: view.y }, b: { x, y }, h, d: Math.max(.45, ms / 1000), res }; });
+      const big = has("jump"), c = BClip.CLIPS[big ? "jump" : "hop"];
+      const delay = big ? (c[3] - c[1]) / FPS : 0, d = big ? (c[4] - c[3]) / FPS : (c[2] - c[1] + 1) / FPS;
+      const h = Math.max(30, Math.min(opt.h ?? 90 + Math.hypot(x - view.x, y - view.y) * .15, Math.min(view.y, y) - (o.height || 300) - 8));
+      play(big ? "jump" : "hop");
+      return new Promise(res => { air = { t: -delay, a: { x: view.x, y: view.y }, b: { x, y }, h: big ? h * .5 : h, d: Math.max(.45, d), res }; });
     },
     update(dt) {
       dt = Math.min(dt, 1 / 20); time += dt;
-      /* Bildfolge */
+      /* Sprechen: Mund-Clip, solange eine Stimme läuft und nichts anderes spielt */
+      const speaking = o.talk ? o.talk() : BPuppet.speaking();
+      if (speaking && clip === "idle" && has("talk")) play("talk");
+      if (!speaking && clip === "talk") play("idle");
       acc += dt * FPS;
-      while (acc >= 1) { acc -= 1; const [a, b] = BClip.CLIPS[clip];
+      while (acc >= 1) { acc -= 1; const c = BClip.CLIPS[clip], a = c[1], b = c[2];
         if (clip === "idle") { f += dir; if (f >= b || f <= a) dir = -dir; }
+        else if (clip === "talk" && speaking) { f++; if (f > b) f = a + 6; }
+        else if (hold && time < hold && f >= b - 8) { f = b - 8 + ((f - (b - 8) + 1) % 8); }
         else { f++; if (f > b) { const q = queue; play("idle"); if (q) q(); } } }
-      A.texture = T[f] || A.texture;
+      const t = tex(); if (t) A.texture = t;
+      const set = BClip.CLIPS[clip][0]; bk += ((BClip.SETS[set].k) - bk) * Math.min(1, dt * 30);
       if (fade > 0) { fade = Math.max(0, fade - dt * 8); B.alpha = fade; }
-      /* Flugbahn beim Springen */
       let yOff = 0;
-      if (air) { air.t += dt; const u = Math.min(1, air.t / air.d), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+      if (air) { air.t += dt; const u = Math.max(0, Math.min(1, air.t / air.d)), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
         view.x = air.a.x + (air.b.x - air.a.x) * e; view.y = air.a.y + (air.b.y - air.a.y) * e; yOff = -Math.sin(u * Math.PI) * air.h;
         if (u >= 1) { const r = air.res; air = null; sq.v += 6; r(); } }
-      const vx = (view.x - lastX) / Math.max(dt, 1e-3); lastX = view.x;
-      step(sq, dt); step(wob, dt);
-      shake = Math.max(0, shake - dt);
-      const s = Math.max(-.25, Math.min(.3, sq.x)), br = Math.sin(time * 2.3) * .012;
-      body.scale.set(k * (1 + s - br * .5), k * (1 - s * .9 + br));
+      step(sq, dt); step(wob, dt); shake = Math.max(0, shake - dt);
+      const s = Math.max(-.25, Math.min(.3, sq.x)), br = Math.sin(time * 2.3) * .01, kk = k0 * (set === "a" ? 1 : BClip.SETS.b.k);
+      A.scale.set(kk); A.anchor.y = BClip.SETS[set].ay; body.scale.set(1 + s - br * .5, 1 - s * .9 + br);
       body.rotation = wob.x * .08 + Math.sin(time * 30) * .07 * shake;
       body.y = yOff;
       const hgt = Math.min(1, -yOff / 300);
-      shadow.scale.set(k * 1.2 * (1 - hgt * .5), k * 1.2 * (1 - hgt * .5)); shadow.alpha = 1 - hgt * .6;
+      shadow.scale.set(k0 * 1.2 * (1 - hgt * .5)); shadow.alpha = 1 - hgt * .6;
     }
   };
   if (o.onTap) { body.eventMode = "static"; body.cursor = "pointer"; body.on("pointertap", () => o.onTap(P)); }

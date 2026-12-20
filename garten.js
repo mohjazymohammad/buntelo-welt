@@ -75,7 +75,7 @@ async function gartenSpiel() {
   const HOME = [1205, 492], poses = {};
   Object.keys(tex).filter(n => n.startsWith("tuti-")).forEach(n => poses[n.slice(5)] = tex[n]);
   const onTap = p => { if (p.busy) return; fx("tap"); p.poke(); p.pose("12-winkt", 1300); };
-  let clipT = null; try { clipT = await BClip.load(X, "img/welt1/clip/tuti/"); } catch (e) {}
+  let clipT = null; try { clipT = await BClip.load(X); } catch (e) {}
   if (my !== run) { app.destroy(true); return; }
   const tuti = clipT ? BClip(X, { tex: clipT, height: 350, onTap })
     : BPuppet(X, { poses, base: "03-wartet", height: 330, cheer: "07-jubelt", onTap });
