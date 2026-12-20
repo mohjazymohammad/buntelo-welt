@@ -78,7 +78,7 @@ async function spSolved(g, k, my, area) {
   area.append(sparks); setTimeout(() => sparks.remove(), 1400);
   const nut = el("div", { class: "sp-nutpop" }, `<img src="img/kopf.webp" alt="">${nutSVG()}`); area.append(nut);
   const fin = el("div", { class: "hfin" });
-  if (L.extra_lina) { const t = L.extra_lina.replace(/^Lina sagt: /, ""); const l = el("button", { class: "linab" }, `<img src="${IMG("img/hefte/pose/lina-stift.webp")}" alt=""><span><b>Linas Zauberstift-Aufgabe</b>${t}</span>`); l.onclick = () => { fx("tap"); spSay(t); }; fin.append(l); }
+  if (L.extra_lina) { const t = L.extra_lina.replace(/^Lina sagt: /, ""); const l = el("button", { class: "linab" }, `<img src="${IMG("img/hefte/pose/lina-stift.webp")}" alt=""><span><b>Linas Zauberstift-Aufgabe</b>${t}</span>`); l.onclick = () => { fx("tap"); say(TL(t)); }; fin.append(l); }
   const again = el("button", {}, "↻ Noch mal"); again.onclick = () => playLevel(g, k); fin.append(again);
   const all = g.level.every(x => st.d[x.nr]);
   if (all && first) { const w = el("button", { class: "big pulse" }, "🏆 Geschafft!"); w.onclick = () => spWin(g); fin.append(w); }
