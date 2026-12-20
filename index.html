@@ -1613,7 +1613,9 @@ function home() {
   const [got, all] = nutsTotal();
   const nextW = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0];
   const title = "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("");
-  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1>${title}</h1><div class="nutpill">${nutSVG()}<b>${got} / ${all}</b><small>Nüsse in<br>Buntelos Backen</small></div></div>`);
+  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1>${title}</h1></div>`);
+  h.querySelector(".hhead").append(backen());
+  const wcard = weiterCard(); if (wcard) h.append(wcard);
   /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
   const stage = el("section", { class: "hstage" });
   stage.innerHTML = `<div class="hs-art"><div class="hs-out"></div><div class="hs-col"></div><video class="hs-vid" muted loop playsinline preload="auto" aria-hidden="true"></video></div>
@@ -1770,7 +1772,7 @@ function passHTML(w) {
   return `<div class="pass">Buntelos Backen: ${w.stations.map(s => (isDone(w.id, s.id) ? nutSVG() : `<span style="opacity:.25;display:inline-flex">${nutSVG("#ddd")}</span>`)).join("")}</div>`;
 }
 function openWorld(id) {
-  const w = world(id); cur.world = id; show("world"); const W = $("#world"); W.innerHTML = "";
+  const w = world(id); cur.world = id; S.last = { k: "w", id }; save(); show("world"); const W = $("#world"); W.innerHTML = "";
   W.append(titlebar(w.icon + " " + w.name, home));
   W.insertAdjacentHTML("beforeend", `<div class="wbanner rise" style="--c:${w.c}">${w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1>${w.friend ? `<button class="wfriend" id="wfriend" aria-label="${w.friend.name} und ${w.friend.pet}"><img src="${w.friend.img}" alt=""><b>${w.friend.name} & ${w.friend.pet}</b></button>` : ""}</div>`);
   const wf = $("#wfriend"); if (wf) wf.onclick = () => { fx("tap"); wf.classList.remove("hop"); void wf.offsetWidth; wf.classList.add("hop"); say("f_" + w.friend.id); };
@@ -2327,7 +2329,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 01:19";
+const VERSION = "20.12.2026 01:36";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */

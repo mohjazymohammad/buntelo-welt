@@ -101,8 +101,7 @@ const pagesOf = b => bookPages[b.n] || (bookPages[b.n] = b.build());
 /* ---------------- the shelf on the home page ---------------- */
 function heftRegal() {
   const box = el("div", { class: "regal rise", style: "--d:.32s" });
-  const total = BOOKS.reduce((a, b) => a + Object.keys(hState(b.n).d).length, 0);
-  box.innerHTML = `<div class="rhead"><img src="img/buntelo.webp" alt=""><div><h2>Buntelos Bücherregal</h2><p>Alle ${BOOKS.length} Buntelo-Bücher – zum Spielen! <b>${total} 🌰</b> schon in Buntelos Backen.</p></div></div>`;
+  box.innerHTML = `<div class="rhead"><img src="img/buntelo.webp" alt=""><div><h2>Buntelos Bücherregal</h2><p>Alle ${BOOKS.length} Buntelo-Bücher – zum Spielen! Jede Seite bringt eine 🌰 für Buntelos Backen.</p></div></div>`;
   const shelf = el("div", { class: "shelf" });
   BOOKS.forEach((b, i) => {
     const st = hState(b.n), n = Object.keys(st.d).length, all = bookPages[b.n] ? bookPages[b.n].length : 0;
@@ -130,7 +129,7 @@ function openHeft(b, i) {
   const page = el("div", { class: "hpage" });
   const nav = el("div", { class: "hnav" });
   P.append(page, nav);
-  if (!st.seen) { st.seen = 1; save(); }
+  S.last = { k: "h", n: b.n }; if (!st.seen) st.seen = 1; save();
   renderPage(true);
 }
 function updPass() {
@@ -402,7 +401,7 @@ function colourEng(ctx, src, o = {}) {
   const wrap = el("div", { class: "cwrap" }), cv = el("canvas", { class: "ccv" }), pal = el("div", { class: "cpal" });
   wrap.append(cv); ctx.box.append(wrap, pal);
   let pen = PALETTE[0], base = null, data = null, W = 0, Hh = 0, img32 = null, lineMask = null;
-  PALETTE.forEach((c, i) => { const b = el("button", { class: "pot" + (i ? "" : " sel"), style: `--pc:${c}`, "aria-label": "Farbe" }); b.onclick = () => { pen = c; pal.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); fx("tap"); }; pal.append(b); });
+  PALETTE.forEach((c, i) => { const b = el("button", { class: "cpot" + (i ? "" : " sel"), style: `--pc:${c}`, "aria-label": "Farbe" }); b.onclick = () => { pen = c; pal.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); fx("tap"); }; pal.append(b); });
   const rgba = h => { const v = parseInt(h.slice(1), 16); return ((255 << 24) | ((v & 255) << 16) | (((v >> 8) & 255) << 8) | (v >> 16)) >>> 0; };
   const fill = (x, y, col, quiet) => {
     x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= W || y >= Hh) return false;
@@ -624,7 +623,7 @@ function recipeStep(rec) {
   };
 }
 function bMal(bk) {
-  if (bk === "mama") return HD.mama.map(m => ({ t: m.t, say: m.v1 + " Rate mal: " + m.hint, run: chain(step("", c => { c.box.innerHTML = `<div class="riddle"><div class="rface">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div><p>„${m.hint}“</p><button class="big">👀 Umblättern!</button></div>`; c.box.querySelector("button").onclick = () => { fx("ptui"); c.done(); }; }),
+  if (bk === "mama") return HD.mama.map(m => ({ t: m.t, say: m.v1 + " Rate mal: " + m.hint, run: chain(step("", c => { c.box.innerHTML = `<div class="hriddle"><div class="rface">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div><p>„${m.hint}“</p><button class="big">👀 Umblättern!</button></div>`; c.box.querySelector("button").onclick = () => { fx("ptui"); c.done(); }; }),
     step(m.v2, c => colourEng(c, IMG(m.img), { need: 5 }))) }));
   return HD.mal[bk].map(s => ({ t: s.t, lv: "Male " + s.o, say: s.v1, run: chain(recipeStep(s.rec), step(s.v2 + " Was du malst, wird lebendig – mal es bunt!", c => colourEng(c, IMG(s.img), { need: 5, alive: s.lina || "Was du malst, wird lebendig!" }))) }));
 }
@@ -706,7 +705,7 @@ function bBacke() {
   const r = rng(1414), keys = HD.backe.map(b => b.key), HINT = { ball: "Er ist rund und hüpft: hopp, hopp!" };
   return HD.backe.map(b => ({ t: "Was ist in meiner Backe?", lv: "Raten – Ptuh! – Malen", say: `Quiek! Rate mal! „${b.hint || HINT[b.key]}“`, run: chain(
     c => { const opts = shufR(r, [b.key, ...shufR(r, keys.filter(k => k !== b.key)).slice(0, 2)]);
-      c.box.innerHTML = `<div class="riddle"><div class="rface xl">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div></div>`;
+      c.box.innerHTML = `<div class="hriddle"><div class="rface xl">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div></div>`;
       chooseEng(c, opts.map(k => ({ html: `<img src="${IMG("img/hefte/backe/" + k + ".webp")}" alt="">`, ok: k === b.key })), { cls: "pics", line: "Ptuh!" }); },
     step(b.voice, c => colourEng(c, IMG("img/hefte/backe/" + b.key + ".webp"), { need: 2 }))) }));
 }
@@ -755,7 +754,7 @@ function bUhr() {
       P.push({ t: "Wie spät ist es?", lv: `Stufe ${s + 1} · ${NAME[s]}`, say: s === 0 && k === 0 ? "Die Nuss zeigt die Stunde, die Locke die Minuten. Steht die Locke oben, ist es eine volle Stunde. Wie spät ist es?" : "Wie spät ist es? Schau zuerst auf die Nuss!", run: ctx => chooseEng(ctx, opts.map(([a, b]) => ({ html: `<span class="zeit">${zeitWort(a, b)}</span>`, ok: a === h && b === m })), { top: clockSVG(h, m), line: `Es ist ${zeitWort(h, m)}.` }) }); });
     const [h, m] = ts[2]; P.push({ t: "Stell die Uhr", lv: `Stufe ${s + 1} · ${NAME[s]}`, say: `Dreh die Zeiger: Es soll ${zeitWort(h, m)} sein. Die Locke ist lang, die Nuss ist kurz.`, run: ctx => clockSet(ctx, h, m, STEP[s] === 60 ? 30 : STEP[s]) });
   });
-  HD.uhrTag.slice(0, 5).forEach(([h, m, kid, bunt], i) => P.splice(3 + i * 3, 0, { t: "Buntelos verdrehter Tag", lv: "Dein Tag – Buntelos Tag", say: `${kid} ${bunt}`, run: ctx => { ctx.box.insertAdjacentHTML("beforeend", `<div class="tag"><div><b>Du</b><p>${kid}</p></div><div><b>Buntelo</b><p>${bunt}</p></div></div>`); clockSet(ctx, h, m, 30); } }));
+  HD.uhrTag.slice(0, 5).forEach(([h, m, kid, bunt], i) => P.splice(3 + i * 3, 0, { t: "Buntelos verdrehter Tag", lv: "Dein Tag – Buntelos Tag", say: `${kid} ${bunt}`, run: ctx => { ctx.box.insertAdjacentHTML("beforeend", `<div class="htag"><div><b>Du</b><p>${kid}</p></div><div><b>Buntelo</b><p>${bunt}</p></div></div>`); clockSet(ctx, h, m, 30); } }));
   return P;
 }
 function bRechnen() {
@@ -827,7 +826,7 @@ svg.trace,svg.maze,svg.dots{width:100%;max-width:860px;max-height:min(62vh,560px
 .cwrap{position:relative;max-width:min(100%,620px);touch-action:manipulation}.ccv{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;border-radius:14px;cursor:crosshair}
 .cwrap.lebendig .ccv{animation:wob 1.3s ease-in-out 3}.cspark{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid #ffcf2e;animation:cs .55s ease-out forwards;pointer-events:none}@keyframes cs{to{transform:scale(2.2);opacity:0}}
 .gapring{position:absolute;width:18%;aspect-ratio:1;translate:-50% -50%;border:5px dashed #e53935;border-radius:50%;animation:alive .8s both;pointer-events:none}
-.cpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}.pot{width:44px;height:44px;padding:0;border-radius:50% 50% 46% 46%;background:var(--pc);border:4px solid #fff;box-shadow:0 4px 0 #0002,inset 0 -6px 0 #0002}.pot.sel{transform:translateY(-6px) scale(1.12);box-shadow:0 0 0 4px #3a2a55,0 8px 0 #0002}
+.cpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}.cpot{width:44px;height:44px;padding:0;border-radius:50% 50% 46% 46%;background:var(--pc);border:4px solid #fff;box-shadow:0 4px 0 #0002,inset 0 -6px 0 #0002}.cpot.sel{transform:translateY(-6px) scale(1.12);box-shadow:0 0 0 4px #3a2a55,0 8px 0 #0002}
 .chz{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.chb{min-width:90px;min-height:90px;padding:10px;display:flex;align-items:center;justify-content:center;border-radius:22px}.chb svg{width:76px;height:auto}.chz.pics .chb img{width:110px;height:110px;object-fit:contain}
 .chb.wide{min-width:200px;font-size:20px}.chb.right{background:#dff5d8;border-color:#4caf50;animation:alive .6s}.shake{animation:wack .4s}
 .chz.glyphs .chb{min-width:84px;min-height:110px}.gl{fill:none;stroke:#3a2a55;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.gld{fill:#3a2a55}
@@ -851,12 +850,96 @@ svg.trace,svg.maze,svg.dots{width:100%;max-width:860px;max-height:min(62vh,560px
 .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;width:100%;max-width:560px}.card{aspect-ratio:.8;padding:0;border-radius:16px;position:relative;background:var(--hc)}.card .cb{display:none}.card .cf{font-size:34px;color:#fff;font-weight:900}.card.up{background:#fff}.card.up .cb{display:block}.card.up .cf{display:none}.card.got{background:#dff5d8;animation:alive .5s}
 .sudo{display:grid;grid-template-columns:repeat(4,64px);gap:6px;background:#3a2a55;padding:6px;border-radius:14px}.sc{width:64px;height:64px;padding:4px;border-radius:10px;border:0;box-shadow:none}.sc.fix{background:#f1e6d3}.sc:nth-child(4n+2),.sc:nth-child(4n+3){}.sudo .sc:nth-child(n+5):nth-child(-n+8){margin-bottom:4px}
 .eggrow,.eggfield{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:560px}.qm{font-size:48px;font-weight:900;color:var(--hc)}.chz.eggs .chb{min-height:110px}
-.riddle{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.riddle p{font-size:22px;margin:0}.rface{position:relative;width:170px}.rface.xl{width:200px}.rq{position:absolute;right:-12px;bottom:18px;width:84px;height:84px;border-radius:50%;background:#ffd9a0;border:4px solid #3a2a55;display:grid;place-items:center;font-size:44px;font-weight:900;animation:pulse 1.4s infinite}
+.hriddle{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.hriddle p{font-size:22px;margin:0}.rface{position:relative;width:170px}.rface.xl{width:200px}.rq{position:absolute;right:-12px;bottom:18px;width:84px;height:84px;border-radius:50%;background:#ffd9a0;border:4px solid #3a2a55;display:grid;place-items:center;font-size:44px;font-weight:900;animation:pulse 1.4s infinite}
 .silbe{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}.silbe>svg{width:120px}.klatsch{font-size:24px}.kz{font-size:30px;min-width:60px}
 .ampel{display:flex;align-items:center;gap:20px}.am{background:#3a2a55;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:10px}.am i{width:54px;height:54px;border-radius:50%;background:#555;display:block}.am .r.on{background:#e53935;box-shadow:0 0 20px #e53935}.am .g.on{background:#4caf50;box-shadow:0 0 20px #4caf50}.pose.mid{height:140px}
 .lrside{display:flex;align-items:center;gap:6px;font-size:30px}.lrside svg{width:60px}.model{display:flex;align-items:center;gap:12px;font-size:18px;text-align:left}.model p{max-width:300px}
 .nameform{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:20px}.nameform input{font:inherit;font-size:28px;padding:8px 14px;border-radius:14px;border:3px solid var(--line);text-transform:uppercase;width:240px;text-align:center}
-.tag{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.tag>div{background:#fff3df;border-radius:18px;padding:8px 14px;max-width:300px}.tag>div:last-child{background:#efe6f7}.tag p{margin:2px 0;font-weight:600}
+.htag{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.htag>div{background:#fff3df;border-radius:18px;padding:8px 14px;max-width:300px}.htag>div:last-child{background:#efe6f7}.htag p{margin:2px 0;font-weight:600}
 .grp{min-width:150px;min-height:80px;display:flex;align-items:center}
 @media (max-width:760px){.shelf{grid-template-columns:repeat(3,1fr);gap:18px 10px}.hpass .hp-bar{display:none}#play.heft .titlebar{flex-wrap:wrap}.hp-bunt{width:52px;height:52px}.hp-say{font-size:15px}.scene-pose{margin-bottom:-24px}.scene-pose img{height:70px}.cface{width:90px}.chk{min-width:96px;min-height:90px}.sudo{grid-template-columns:repeat(4,56px)}.sc{width:56px;height:56px}.chb{min-width:76px;min-height:76px}.chz.pics .chb img{width:86px;height:86px}}
+`}));
+
+/* =====================================================================
+   Home page: Buntelos Backen (one nut counter for everything) and the
+   "aus der Backe geholt" card that brings the child back to where it was.
+   ===================================================================== */
+const BACKEN_SAY = [
+  "Meine Backen sind noch ganz leer. Spiel mit mir, dann füllen wir sie! Quiek, quiek – ich schaff das!",
+  "Mmh! Da sind schon Nüsse in meinen Backen. Ich will noch mehr!",
+  "Schau mal, wie dick meine Backen schon sind! Du bist toll!",
+  "Meine Backen sind kugelrund! So viele Nüsse – danke, mein Freund!"];
+const BACKEN_NEU = "Mampf! Neue Nüsse für meine Backen!";
+function allNuts() {
+  const w = typeof nutsTotal === "function" ? nutsTotal()[0] : 0;
+  return w + BOOKS.reduce((a, b) => a + Object.keys(hState(b.n).d).length, 0);
+}
+const backenF = n => (0.25 + Math.min(1, n / 80) * 0.95).toFixed(2);
+function backen() {
+  const n = allNuts(), seen = Math.min(S.seenNuts == null ? n : S.seenNuts, n);
+  const b = el("button", { class: "bbacken", "aria-label": "Buntelos Backen – tippen!" },
+    `<span class="bb-face"><span class="bb-ck l"></span><span class="bb-ck r"></span><img src="img/kopf.webp" alt=""></span><span class="bb-txt"><b>${seen}</b><small>${seen === 1 ? "Nuss" : "Nüsse"} in Buntelos Backen</small></span>`);
+  const setF = k => b.querySelectorAll(".bb-ck").forEach(c => c.style.setProperty("--f", backenF(k)));
+  setF(seen);
+  const mampf = () => { b.classList.remove("mampf"); void b.offsetWidth; b.classList.add("mampf"); };
+  b.onclick = () => { fx("tap"); mampf(); const k = allNuts(); say(T(BACKEN_SAY[k === 0 ? 0 : k < 20 ? 1 : k < 60 ? 2 : 3])); };
+  if (n > seen) {   /* new nuts since the last visit: they drop into his mouth one after another */
+    const face = b.querySelector(".bb-face"), steps = Math.min(n - seen, 6);
+    setTimeout(async () => {
+      for (let k = 1; k <= steps; k++) {
+        if (!b.isConnected) return;
+        const nut = el("span", { class: "bb-nut" }, nutSVG()); face.append(nut);
+        await sleep(520); nut.remove(); mampf(); fx("mampf");
+        const v = k === steps ? n : seen + Math.round((n - seen) * k / steps);
+        b.querySelector("b").textContent = v; b.querySelector("small").textContent = (v === 1 ? "Nuss" : "Nüsse") + " in Buntelos Backen"; setF(v);
+        await sleep(160);
+      }
+      say(T(BACKEN_NEU));
+    }, 900);
+  }
+  S.seenNuts = n; save();
+  return b;
+}
+function weiterCard() {
+  const L = S.last; if (!L) return null;
+  let pic, title, sub, go;
+  if (L.k === "h") {
+    const b = BOOKS.find(x => x.n === L.n); if (!b) return null;
+    const st = hState(b.n), all = pagesOf(b).length, got = Object.keys(st.d).length;
+    pic = `<img class="wt-cov" src="${IMG("img/hefte/cover-" + b.n + ".webp")}" alt="">`; title = b.t;
+    sub = st.fin ? "Fertig! Noch mal spielen?" : `Seite ${Math.min(all, got + 1)} von ${all}`; go = () => openHeft(b);
+  } else if (L.k === "w" && typeof WORLDS !== "undefined") {
+    const w = WORLDS.find(x => x.id === L.id); if (!w || !w.open || !w.friend) return null;
+    const got = w.stations.filter(s => isDone(w.id, s.id)).length;
+    pic = `<img class="wt-face" src="${w.friend.face}" alt="">`; title = w.name;
+    sub = got >= w.stations.length ? "Alle Nüsse geschafft! Noch mal?" : `${got} von ${w.stations.length} Nüssen`; go = () => openWorld(w.id);
+  } else return null;
+  const c = el("button", { class: "weiter" }, `<span class="wt-pic">${pic}</span><span class="wt-txt"><small>Aus Buntelos Backe geholt:</small><b>${title}</b><em>${sub}</em></span><span class="wt-go">▶<i>Weiter</i></span>`);
+  c.onclick = () => { fx("tap"); go(); };
+  return c;
+}
+document.head.append(Object.assign(document.createElement("style"), { textContent: `
+.hhead .bbacken{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:999px;padding:6px 20px 6px 8px;box-shadow:0 6px 0 var(--line),0 10px 24px #3a2a5514;cursor:pointer;color:var(--ink)}
+.bb-face{position:relative;width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;background:#fff3dd;box-shadow:inset 0 0 0 3px #ffd9a0;animation:bbBreath 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.bb-face img{position:relative;z-index:0;width:124%;height:auto;margin:-4% 0 0 -12%;display:block;mix-blend-mode:multiply}
+.bb-ck{position:absolute;z-index:2;top:57%;width:36%;height:30%;border-radius:50%;background:radial-gradient(circle at 50% 42%,#ffd08a 0,#f9ad55 40%,#f9ad5500 70%);transform:scale(var(--f,.3));transition:transform .5s cubic-bezier(.2,2,.4,1);pointer-events:none}
+.bb-ck.l{left:-3%;transform-origin:15% 60%}.bb-ck.r{right:-3%;transform-origin:85% 60%}
+.bbacken.mampf .bb-face{animation:bbMampf .45s ease}
+.bb-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}
+.bb-txt b{font-size:30px;color:#c06a12}.bb-txt small{font-size:13.5px;opacity:.8;max-width:120px}
+.bb-nut{position:absolute;left:50%;top:-10px;width:30px;height:30px;margin-left:-15px;z-index:3;animation:bbDrop .52s cubic-bezier(.5,0,.8,.6) forwards}
+.bb-nut svg{width:100%;height:100%}
+@keyframes bbBreath{50%{transform:scale(1.03,.98)}}
+@keyframes bbMampf{30%{transform:scale(1.14,.86)}65%{transform:scale(.95,1.06)}}
+@keyframes bbDrop{0%{transform:translateY(-30px) scale(.6) rotate(-30deg);opacity:0}25%{opacity:1}100%{transform:translateY(58px) scale(.5) rotate(40deg);opacity:0}}
+.weiter{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 18px;padding:12px 16px 12px 12px;border:0;border-radius:26px;background:linear-gradient(90deg,#fff6e6,#fff);box-shadow:0 6px 0 #f0c98f,0 12px 26px -14px #a0651a88;cursor:pointer;color:var(--ink);text-align:left;animation:wtIn .7s cubic-bezier(.3,1.6,.5,1) both .4s}
+.wt-pic{flex:none;width:74px;height:74px;border-radius:20px;overflow:hidden;background:#ffe3b5;display:grid;place-items:center}
+.wt-pic img{width:100%;height:100%;object-fit:cover}
+.wt-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wt-txt small{font-size:13px;color:#b0681a;font-weight:800}.wt-txt b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wt-txt em{font-style:normal;font-size:14px;opacity:.75}
+.wt-go{flex:none;display:flex;align-items:center;gap:8px;background:#ffd43b;color:#3a2a55;font-weight:900;font-size:18px;padding:12px 20px;border-radius:999px;box-shadow:0 5px 0 #d9a400}
+.wt-go i{font-style:normal}
+@keyframes wtIn{0%{transform:translateX(-60px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media (max-width:760px){.bb-face{width:56px;height:56px}.bb-txt b{font-size:24px}.hhead .bbacken{padding:4px 14px 4px 6px}.hhead .bbacken .bb-txt small{display:none}.wt-pic{width:58px;height:58px}.wt-txt b{font-size:17px}.wt-go{padding:10px 14px}.wt-go i{display:none}}
+@media (prefers-reduced-motion:reduce){.bb-face,.weiter{animation:none!important}}
 `}));
