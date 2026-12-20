@@ -99,18 +99,25 @@ const bookPages = {};
 const pagesOf = b => bookPages[b.n] || (bookPages[b.n] = b.build());
 
 /* ---------------- the shelf on the home page ---------------- */
+const BOOK_CAT = { "02": "zahl", "10": "zahl", "20": "zahl", "21": "zahl", "01": "abc", "03": "abc", "05": "abc", "18": "abc", "19": "abc", "04": "raetsel", "09": "raetsel", "12": "raetsel" };
 function heftRegal() {
   const box = el("div", { class: "regal rise", style: "--d:.32s" });
   box.innerHTML = `<div class="rhead"><img src="img/buntelo.webp" alt=""><div><h2>Buntelos Bücherregal</h2><p>Alle ${BOOKS.length} Buntelo-Bücher – zum Spielen! Jede Seite bringt eine 🌰 für Buntelos Backen.</p></div></div>`;
+  const cats = [["alle", "Alle"], ["mal", "🎨 Malen"], ["zahl", "🔢 Zahlen & Uhr"], ["abc", "✏️ Schreiben & ABC"], ["raetsel", "🧩 Rätsel & Schere"]];
+  const chips = el("div", { class: "rchips", role: "tablist" });
   const shelf = el("div", { class: "shelf" });
+  const setCat = k => { S.regalCat = k; save(); chips.querySelectorAll("button").forEach(c => c.classList.toggle("on", c.dataset.k === k)); shelf.querySelectorAll(".rbook").forEach(r => r.hidden = k !== "alle" && r.dataset.cat !== k); shelf.scrollLeft = 0; };
+  cats.forEach(([k, t]) => { const c = el("button", { class: "rchip", "data-k": k, role: "tab" }, t); c.onclick = () => { fx("tap"); setCat(k); }; chips.append(c); });
+  box.append(chips);
   BOOKS.forEach((b, i) => {
     const st = hState(b.n), n = Object.keys(st.d).length, all = bookPages[b.n] ? bookPages[b.n].length : 0;
     const btn = el("button", { class: "rbook" + (st.fin ? " fin" : ""), style: `--c:${b.c};--i:${i}`, "aria-label": b.t },
       `<img src="${IMG("img/hefte/cover-" + b.n + ".webp")}" alt="" loading="lazy"><span class="rb-age">${b.age}</span>${n ? `<span class="rb-nuts">🌰 ${n}${all ? "/" + all : ""}</span>` : ""}${st.fin ? `<span class="rb-fin">★</span>` : ""}`);
+    btn.dataset.cat = BOOK_CAT[b.n] || "mal";
     btn.onclick = () => { fx("tap"); btn.classList.add("auf"); setTimeout(() => openHeft(b), 380); };
     shelf.append(btn);
   });
-  box.append(shelf);
+  box.append(shelf); setCat(S.regalCat || "alle");
   return box;
 }
 
@@ -942,4 +949,14 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 @keyframes wtIn{0%{transform:translateX(-60px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @media (max-width:760px){.bb-face{width:56px;height:56px}.bb-txt b{font-size:24px}.hhead .bbacken{padding:4px 14px 4px 6px}.hhead .bbacken .bb-txt small{display:none}.wt-pic{width:58px;height:58px}.wt-txt b{font-size:17px}.wt-go{padding:10px 14px}.wt-go i{display:none}}
 @media (prefers-reduced-motion:reduce){.bb-face,.weiter{animation:none!important}}
+.rchips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 4px 4px}
+.rchip{border:0;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:800;background:#ffffff22;color:#fff;box-shadow:inset 0 0 0 2px #ffffff40;cursor:pointer}
+.rchip.on{background:#ffd43b;color:#3a2a55;box-shadow:0 4px 0 #c79800}
+.rbook[hidden]{display:none}
+@media (max-width:760px){
+ .rchips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-6px;padding:0 6px 4px;scrollbar-width:none}.rchip{flex:none;font-size:14px}
+ .regal .shelf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:22px;padding:14px 18px 28px;margin-inline:-10px;scrollbar-width:none}
+ .regal .shelf .rbook{flex:none;width:31vw;scroll-snap-align:start}
+ #home .doors{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}#home .door{min-height:86px;font-size:12px;padding:8px 2px;border-radius:20px;gap:4px}#home .door svg{width:40px;height:40px}
+}
 `}));

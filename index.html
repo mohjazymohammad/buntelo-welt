@@ -1698,9 +1698,6 @@ function home() {
   $("#greet").onclick = () => spit(true);
   const timer = setInterval(() => { if (!stage.isConnected) return clearInterval(timer); if (!document.hidden && !stage.classList.contains("live")) spit(false); }, 5200);
 
-  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.25s"><h2>Oma Ellas Zauber-Malkasten</h2><p>Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein</p></div>`);
-  h.append(malkasten());
-  h.append(heftRegal());
   h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.3s"><h2>Was möchtest du tun?</h2></div>`);
   const doors = el("div", { class: "doors" });
   DOORS.forEach((d, k) => {
@@ -1709,6 +1706,9 @@ function home() {
     doors.append(b);
   });
   h.append(doors);
+  h.append(heftRegal());
+  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.25s"><h2>Oma Ellas Zauber-Malkasten</h2><p>Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein</p></div>`);
+  h.append(malkasten());
   h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
   $("#ver2").onclick = refreshApp;
   if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
@@ -2329,7 +2329,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 01:36";
+const VERSION = "20.12.2026 11:10";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
