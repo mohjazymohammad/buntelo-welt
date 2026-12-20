@@ -112,7 +112,7 @@ function heftRegal() {
   BOOKS.forEach((b, i) => {
     const st = hState(b.n), n = Object.keys(st.d).length, all = bookPages[b.n] ? bookPages[b.n].length : 0;
     const btn = el("button", { class: "rbook" + (st.fin ? " fin" : ""), style: `--c:${b.c};--i:${i}`, "aria-label": b.t },
-      `<img src="${IMG("img/hefte/cover-" + b.n + ".webp")}" alt="" loading="lazy"><span class="rb-age">${b.age}</span>${n ? `<span class="rb-nuts">🌰 ${n}${all ? "/" + all : ""}</span>` : ""}${st.fin ? `<span class="rb-fin">★</span>` : ""}`);
+      `<img src="${IMG("img/hefte/cover-" + b.n + ".webp")}" alt="" loading="lazy"><span class="rb-age">${b.age}</span>${LANG !== "de" ? `<span class="rb-t">${tx(b.t)}</span>` : ""}${n ? `<span class="rb-nuts">🌰 ${n}${all ? "/" + all : ""}</span>` : ""}${st.fin ? `<span class="rb-fin">★</span>` : ""}`);
     btn.dataset.cat = BOOK_CAT[b.n] || "mal";
     btn.onclick = () => { fx("tap"); btn.classList.add("auf"); setTimeout(() => openHeft(b), 380); };
     shelf.append(btn);
@@ -592,7 +592,32 @@ function bZahlen20() {
 }
 const ANLAUT = { A: "apfel", B: "ball", E: "erdbeere", F: "fisch", G: "geschenk", H: "haus", K: "krone", M: "mond", N: "nuss", P: "pilz", R: "rakete", S: "sonne", T: "tulpe", W: "wolke", D: "drachen", L: "lineal", O: "boot", Z: "biene" };
 const WORT = { apfel: "Apfel", ball: "Ball", erdbeere: "Erdbeere", fisch: "Fisch", geschenk: "Geschenk", haus: "Haus", krone: "Krone", mond: "Mond", nuss: "Nuss", pilz: "Pilz", rakete: "Rakete", sonne: "Sonne", tulpe: "Tulpe", wolke: "Wolke", drachen: "Drachen", lineal: "Lineal", stift: "Stift", heft: "Heft", schere: "Schere", buch: "Buch", eis: "Eis", auto: "Auto", maus: "Maus", herz: "Herz", stern: "Stern" };
+/* first-sound words in the child's own language (non-German): picture keys → word */
+const NATW = {
+  en: { apfel: "Apple", ball: "Ball", erdbeere: "Strawberry", fisch: "Fish", geschenk: "Present", haus: "House", krone: "Crown", mond: "Moon", nuss: "Nut", pilz: "Mushroom", rakete: "Rocket", sonne: "Sun", tulpe: "Tulip", wolke: "Cloud", drachen: "Kite", lineal: "Ruler", boot: "Boat", biene: "Bee", stift: "Pen", buch: "Book", eis: "Ice cream", auto: "Car", maus: "Mouse", herz: "Heart", stern: "Star", banane: "Banana", moehre: "Carrot", blume: "Flower", muetze: "Hat", ballon: "Balloon" },
+  fr: { apfel: "Pomme", ball: "Balle", erdbeere: "Fraise", fisch: "Poisson", geschenk: "Cadeau", haus: "Maison", krone: "Couronne", mond: "Lune", nuss: "Noisette", pilz: "Champignon", rakete: "Fusée", sonne: "Soleil", tulpe: "Tulipe", wolke: "Nuage", lineal: "Règle", boot: "Bateau", biene: "Abeille", stift: "Crayon", heft: "Cahier", schere: "Ciseaux", buch: "Livre", eis: "Glace", auto: "Voiture", maus: "Souris", herz: "Cœur", stern: "Étoile", banane: "Banane", moehre: "Carotte", blume: "Fleur", muetze: "Bonnet", ballon: "Ballon" },
+  es: { apfel: "Manzana", ball: "Pelota", erdbeere: "Fresa", fisch: "Pez", geschenk: "Regalo", haus: "Casa", krone: "Corona", mond: "Luna", nuss: "Nuez", pilz: "Seta", rakete: "Cohete", sonne: "Sol", tulpe: "Tulipán", wolke: "Nube", drachen: "Cometa", lineal: "Regla", boot: "Barco", biene: "Abeja", stift: "Lápiz", heft: "Cuaderno", schere: "Tijeras", buch: "Libro", eis: "Helado", auto: "Coche", maus: "Ratón", herz: "Corazón", stern: "Estrella", banane: "Plátano", moehre: "Zanahoria", blume: "Flor", muetze: "Gorro", ballon: "Globo" },
+  ar: { apfel: "تفاحة", ball: "كرة", erdbeere: "فراولة", fisch: "سمكة", geschenk: "هدية", haus: "بيت", krone: "تاج", mond: "قمر", nuss: "بندقة", pilz: "فطر", rakete: "صاروخ", sonne: "شمس", wolke: "غيمة", lineal: "مسطرة", boot: "قارب", biene: "نحلة", stift: "قلم", heft: "دفتر", schere: "مقص", buch: "كتاب", eis: "بوظة", auto: "سيارة", maus: "فأر", herz: "قلب", stern: "نجمة", banane: "موزة", moehre: "جزرة", blume: "زهرة", muetze: "قبعة", ballon: "بالون" }
+};
+const NAT_TPL = {
+  en: { or: " or ", q: (l, L) => `${l} – which one starts with ${L}?`, ok: (w, L) => `${w} starts with ${L}!`, ask: L => `What starts with ${L}?`, an: "First sounds", sil: (w, n) => `${w} – ${["", "one syllable", "two syllables", "three syllables"][n]}!` },
+  fr: { or: " ou ", q: (l, L) => `${l} – lequel commence par ${L} ?`, ok: (w, L) => `${w} commence par ${L} !`, ask: L => `Qu'est-ce qui commence par ${L} ?`, an: "Sons du début", sil: (w, n) => `${w} – ${["", "une syllabe", "deux syllabes", "trois syllabes"][n]} !` },
+  es: { or: " o ", q: (l, L) => `${l}: ¿cuál empieza por ${L}?`, ok: (w, L) => `¡${w} empieza por ${L}!`, ask: L => `¿Qué empieza por ${L}?`, an: "Sonidos iniciales", sil: (w, n) => `¡${w}: ${["", "una sílaba", "dos sílabas", "tres sílabas"][n]}!` },
+  ar: { or: " أو ", q: (l, L) => `${l} – أيّها يبدأ بحرف ${L}؟`, ok: (w, L) => `«${w}» تبدأ بحرف ${L}!`, ask: L => `ما الذي يبدأ بحرف ${L}؟`, an: "الأصوات الأولى", sil: (w, n) => `${w} – ${["", "مقطع واحد", "مقطعان", "ثلاثة مقاطع"][n]}!` }
+};
+const nat = s => { if (typeof TRV !== "undefined") TRV.add(String(s).trim()); return s; };   /* already in the child's language */
+const first = w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0].toUpperCase();
+const firstAr = w => w.replace(/^[أإآ]/, "ا")[0];
+function anlautNat(L, r) {
+  const W = NATW[LANG], C = NAT_TPL[LANG]; if (!W || !C) return null;
+  const f = LANG === "ar" ? firstAr : first, keys = Object.keys(W), hits = keys.filter(k => f(W[k]) === L);
+  if (!hits.length) return null;
+  const ok = pickR(r, hits), others = shufR(r, keys.filter(k => f(W[k]) !== L)).slice(0, 2), opts = shufR(r, [ok, ...others]);
+  const list = opts.map(k => W[k]); const ls = list.slice(0, -1).join(LANG === "ar" ? "، " : ", ") + C.or + list[list.length - 1];
+  return step(nat(C.q(ls, L)), c => chooseEng(c, opts.map(k => ({ html: obj(k), ok: k === ok })), { cls: "pics", line: nat(C.ok(W[ok], L)) }));
+}
 function anlautStep(L, r) {
+  if (LANG !== "de") return LANG === "ar" ? null : anlautNat(L, r);
   const ok = ANLAUT[L]; if (!ok || L === "O" || L === "Z") return null;
   const others = shufR(r, Object.entries(ANLAUT).filter(([k, v]) => k !== L && v[0].toUpperCase() !== L && k !== "O" && k !== "Z").map(e => e[1])).slice(0, 2);
   const opts = shufR(r, [ok, ...others]);
@@ -616,7 +641,7 @@ function bVorschul() {
   const r = rng(505), sw = k => HD.schwung.find(s => s.kind === k), P = [];
   ["welle", "zickzack", "schlaufe"].forEach(k => P.push(bSchwung([sw(k)])[0]));
   [1, 2, 3].forEach(n => P.push({ t: `Die ${n}`, lv: "Zahlen", say: `Die ${ZAHL[n]}: ${HD.glyph[String(n)].verse}.`, run: chain(glyphPage(String(n)), step(`Gib mir ${n === 1 ? "eine Nuss" : ZAHL[n] + " Nüsse"}!`, c => feedEng(c, n, r, { pick: false }))) }));
-  ["A", "B", "M"].forEach(L => P.push({ t: `Das ${L}`, lv: HD.glyph[L].verse, say: `${L}: ${HD.glyph[L].verse}.`, run: chain(glyphPage(L), anlautStep(L, r)) }));
+  ["A", "B", "M"].forEach(L => P.push({ t: `Das ${L}`, lv: HD.glyph[L].verse, say: `${L}: ${HD.glyph[L].verse}.`, run: chain(glyphPage(L), ...[anlautStep(L, r)].filter(Boolean)) }));
   [[5, 4], [6, 5], [8, 5]].forEach(([c, rr], i) => P.push({ t: `Labyrinth ${i + 1}`, lv: "Reise nach Hause", say: MAZE_SAY[i], run: ctx => mazeEng(ctx, c, rr, 520 + i, { nuts: i }) }));
   return [P[0], P[3], P[6], P[9], P[1], P[4], P[7], P[10], P[2], P[5], P[8], P[11]];
 }
@@ -731,7 +756,9 @@ function bSchule() {
   const r = rng(1818), P = [], SCH = ["stift", "heft", "lineal", "radierer", "brotdose", "flasche", "buch", "schere", "kleber"], NOT = ["ball", "krone", "boot", "fisch", "tulpe", "drachen", "auto", "eis", "mond"];
   const ranzen = () => { const items = shufR(r, [...shufR(r, SCH).slice(0, 5), "nuss", pickR(r, NOT)]); return ctx => chooseEng(ctx, items.map(k => ({ html: obj(k), ok: k === "nuss" || NOT.includes(k) })), { multi: true, cls: "pics", top: "Was gehört NICHT in den Ranzen? Tipp auf alles, was raus muss!", line: "Danke! Jetzt ist mein Ranzen richtig gepackt." }); };
   const silben = [["rakete", 3, "Ra-ke-te"], ["sonne", 2, "Son-ne"], ["ball", 1, "Ball"], ["tulpe", 2, "Tul-pe"], ["krone", 2, "Kro-ne"], ["mond", 1, "Mond"]];
-  const silbe = ([k, n, w]) => ctx => { ctx.box.insertAdjacentHTML("beforeend", `<div class="silbe">${obj(k)}<button class="klatsch">👏 Klatsch!</button><span class="kz"></span></div>`); let c = 0; ctx.box.querySelector(".klatsch").onclick = () => { c++; fx("tap"); ctx.box.querySelector(".kz").textContent = "👏".repeat(c); if (c === n) setTimeout(() => chooseEng(ctx, [1, 2, 3].map(v => ({ html: `<span class="bign">${v}</span>`, ok: v === n })), { top: "Wie oft hast du geklatscht?", line: `${w} – ${ZAHL[n]} ${n === 1 ? "Silbe" : "Silben"}!` }), 400); }; };
+  const SIL_NAT = { en: [["erdbeere", 3, "Straw-ber-ry"], ["apfel", 2, "Ap-ple"]], fr: [["pilz", 3, "Cham-pi-gnon"], ["moehre", 2, "Ca-rotte"]], es: [["rakete", 3, "Co-he-te"], ["mond", 2, "Lu-na"]], ar: [["fisch", 3, "سَ-مَ-كة"], ["rakete", 2, "صا-روخ"]] };
+  if (SIL_NAT[LANG]) silben.splice(0, 2, ...SIL_NAT[LANG]);
+  const silbe = ([k, n, w]) => ctx => { ctx.box.insertAdjacentHTML("beforeend", `<div class="silbe">${obj(k)}<button class="klatsch">👏 Klatsch!</button><span class="kz"></span></div>`); let c = 0; ctx.box.querySelector(".klatsch").onclick = () => { c++; fx("tap"); ctx.box.querySelector(".kz").textContent = "👏".repeat(c); if (c === n) setTimeout(() => chooseEng(ctx, [1, 2, 3].map(v => ({ html: `<span class="bign">${v}</span>`, ok: v === n })), { top: "Wie oft hast du geklatscht?", line: LANG === "de" ? `${w} – ${ZAHL[n]} ${n === 1 ? "Silbe" : "Silben"}!` : nat(NAT_TPL[LANG].sil(w, n)) }), 400); }; };
   const formen = () => { const F = ["kreis", "dreieck", "quadrat"], f = pickR(r, F), sh = { kreis: `<circle cx="50" cy="50" r="36"/>`, dreieck: `<path d="M50 12L88 84H12z"/>`, quadrat: `<rect x="16" y="16" width="68" height="68" rx="4"/>` }, cols = ["#e53935", "#ffcf2e", "#3d9be9", "#4caf50"];
     const items = shufR(r, [f, f, f, ...shufR(r, F.filter(x => x !== f)).concat(F.filter(x => x !== f))].slice(0, 7)); return ctx => chooseEng(ctx, items.map(x => ({ html: `<svg viewBox="0 0 100 100"><g fill="${pickR(r, cols)}" stroke="#3a2a55" stroke-width="6">${sh[x]}</g></svg>`, ok: x === f })), { multi: true, cls: "pics", top: `Tipp auf alle ${{ kreis: "Kreise", dreieck: "Dreiecke", quadrat: "Vierecke" }[f]}!`, line: "Alle gefunden!" }); };
   const gleich = () => { const model = [Math.floor(r() * 4), Math.floor(r() * 3), 1, Math.floor(r() * 2)], vs = [model, [model[0], model[1], 0, model[3]], [(model[0] + 1) % 4, model[1], 1, model[3]], [model[0], (model[1] + 1) % 3, 1, 1 - model[3]]];
@@ -739,9 +766,13 @@ function bSchule() {
   const ampel = c => { let red = true; const draw = () => { c.box.innerHTML = `<div class="ampel"><div class="am"><i class="${red ? "r on" : "r"}"></i><i class="${red ? "g" : "g on"}"></i></div>${poseImg("huepfen", "pose mid")}</div>`; const ch = el("div", { class: "chz pics" }); [["🧍 Stehen bleiben", red], ["🚶 Gehen", !red]].forEach(([t, ok]) => { const b = el("button", { class: "chb wide", "data-ok": ok ? 1 : 0 }, t); b.onclick = () => { if (ok) { fx("ok"); if (red) { say(T("Richtig, bei Rot bleibe ich stehen. Und jetzt?")); red = false; setTimeout(draw, 900); } else c.done({ line: "Bei Grün darf ich gehen. Danke!" }); } else { b.classList.add("shake"); fx("no"); say(T(red ? "Halt! Bei Rot bleibt man stehen!" : "Jetzt ist es grün – jetzt darfst du gehen!")); } }; ch.append(b); }); c.box.append(ch); }; draw(); };
   const lr = side => ctx => chooseEng(ctx, [0, 1].map(k => ({ html: `<div class="lrside">${k ? "▶" : "◀"}${nutSVG()}</div>`, ok: (k === 1) === (side === "rechts") })), { top: `Tipp auf die Nuss auf der ${side === "links" ? "LINKEN" : "RECHTEN"} Seite! Tipp: Die rechte Hand ist meistens die Malhand.`, line: `Genau, ${side}!` });
   const zaehl = () => { const k = pickR(r, ["stift", "radierer", "heft"]), n = 3 + Math.floor(r() * 6); return ctx => chooseEng(ctx, numTiles(r, n, 1, 10), { top: `<div class="eggfield">${Array.from({ length: n }, () => `<span style="transform:rotate(${Math.floor(r() * 40 - 20)}deg)">${obj(k)}</span>`).join("")}</div><p>Wie viele sind es?</p>`, line: `Genau ${ZAHL[n]}!` }); };
-  const name = ctx => { const f = el("div", { class: "nameform" }, `<label>Wie heißt du? <input maxlength="8" value="${(S.kidName || "").replace(/"/g, "")}" placeholder="Dein Name"></label><button class="big">✏️ Schreiben!</button>`); ctx.box.append(f); f.querySelector("button").onclick = () => { const v = f.querySelector("input").value.trim().toUpperCase().replace(/[^A-ZÄÖÜ ]/g, ""); if (!v) { say(T("Schreib zuerst deinen Namen in das Feld – ein Erwachsener hilft dir!")); return; } S.kidName = v; save(); f.remove(); glyphPage(v.replace(/Ä/g, "A").replace(/Ö/g, "O").replace(/Ü/g, "U").slice(0, 8))(ctx); say(T("Jetzt schreib deinen Namen – Buchstabe für Buchstabe!")); }; };
+  const name = ctx => { const f = el("div", { class: "nameform" }, `<label>Wie heißt du? <input maxlength="8" value="${(S.kidName || "").replace(/"/g, "")}" placeholder="Dein Name"></label><button class="big">✏️ Schreiben!</button>`); ctx.box.append(f); f.querySelector("button").onclick = () => { const raw = f.querySelector("input").value.trim(), v = raw.toUpperCase().replace(/[À-ÿ]/g, ch => "ÄÖÜ".includes(ch) ? ch : ch.normalize("NFD")[0]).replace(/[^A-ZÄÖÜ ]/g, "");
+      if (!v.trim() && /\p{L}/u.test(raw)) { S.kidName = raw.slice(0, 12); save(); f.remove(); ctx.box.insertAdjacentHTML("beforeend", `<div class="bigname" dir="auto">${raw.slice(0, 12).replace(/[<>&"]/g, "")}</div>`); ctx.done({ line: "Super! So schön geschrieben!" }); return; }
+      if (!v.trim()) { say(T("Schreib zuerst deinen Namen in das Feld – ein Erwachsener hilft dir!")); return; } S.kidName = v; save(); f.remove(); glyphPage(v.replace(/Ä/g, "A").replace(/Ö/g, "O").replace(/Ü/g, "U").slice(0, 8))(ctx); say(T("Jetzt schreib deinen Namen – Buchstabe für Buchstabe!")); }; };
   P.push({ t: "Ranzen-Check", lv: "Schulsachen", say: "Quiek! Ich hab meinen Ranzen gepackt. Ist alles richtig?", run: ranzen() });
-  P.push({ t: "Anlaute: A", lv: "Anlaute", say: "Was fängt mit A an?", run: anlautStep("A", r).run });
+  const AL = LANG === "ar" ? ["ش", "ق"] : ["A", "M"], NC = NAT_TPL[LANG];
+  const anPage = (L, ar) => LANG === "de" ? { t: `Anlaute: ${L}`, lv: "Anlaute", say: `Was fängt mit ${L} an?`, run: anlautStep(L, r).run } : { t: nat(`${NC.an}: ${L}`), lv: nat(NC.an), say: nat(NC.ask(L)), run: anlautNat(L, r).run };
+  P.push(anPage(AL[0]));
   P.push({ t: "Silben klatschen", lv: "Silben", say: "Bun-te-lo – drei Silben! Klatsch das Wort in Silben.", run: silbe(silben[0]) });
   P.push({ t: "Formen", lv: "Formen", say: "In der Schule lernst du Formen. Findest du alle?", run: formen() });
   P.push({ t: "Bei Rot stehen", lv: "Schulweg", say: "Quiek! Da ist die Schule – schnell rüber! … Oder?", run: ampel });
@@ -749,7 +780,7 @@ function bSchule() {
   P.push({ t: "Links und rechts", lv: "Links – rechts", say: "Links oder rechts? Das verwechsle ich immer!", run: lr("rechts") });
   P.push({ t: "Schulsachen zählen", lv: "Zählen", say: "Wie viele Schulsachen liegen da?", run: zaehl() });
   P.push({ t: "Noch ein Ranzen-Check", lv: "Schulsachen", say: "Hihi, ich hab schon wieder etwas eingepackt …", run: ranzen() });
-  P.push({ t: "Anlaute: M", lv: "Anlaute", say: "Was fängt mit M an?", run: anlautStep("M", r).run });
+  P.push(anPage(AL[1]));
   P.push({ t: "Noch mehr Silben", lv: "Silben", say: "Klatsch mit mir!", run: silbe(silben[1]) });
   P.push({ t: "Links oder rechts?", lv: "Links – rechts", say: "Und jetzt die andere Seite!", run: lr("links") });
   P.push({ t: "Mein Name", lv: "Schreiben", say: "Ein Schulkind kann seinen Namen schreiben! Wie heißt du?", run: name });
@@ -786,6 +817,8 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:22px 14px;padding:12px 10px 26px;perspective:900px}
 .rbook:before{content:"";position:absolute;left:-16px;right:-16px;bottom:-15px;height:13px;background:#5a3920;box-shadow:0 4px 0 #3f2714;z-index:-1}
 .rbook{position:relative;z-index:0;padding:0;border:0;border-radius:6px 12px 12px 6px;background:#fff;box-shadow:-6px 0 0 color-mix(in srgb,var(--c) 70%,#000),0 10px 18px #0006;aspect-ratio:.77;overflow:visible;transform-origin:left center;transition:transform .35s cubic-bezier(.2,1.6,.4,1);animation:rbin .5s backwards calc(var(--i)*45ms)}
+.bigname{font-size:64px;font-weight:800;color:var(--hc,#3a2a55);text-align:center;margin:18px 0;letter-spacing:2px}
+.rbook .rb-t{position:absolute;left:5px;right:5px;bottom:6px;padding:3px 6px;border-radius:9px;background:#fffaf0ee;color:#3a2a55;font-weight:800;font-size:12px;line-height:1.2;text-align:center;box-shadow:0 2px 0 #0003;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rbook img{width:100%;height:100%;object-fit:cover;border-radius:4px 10px 10px 4px;display:block}
 .rbook:hover{transform:translateY(-10px) rotate(-2deg)}.rbook.auf{transform:rotateY(-70deg) scale(1.1);transition:transform .38s ease-in}
 .rbook.fin:after{content:"";position:absolute;inset:-4px;border-radius:10px 14px 14px 10px;box-shadow:0 0 0 4px #ffd84a,0 0 22px #ffd84a}
