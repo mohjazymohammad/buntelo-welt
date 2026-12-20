@@ -1,7 +1,7 @@
 /* ================= Welt-Engine: gemeinsame Bausteine der Premium-Welten =================
    1) malenBild(): echtes Ausmalen eines KI-Linienbilds (Tippen füllt die Fläche, Farbe läuft vom Finger aus).
    Online-only (die Offline-Datei behält die SVG-Ausmalbilder). Texte: nur vorhandene Sätze/Knöpfe. */
-const W_LINE = { garten: "img/garten/ausmalen-garten.webp" };
+const W_LINE = { garten: "img/welt1/ausmalen-1-garten.webp" };
 const wOk = () => !window.HIMG;
 
 async function malenBild(src) {
@@ -136,12 +136,12 @@ function kinoBuch(title) {
   return page;
 }
 function gartenStory() {                   /* Garten: Tropfis Farben-Picknick als Kino-Geschichte (gleiche Sätze) */
-  const page = kinoBuch("📖 Tropfis Farben-Picknick"), G = n => "img/garten/" + n + ".webp";
+  const page = kinoBuch("📖 Tropfis Farben-Picknick"), G = n => "img/garten/" + n + ".webp", S1 = n => "img/welt1/geschichte/geschichte-" + n + ".webp";
   let pack = "";
-  const p1 = () => page(G("picknick-start"), "s1", [["Erdbeere", G("rot-erdbeere"), () => { pack = "erdbeere"; p2(); }], ["Banane", G("gelb-banane"), () => { pack = "banane"; p2(); }], ["Apfel", G("gruen-apfel"), () => { pack = "apfel"; p2(); }]]);
-  const p2 = () => page(G("picknick-" + pack), "s2_" + pack, [["blaue Brücke", G("bruecke-blau"), () => p3("blau"), true], ["rote Brücke", G("bruecke-rot"), () => p3("rot"), true]]);
-  const p3 = c => page(G("bruecke-" + c), "s3_" + c, [["weiter", null, p4]]);
-  const p4 = () => page(G("picknick-decke"), "s4", [["Ende", null, () => say("s_ende").then(finishStation)]]);
+  const p1 = () => page(S1("1-start"), "s1", [["Erdbeere", G("rot-erdbeere"), () => { pack = "erdbeere"; p2(); }], ["Banane", G("gelb-banane"), () => { pack = "banane"; p2(); }], ["Apfel", G("gruen-apfel"), () => { pack = "apfel"; p2(); }]]);
+  const p2 = () => page(S1({erdbeere:"2-erdbeere",banane:"3-banane",apfel:"4-apfel"}[pack]), "s2_" + pack, [["blaue Brücke", G("bruecke-blau"), () => p3("blau"), true], ["rote Brücke", G("bruecke-rot"), () => p3("rot"), true]]);
+  const p3 = c => page(S1(c == "blau" ? "5-bruecke-blau" : "6-bruecke-rot"), "s3_" + c, [["weiter", null, p4]]);
+  const p4 = () => page(S1("7-picknick"), "s4", [["Ende", null, () => say("s_ende").then(finishStation)]]);
   p1();
 }
 
@@ -173,7 +173,8 @@ const W_HUB = {
   }
 };
 const PAWC = ["#e53935", "#ffd21f", "#2f7df6", "#3fb54a"];
-const pawSVG = c => `<svg viewBox="0 0 40 40"><g fill="${c}" stroke="#fff" stroke-width="2.2"><ellipse cx="20" cy="26" rx="10" ry="8.5"/><circle cx="8" cy="15" r="4.6"/><circle cx="16" cy="8.5" r="4.8"/><circle cx="25" cy="8.5" r="4.8"/><circle cx="33" cy="15" r="4.6"/></g></svg>`;
+const PAWN = {"#e53935":"rot","#ffd21f":"gelb","#2f7df6":"blau","#3fb54a":"gruen"};
+const pawSVG = c => `<img src="img/welt1/figur/pfote-${PAWN[c]||"rot"}.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain">`;
 function weltHub(w) {
   const H = W_HUB[w.id], my = ++run, IMG = `url(${H.bg})`;
   if (!document.getElementById("whcss")) document.head.append(el("style", { id: "whcss" }, `
