@@ -161,6 +161,12 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 input{font:inherit;width:100px;padding:8px;border-radius:14px;border:3px solid #c7b3f0;text-align:center}
 .small{font-size:14px;font-weight:400}
 
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.pbox{background:#f3ecff;border-radius:18px;padding:12px;text-align:center}.pbox b{display:block;font-size:30px;color:#713cdc}.pbox span{font-size:14px}
+.plim{display:flex;gap:8px;flex-wrap:wrap}.plim button{padding:8px 16px;font-size:16px}.plim button.on{background:#ffd43b}
+.plist{padding-left:18px}.plist li{margin:4px 0}
+#pause{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;background:#2a1a45e6;text-align:center;color:#fff}
+#pause div{max-width:420px;padding:24px}#pause img{height:200px;animation:wave 2s ease-in-out infinite}#pause h2{font-size:44px;margin:8px 0}#pause p{font-size:20px}
 /* print: only the colouring sheet */
 #print{display:none}
 @media print{
@@ -2705,23 +2711,57 @@ function parents() {
   d.querySelector("form").onsubmit = e => { e.preventDefault(); if (+d.querySelector("input").value === a * b) parentArea(); else d.querySelector("input").value = ""; };
 }
 function parentArea() {
-  const d = $("#parents");
-  const rows = WORLDS.filter(w => w.open).map(w => `<tr><th colspan="4">${w.name} · ${w.age}<div class="small">Ziel: ${w.goal}<br>Ohne Bildschirm: ${w.offline}</div></th></tr>` +
-    w.stations.map(s => `<tr><td>${s.icon} ${s.name}</td><td>${s.type.map(t => DOORS.find(x => x.id === t).name).join(", ")}</td><td>ca. ${s.min} Min.</td><td>${s.goal}${isDone(w.id, s.id) ? " · ✓ geschafft" : ""}</td></tr>`).join("")).join("");
+  const d = $("#parents"), T0 = todayKey();
+  const mins = k => Math.round(((S.time || {})[k] || 0) / 60);
+  const week = Array.from({ length: 7 }, (_, i) => { const t = new Date(Date.now() - i * 864e5); return dayKey(t); });
+  const books = (cats) => BOOKS.filter(b => cats.includes(BOOK_CAT[b.n] || "mal")).reduce((n, b) => n + Object.keys(hState(b.n).d).length, 0);
+  const games = typeof SPIELE !== "undefined" ? SPIELE.reduce((n, g) => n + spDone(g), 0) : 0;
+  const nuts = WORLDS.filter(w => w.open).reduce((n, w) => n + w.stations.filter(s => isDone(w.id, s.id)).length, 0);
+  const lim = S.limit || 0;
   d.innerHTML = `<h2>Für Eltern</h2>
-  <p class="small">Die Buntelo-Welt ist für Kinder von 3 bis 6 Jahren. Jede Welt erzählt eine Geschichte: erst ein kurzer Film, dann ein Spiel, ein Ausmalbild zum Ausdrucken und eine Mitmach-Geschichte. Keine Werbung, keine Links nach draußen, kein Konto. Der Fortschritt bleibt nur auf diesem Gerät.</p>
-  <table>${rows}</table>
-  <p class="small">Die Figuren Buntelo und Lina kennt Ihr Kind auch aus den Buntelo-Büchern („Lernen mit Buntelo“, „Mal mit Buntelo“). Zum Buchstaben-Wald passt das Buch „Mein ABC“, zur Zahlen-Stadt passen „Zahlen bis 10“ und „Rechnen bis 10“, zur Rätselburg passt „Buntelos Oster-Rätselblock“ (alle aus der Reihe „Lernen mit Buntelo“).</p>
-  <p class="small">Version: ${VERSION}</p>
+  <div class="pgrid">
+   <div class="pbox"><b>${mins(T0)}</b><span>Minuten heute</span></div>
+   <div class="pbox"><b>${week.reduce((n, k) => n + mins(k), 0)}</b><span>Minuten in 7 Tagen</span></div>
+   <div class="pbox"><b>${books(["zahl", "abc", "schere"])}</b><span>Lern-Seiten geschafft</span></div>
+   <div class="pbox"><b>${books(["mal"])}</b><span>Malseiten geschafft</span></div>
+   <div class="pbox"><b>${games + books(["raetsel"])}</b><span>Spiel-Stationen geschafft</span></div>
+   <div class="pbox"><b>${nuts}</b><span>Welt-Stationen geschafft</span></div>
+  </div>
+  <h3>Bildschirmzeit pro Tag</h3>
+  <p class="small">Fachstellen empfehlen für 3- bis 6-Jährige höchstens etwa 30 Minuten am Tag, am besten gemeinsam. Ist die Zeit um, macht Buntelo Pause – nur Sie können sie mit der Rechenaufgabe aufheben.</p>
+  <div class="plim">${[0, 15, 20, 30, 45].map(m => `<button data-m="${m}" class="${m === lim ? "on" : ""}">${m ? m + " Min." : "Aus"}</button>`).join("")}</div>
+  <h3>Was Ihr Kind hier lernt</h3>
+  <ul class="small plist"><li><b>Lernen:</b> Zahlen bis 20, Rechnen bis 10, Buchstaben, Schwungübungen, Uhr, Schere – Vorläuferfähigkeiten für die Schule.</li>
+  <li><b>Malen:</b> Feinmotorik, Farben, Konzentration; jede Seite lässt sich auch ausdrucken.</li>
+  <li><b>Spielen:</b> Logik, Gedächtnis, genaues Hinsehen, Laute hören.</li>
+  <li><b>Welten:</b> Geschichten, Farben, Formen und soziales Miteinander mit festen Freunden.</li></ul>
+  <h3>Datenschutz</h3>
+  <p class="small">Keine Werbung, kein Konto, keine Links nach draußen, kein Tracking. Fortschritt und Spielzeit werden nur auf diesem Gerät gespeichert und nirgendwohin gesendet.</p>
+  <p class="small">Version <span data-notr>${VERSION}</span></p>
   <div class="controls"><button id="reset">Fortschritt löschen</button><button class="big" id="pdone">Schließen</button></div>`;
-  $("#pdone").onclick = () => d.close();
-  $("#reset").onclick = () => { if ($("#reset").dataset.sure) { S = { sound: S.sound, done: {}, level: 1, colouring: {} }; save(); d.close(); home(); } else { $("#reset").dataset.sure = 1; $("#reset").textContent = "Wirklich löschen?"; } };
+  d.querySelectorAll(".plim button").forEach(b => b.onclick = () => { S.limit = +b.dataset.m; S.limitOk = ""; save(); d.querySelectorAll(".plim button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#pdone").onclick = () => { if (S.limitOk !== T0 && limitReached()) S.limitOk = T0; save(); d.close(); $("#pause")?.remove(); };
+  $("#reset").onclick = () => { if ($("#reset").dataset.sure) { S = { sound: S.sound, done: {}, level: 1, colouring: {}, limit: S.limit, time: S.time }; save(); d.close(); BER = null; home(); } else { $("#reset").dataset.sure = 1; $("#reset").textContent = "Wirklich löschen?"; } };
 }
-
+/* ---------------- play time & daily limit (only on this device) ---------------- */
+const dayKey = t => t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate();
+const todayKey = () => dayKey(new Date());
+const limitReached = () => S.limit && ((S.time || {})[todayKey()] || 0) >= S.limit * 60;
+setInterval(() => {
+  if (document.hidden || $("#parents").open) return;
+  const k = todayKey(); S.time = S.time || {}; S.time[k] = (S.time[k] || 0) + 15;
+  const keep = new Set(Array.from({ length: 14 }, (_, i) => dayKey(new Date(Date.now() - i * 864e5)))); Object.keys(S.time).forEach(x => { if (!keep.has(x)) delete S.time[x]; });
+  save();
+  if (limitReached() && S.limitOk !== k && !$("#pause")) {
+    stopVoice(); document.querySelectorAll("video").forEach(v => v.pause());
+    const o = el("div", { id: "pause", role: "dialog", "aria-label": "Pause" }, `<div><img src="img/buntelo.webp" alt=""><h2>Pause!</h2><p>Buntelo ist müde und macht jetzt Pause. Morgen spielen wir weiter!</p><button class="small" id="pauseP">🔒 Für Eltern</button></div>`);
+    document.body.append(o); $("#pauseP").onclick = parents;
+  }
+}, 15000);
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 20:25";
+const VERSION = "20.12.2026 20:31";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
