@@ -1059,7 +1059,8 @@ const ARG = (() => {
 })();
 function glyphPageAr(ch) {
   return ctx => {
-    const g = ARG[ch], W = 700, Hh = 400, s = Math.min(230, 560 / g.w), base = 265, x0 = (W - g.w * s) / 2;
+    const g = ARG[ch], W = 700, Hh = 400, ys = g.st.flat().map(q => q[1]), yT = Math.max(...ys, .3), yB = Math.min(...ys, 0);
+    const s = Math.min(300, 640 / g.w, 330 / (yT - yB)), base = 35 + yT * s + (330 - (yT - yB) * s) / 2, x0 = (W - g.w * s) / 2;
     ctx.box.append(el("div", { class: "verse", dir: "rtl" }, `<b>${ch}</b> ${g.verse}`));
     const lin = `<g class="lin"><path d="M20 ${base - s}H${W - 20}"/><path class="bl" d="M20 ${base}H${W - 20}"/><path d="M20 ${base + .5 * s}H${W - 20}"/></g>`;
     traceEng(ctx, g.st.map(st => st.map(([x, y]) => [x0 + x * s, base - y * s])), { vb: [W, Hh], tol: Math.max(20, s * .11), bg: lin, nutDots: true });
