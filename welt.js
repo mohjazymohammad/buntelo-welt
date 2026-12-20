@@ -391,6 +391,8 @@ async function gartenFilm() {
 .gf .orb{position:absolute;width:4cqw;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out,width .9s;z-index:6}
 .gf .sub{position:absolute;left:3%;right:3%;bottom:3%;display:flex;gap:10px;align-items:center;padding:clamp(5px,1.2cqw,10px) clamp(8px,2cqw,16px);border-radius:16px;background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(10px,2.2cqw,21px);box-shadow:0 6px 20px #0004;z-index:8}
 .gf .sub b{flex:none;width:clamp(36px,4.4cqw,56px);height:clamp(36px,4.4cqw,56px);border-radius:50%;background:#fff center/cover;box-shadow:0 0 0 3px #ffcf2e}
+.gf .gfv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;transition:opacity .6s;background:#000}.gf .gfv.on{opacity:1}
+.gf .gfv-skip{position:absolute;right:2%;top:3%;z-index:10;width:clamp(38px,5cqw,56px);height:clamp(38px,5cqw,56px);border-radius:50%;border:0;background:#ffffffd9;font-size:clamp(16px,2.4cqw,26px);cursor:pointer}
 .gf .spk{position:absolute;width:1cqw;height:1cqw;border-radius:50%;pointer-events:none;animation:wmsp 1s ease-out forwards;z-index:7}`));
   const box = el("div", { class: "gf" }), cam = el("div", { class: "cam" });
   const grey = el("div", { class: "bg grey" }), col = el("div", { class: "bg col" });
@@ -422,7 +424,8 @@ async function gartenFilm() {
     { c: "blau", img: F("klecks-blau"), at: [62, 39], wd: 4, l1: "g_blau1", l2: "g_blau2", paint: [[55, 2, 40], [66, 36, 16]] },
     { c: "gruen", img: G("gruen-blatt"), at: [44, 80], wd: 7, l1: "g_gruen1", l2: "g_gruen2", paint: [[35, 70, 45], [10, 30, 30]] }];
   try {
-    await wait(700); camTo(30, 60, 1.25);
+    await wait(300); await gfVideo(box, "videos/w1-grau.mp4", alive); if (!alive()) throw 0;
+    mPose("traurig"); await wait(300); camTo(30, 60, 1.25);
     await line("g_e1", "m");
     camTo(70, 60, 1.25); tPose("12-winkt");
     await line("g_e2", "t");
@@ -446,7 +449,11 @@ async function gartenFilm() {
       await Promise.all([line(S1.l2, "m"), ...S1.paint.map(([x, y, r], k) => sleep(k * 350).then(() => alive() && (sparks(x, y, COL[S1.c], 12), fx("tap"), grow(x, y, r))))]);
       h.remove(); await jump(78.5, 47); tPose("03-wartet"); await wait(400);
     }
-    camTo(50, 50, 1); fx("win"); await grow(50, 50, 120, 1600);
+    camTo(50, 50, 1);
+    /* real film moment: Mila paints the whole garden (video), then the scene is fully coloured */
+    const ok = await gfVideo(box, "videos/w1-bunt.mp4", alive);
+    if (!alive()) throw 0;
+    fx("win"); if (ok) { blots.push({ x: 50, y: 50, r: 130 }); drawM(); } else await grow(50, 50, 120, 1600);
     mPose("jubelt"); tPose("07-jubelt"); for (let k = 0; k < 6; k++) setTimeout(() => alive() && sparks(15 + Math.random() * 70, 15 + Math.random() * 50, COL[cols[k % 4]], 16), k * 180);
     await line("g_e3", "t");
     await line("g_e4", "m");
@@ -460,3 +467,17 @@ async function gartenFilm() {
 .wh{width:min(100%,calc((100vh - 96px)*1.5))!important}
 .wk .sub{padding:6px 10px}.wk .sub button{width:32px;height:32px;font-size:15px}}
 @media (max-width:600px){.wk .sub{padding:6px 10px;gap:8px}.wk .sub button{width:32px;height:32px;font-size:15px}.wk .chs{bottom:30%;gap:2%}}`; document.head.append(st); })();
+
+/* plays one film clip over the stage; resolves true when it played, false when it could not (offline, error) */
+function gfVideo(box, src, alive) {
+  return new Promise(res => {
+    const v = el("video", { class: "gfv", src, playsinline: "", preload: "auto" }), sk = el("button", { class: "gfv-skip", "aria-label": "▶▶" }, "⏭");
+    let done = false; const end = okk => { if (done) return; done = true; v.classList.remove("on"); sk.remove(); setTimeout(() => v.remove(), 650); res(okk); };
+    v.muted = !S.sound; v.playsInline = true;
+    v.onended = () => end(true); v.onerror = () => end(false); sk.onclick = () => end(true);
+    box.append(v, sk);
+    const chk = setInterval(() => { if (!alive()) { clearInterval(chk); v.pause(); end(false); } else if (done) clearInterval(chk); }, 300);
+    v.play().then(() => v.classList.add("on")).catch(() => { v.muted = true; v.play().then(() => v.classList.add("on")).catch(() => end(false)); });
+    setTimeout(() => { if (!done && v.readyState < 2) { v.pause(); end(false); } }, 8000);
+  });
+}
