@@ -75,9 +75,9 @@ async function gartenSpiel() {
   const HOME = [1205, 492], poses = {};
   Object.keys(tex).filter(n => n.startsWith("tuti-")).forEach(n => poses[n.slice(5)] = tex[n]);
   const onTap = p => { if (p.busy) return; fx("tap"); p.poke(); p.pose("12-winkt", 1300); };
-  let rigT = null; try { rigT = await BRig.load(X, "img/welt1/rig/tuti/"); } catch (e) {}
+  let clipT = null; try { clipT = await BClip.load(X, "img/welt1/clip/tuti/"); } catch (e) {}
   if (my !== run) { app.destroy(true); return; }
-  const tuti = rigT ? BRig(X, { tex: rigT, height: 340, onTap })
+  const tuti = clipT ? BClip(X, { tex: clipT, height: 350, onTap })
     : BPuppet(X, { poses, base: "03-wartet", height: 330, cheer: "07-jubelt", onTap });
   tuti.place(...HOME); pots.addChild(tuti.view);
   const pose = (n, ms = 900) => tuti.pose(n, ms);
@@ -185,6 +185,6 @@ async function gartenSpiel() {
       else { s.y = s.home.y + Math.sin(time * 2 + s.ph) * 5; s.rotation = Math.sin(time * 1.6 + s.ph) * .05; } });
     fxL.children.slice().forEach(p => { p.vy += .45 * d; p.x += p.vx * d; p.y += p.vy * d; p.life -= .022 * d; p.alpha = p.life; p.scale.set(.5 + p.life * .5); if (p.life <= 0) p.destroy(); });
   });
-  G3.dbg = { items, panPos, order, R: () => R, tuti };
+  G3.dbg = { items, panPos, order, R: () => R, tuti, app };
   deal();
 }

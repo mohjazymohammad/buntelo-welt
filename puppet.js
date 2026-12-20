@@ -266,3 +266,69 @@ function BRig(X, o) {
   P.update(0);
   return P;
 }
+
+/* ================= Stufe 3: Tuti aus echten Animations-Clips =================
+   Bildfolgen aus KI-Animation (Greenscreen, freigestellt): Stehen, Hüpfen, Winken.
+   Gleiche Schnittstelle wie BPuppet/BRig. Zwischen den Clips wird weich übergeblendet. */
+BClip.CLIPS = { hop: [32, 47], idle: [48, 64], wave: [66, 123] };
+BClip.load = async (X, dir) => { const t = {}, [a] = BClip.CLIPS.hop, b = BClip.CLIPS.wave[1];
+  const ids = []; for (let i = a; i <= b; i++) ids.push(i);
+  await Promise.all(ids.map(async i => t[i] = await X.Assets.load(dir + String(i).padStart(3, "0") + ".webp"))); return t; };
+function BClip(X, o) {
+  const T = o.tex, H0 = T[BClip.CLIPS.idle[0]].height, k = (o.height || 300) / H0;
+  const view = new X.Container(), body = new X.Container();
+  const shadow = new X.Graphics().ellipse(0, 0, 150, 26).fill({ color: 0x2a3b1a, alpha: .22 });
+  const A = new X.Sprite(T[BClip.CLIPS.idle[0]]), B = new X.Sprite(T[BClip.CLIPS.idle[0]]);
+  [A, B].forEach(s => { s.anchor.set(.5, .985); }); B.alpha = 0;
+  body.addChild(A, B); view.addChild(shadow, body); body.scale.set(k);
+  const spring = (kk = 120, dd = 12) => ({ x: 0, v: 0, t: 0, kk, dd });
+  const step = (s, dt) => { s.v += ((s.t - s.x) * s.kk - s.v * s.dd) * dt; s.x += s.v * dt; };
+  const sq = spring(260, 14), wob = spring(110, 8);
+  let time = 0, clip = "idle", f = BClip.CLIPS.idle[0], dir = 1, acc = 0, fade = 0, queue = null, air = null, shake = 0, lastX = 0;
+  const FPS = 24;
+  const play = (n, then) => { if (!BClip.CLIPS[n]) return; B.texture = A.texture; B.alpha = 1; fade = 1; clip = n; f = BClip.CLIPS[n][0]; dir = 1; acc = 0; queue = then || null; };
+  const MAP = { "12-winkt": "wave", "07-jubelt": "hop", "06-springt": "hop", "04-tupft": "hop", "05-stempelt": "hop", "10-malt": "wave" };
+  const P = {
+    view, k, clip: true, get state() { return { clip, f, air: !!air }; },
+    get busy() { return !!air; },
+    place(x, y) { view.x = x; view.y = y; lastX = x; },
+    pose(n) { const c = MAP[n]; if (n === "08-schuettelt") return P.no(); if (c && !(c === clip && c !== "idle")) play(c); },
+    hop() { if (air) return; play("hop"); },
+    poke() { sq.v -= 8; wob.v += (Math.random() < .5 ? -1 : 1) * 6; },
+    no() { shake = .9; },
+    yes() { sq.v -= 4; },
+    cheer() { play("hop"); return P.jump(view.x, view.y, { h: 60, ms: (BClip.CLIPS.hop[1] - BClip.CLIPS.hop[0]) / FPS * 1000 }); },
+    jump(x, y, opt = {}) {
+      const ms = opt.ms ?? (BClip.CLIPS.hop[1] - BClip.CLIPS.hop[0] + 1) / FPS * 1000;
+      const h = Math.max(30, Math.min(opt.h ?? 120 + Math.hypot(x - view.x, y - view.y) * .2, Math.min(view.y, y) - (o.height || 300) - 8));
+      play("hop");
+      return new Promise(res => { air = { t: 0, a: { x: view.x, y: view.y }, b: { x, y }, h, d: Math.max(.45, ms / 1000), res }; });
+    },
+    update(dt) {
+      dt = Math.min(dt, 1 / 20); time += dt;
+      /* Bildfolge */
+      acc += dt * FPS;
+      while (acc >= 1) { acc -= 1; const [a, b] = BClip.CLIPS[clip];
+        if (clip === "idle") { f += dir; if (f >= b || f <= a) dir = -dir; }
+        else { f++; if (f > b) { const q = queue; play("idle"); if (q) q(); } } }
+      A.texture = T[f] || A.texture;
+      if (fade > 0) { fade = Math.max(0, fade - dt * 8); B.alpha = fade; }
+      /* Flugbahn beim Springen */
+      let yOff = 0;
+      if (air) { air.t += dt; const u = Math.min(1, air.t / air.d), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+        view.x = air.a.x + (air.b.x - air.a.x) * e; view.y = air.a.y + (air.b.y - air.a.y) * e; yOff = -Math.sin(u * Math.PI) * air.h;
+        if (u >= 1) { const r = air.res; air = null; sq.v += 6; r(); } }
+      const vx = (view.x - lastX) / Math.max(dt, 1e-3); lastX = view.x;
+      step(sq, dt); step(wob, dt);
+      shake = Math.max(0, shake - dt);
+      const s = Math.max(-.25, Math.min(.3, sq.x)), br = Math.sin(time * 2.3) * .012;
+      body.scale.set(k * (1 + s - br * .5), k * (1 - s * .9 + br));
+      body.rotation = wob.x * .08 + Math.sin(time * 30) * .07 * shake;
+      body.y = yOff;
+      const hgt = Math.min(1, -yOff / 300);
+      shadow.scale.set(k * 1.2 * (1 - hgt * .5), k * 1.2 * (1 - hgt * .5)); shadow.alpha = 1 - hgt * .6;
+    }
+  };
+  if (o.onTap) { body.eventMode = "static"; body.cursor = "pointer"; body.on("pointertap", () => o.onTap(P)); }
+  return P;
+}
