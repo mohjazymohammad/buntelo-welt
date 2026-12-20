@@ -36,18 +36,45 @@ function openSpiel(g) {
   const story = el("button", { class: "sp-story" }, `<img src="${SP_IMG(g.karte.begleiter)}" alt=""><span><b>${g.gastgeber}</b>${g.geschichte}</span>`);
   story.onclick = () => { fx("tap"); spSay(g.geschichte); };
   P.append(story);
-  const map = el("div", { class: "sp-mapbox" }, `<img src="${SP_IMG(g.karte.bild)}" alt="">`);
-  g.karte.stationen.forEach((p, k) => {
+  const map = el("div", { class: "sp-mapbox" }), world = el("div", { class: "sp-world" }, `<img src="${SP_IMG(g.karte.bild)}" alt="">`);
+  map.append(world);
+  const SPTS = g.karte.stationen, cur = next < 0 ? SPTS.length - 1 : next;
+  /* glowing trail through every reached station (smooth curve) */
+  const crv = pts => pts.map((q, i) => { if (!i) return `M${q.x} ${q.y}`; const a = pts[i - 2] || pts[i - 1], b = pts[i - 1], d = pts[i + 1] || q;
+    return `C${b.x + (q.x - a.x) / 6} ${b.y + (q.y - a.y) / 6} ${q.x - (d.x - b.x) / 6} ${q.y - (d.y - b.y) / 6} ${q.x} ${q.y}`; }).join("");
+  const reached = SPTS.slice(0, cur + 1);
+  world.insertAdjacentHTML("beforeend", `<svg class="sp-trail" viewBox="0 0 100 100" preserveAspectRatio="none">${reached.length > 1 ? `<path class="glow" d="${crv(reached)}"/><path class="dots" d="${crv(reached)}"/>` : ""}</svg>`);
+  /* drifting sparkles */
+  world.append(el("div", { class: "sp-air" }, Array.from({ length: 18 }, (_, j) => `<i style="left:${(j * 37) % 100}%;top:${(j * 53) % 100}%;--t:${4 + (j % 5)}s;--w:${(j % 7) * .6}s;--s:${.5 + (j % 3) * .35}"></i>`).join("")));
+  SPTS.forEach((p, k) => {
     const L = g.level[k]; if (!L) return;
     const done = !!st.d[L.nr], open = done || k <= (next < 0 ? 99 : next);
-    const b = el("button", { class: "sp-st" + (done ? " done" : "") + (k === next ? " next" : "") + (open ? "" : " lock"), style: `left:${p.x}%;top:${p.y}%`, "aria-label": `Station ${L.nr}` },
+    const b = el("button", { class: "sp-st" + (done ? " done" : "") + (k === next ? " next" : "") + (open ? "" : " lock") + (k === SPTS.length - 1 ? " goal" : ""), style: `left:${p.x}%;top:${p.y}%;--i:${k}`, "aria-label": `Station ${L.nr}` },
       done ? nutSVG() : `<bdi>${L.nr}</bdi>`);
-    b.onclick = () => { if (!open) { fx("no"); spSay("Erst die Station davor!"); return; } fx("tap"); playLevel(g, k); };
-    map.append(b);
+    b.onclick = () => { if (!open) { fx("no"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); spSay("Erst die Station davor!"); return; } fx("tap"); b.classList.add("press"); setTimeout(() => playLevel(g, k), 220); };
+    world.append(b);
   });
-  const at = g.karte.stationen[next < 0 ? g.karte.stationen.length - 1 : next];
-  map.append(el("img", { class: "sp-fig", src: SP_IMG(g.karte.figur), alt: "", style: `left:${at.x}%;top:${at.y}%` }));
+  /* the friend hops from the last place to the new station */
+  const from = Math.min(st.at ?? cur, cur), fig = el("img", { class: "sp-fig", src: SP_IMG(g.karte.figur), alt: "" }), sh = el("i", { class: "sp-shadow" });
+  const put = q => { fig.style.left = sh.style.left = q.x + "%"; fig.style.top = sh.style.top = q.y + "%"; };
+  put(SPTS[from]); world.append(sh, fig);
+  world.style.transformOrigin = `${SPTS[cur].x}% ${SPTS[cur].y}%`;
   P.append(map);
+  const myRun = SPRUN;
+  if (from < cur) (async () => {
+    await sleep(700);
+    for (let k = from; k < cur && myRun === SPRUN; k++) {
+      const a = SPTS[k], b = SPTS[k + 1], t0 = performance.now(), D = 520;
+      fig.classList.add("hop");
+      await new Promise(r => { const f = t => { const u = Math.min(1, (t - t0) / D), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+        put({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e }); fig.style.marginTop = -Math.sin(u * Math.PI) * 9 + "%";
+        u < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+      fig.style.marginTop = ""; fig.classList.remove("hop"); fx("tap");
+    }
+    if (myRun !== SPRUN) return;
+    const nb = world.querySelector(".sp-st.next"); if (nb) { nb.classList.add("unlock"); fx("win"); }
+    st.at = cur; save();
+  })(); else { st.at = cur; save(); }
   if (next < 0) { const w = el("button", { class: "big" }, "🏆 Siegerbild ansehen"); w.onclick = () => spWin(g); const cc = el("div", { class: "controls" }); cc.append(w); P.append(cc); }
   setTimeout(() => spSay(next < 0 ? "Du hast alle Stationen geschafft! Quiek, quiek – ich schaff das!" : g.geschichte), 400);
 }
@@ -315,9 +342,40 @@ const SP_CSS = (`
 .spiel .sp-story{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:20px;background:#fff;padding:10px 14px;margin-bottom:12px;text-align:start;color:#3a2a55;box-shadow:0 4px 0 #0002;cursor:pointer;font:inherit}
 .spiel .sp-story img{width:64px}.spiel .sp-story b{display:block;color:#e0661c}
 .sp-mapbox{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #0002}.sp-mapbox>img.sp-mapimg,.sp-mapbox>img:first-child{width:100%;display:block}
-.sp-st{position:absolute;transform:translate(-50%,-50%);width:clamp(34px,6.4vw,64px);height:clamp(34px,6.4vw,64px);border-radius:50%;border:4px solid #fff;background:#ffcf2e;color:#3a2a55;font:800 clamp(15px,2.4vw,24px) inherit;font-family:inherit;box-shadow:0 4px 0 #0003;cursor:pointer;display:grid;place-items:center;padding:4px}
-.sp-st.done{background:#fff}.sp-st.done svg{width:100%}.sp-st.lock{background:#ddd;color:#999;opacity:.8}.sp-st.next{animation:pulse 1.2s infinite}
-.sp-mapbox>.sp-fig{position:absolute;height:19%;width:auto;max-width:none;transform:translate(-50%,-96%);pointer-events:none;filter:drop-shadow(0 6px 4px #0005);animation:spbob 2.4s ease-in-out infinite}
+.sp-mapbox{background:#2a1f3d}
+.sp-world{position:relative;animation:spcam 1.8s cubic-bezier(.2,.7,.2,1) both}.sp-world>img:first-child{width:100%;display:block;filter:saturate(1.12) contrast(1.04)}
+.sp-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#1a0f2a66 100%)}
+@keyframes spcam{from{transform:scale(1.45);filter:blur(2px)}to{transform:scale(1);filter:none}}
+.sp-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.sp-trail path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.sp-trail .glow{stroke:#ffe27a;stroke-width:14;opacity:.45;filter:blur(4px)}
+.sp-trail .dots{stroke:#fff8d6;stroke-width:6;stroke-dasharray:1 16;animation:spdash 1.6s linear infinite}
+@keyframes spdash{to{stroke-dashoffset:-34}}
+.sp-air{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sp-air i{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(#fff,#fff6 40%,transparent 70%);transform:scale(var(--s));animation:spfloat var(--t) ease-in-out var(--w) infinite;opacity:0}
+@keyframes spfloat{0%{opacity:0;translate:0 0}30%{opacity:.9}100%{opacity:0;translate:14px -70px}}
+.sp-st{position:absolute;transform:translate(-50%,-50%);width:clamp(40px,7vw,74px);height:clamp(40px,7vw,74px);border-radius:50%;border:3px solid #fff9;color:#fff;font:900 clamp(16px,2.6vw,28px) inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;padding:6px;
+ background:radial-gradient(circle at 34% 28%,#fffbe0 0 12%,#ffd84a 30%,#f2a100 75%,#c97800);
+ box-shadow:0 7px 0 #9a5a00,0 12px 16px #0007,inset 0 -7px 10px #0003,inset 0 5px 7px #fffa;text-shadow:0 2px 0 #a85f00,0 0 6px #0004;
+ animation:spin .5s cubic-bezier(.3,1.6,.5,1) calc(.6s + var(--i)*.06s) both;transition:transform .15s}
+@keyframes spin{from{transform:translate(-50%,-50%) scale(0)}}
+.sp-st:hover{transform:translate(-50%,-56%) scale(1.06)}.sp-st.press{transform:translate(-50%,-44%) scale(.92);box-shadow:0 2px 0 #9a5a00,0 4px 6px #0007}
+.sp-st.done{background:radial-gradient(circle at 34% 28%,#eaffd8 0 12%,#7ed957 32%,#3fa535 75%,#2a7a25);box-shadow:0 7px 0 #1f5c1b,0 12px 16px #0007,inset 0 -7px 10px #0003,inset 0 5px 7px #fffa}
+.sp-st.done svg{width:100%;filter:drop-shadow(0 3px 2px #0005)}
+.sp-st.lock{background:radial-gradient(circle at 34% 28%,#f4f4f4 0 10%,#b9b6c2 35%,#7d7a88 80%);box-shadow:0 7px 0 #4d4a57,0 12px 16px #0007,inset 0 -7px 10px #0003,inset 0 5px 7px #fff8;color:#ececf2;text-shadow:0 2px 0 #4d4a57}
+.sp-st.lock::after{content:"🔒";position:absolute;right:-14%;bottom:-12%;font-size:.8em;filter:drop-shadow(0 2px 1px #0006)}
+.sp-st.goal{width:clamp(54px,9.4vw,100px);height:clamp(54px,9.4vw,100px);background:conic-gradient(from 20deg,#ff6b8b,#ffc23a,#7ee06a,#4cc3ff,#b07cff,#ff6b8b);border:4px solid #fff}
+.sp-st.goal::before{content:"⭐";position:absolute;top:-34%;font-size:.95em;filter:drop-shadow(0 3px 2px #0006);animation:spbob 2s ease-in-out infinite}
+.sp-st.next{z-index:3}.sp-st.next::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:4px solid #fff;animation:spring 1.4s ease-out infinite}
+.sp-st.goal.next::before{content:"⭐";inset:auto;border:0}
+@keyframes spring{from{transform:scale(.7);opacity:1}to{transform:scale(1.5);opacity:0}}
+.sp-st.unlock{animation:spunlock .9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes spunlock{0%{transform:translate(-50%,-50%) scale(.6) rotate(-20deg);filter:brightness(2)}60%{transform:translate(-50%,-50%) scale(1.3) rotate(6deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+.sp-st.shake{animation:spshake .4s}
+@keyframes spshake{25%{transform:translate(-62%,-50%)}75%{transform:translate(-38%,-50%)}}
+.sp-world>.sp-fig{position:absolute;height:21%;width:auto;max-width:none;transform:translate(-100%,-88%);pointer-events:none;z-index:4;filter:drop-shadow(0 8px 6px #0006);animation:spbob 2.4s ease-in-out infinite}
+.sp-world>.sp-fig.hop{animation:none}
+.sp-shadow{position:absolute;width:6%;height:2.4%;border-radius:50%;background:#0006;filter:blur(3px);transform:translate(-130%,-40%);z-index:2;pointer-events:none}
 @keyframes spbob{50%{margin-top:-8px}}
 .sp-cnt{margin-inline-start:auto;font-weight:800;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 #0002}
 .sp-level{background:#fff;border-radius:28px;padding:14px;box-shadow:0 6px 0 #0002}
