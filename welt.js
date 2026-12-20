@@ -82,3 +82,65 @@ async function malenBild(src) {
   ctr.append(undo, clear, pr, dl, done); P.append(ctr);
   say(Object.keys(store).length ? lTipp : lStart);
 }
+
+/* 2) Kino-Geschichte: ganzseitige Filmbilder mit Kamerafahrt, Untertitel und schwebenden Wahlkarten */
+function kinoBuch(title) {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  P.append(titlebar(title, leave));
+  if (!document.getElementById("wkcss")) document.head.append(el("style", { id: "wkcss" }, `
+.wk{position:relative;width:min(100%,calc((100vh - 170px)*1.5));margin:0 auto;aspect-ratio:3/2;border-radius:24px;overflow:hidden;background:#1d1430;box-shadow:0 8px 0 #0002}
+.wk .shot{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity .9s ease}
+.wk .shot.on{opacity:1}.wk .shot.on.kb1{animation:wkb1 16s ease-in-out infinite alternate}.wk .shot.on.kb2{animation:wkb2 16s ease-in-out infinite alternate}
+@keyframes wkb1{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-2%,-1.5%)}}
+@keyframes wkb2{from{transform:scale(1.1) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
+.wk .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 60%,#0006)}
+.wk .sub{position:absolute;left:4%;right:4%;bottom:4%;display:flex;gap:12px;align-items:center;padding:12px 18px;border-radius:20px;
+ background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(14px,1.9vw,22px);box-shadow:0 6px 20px #0004;animation:wkup .6s cubic-bezier(.2,1.4,.4,1)}
+.wk .sub button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#ffcf2e;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #c9971d}
+@keyframes wkup{from{transform:translateY(40px);opacity:0}}
+.wk .chs{position:absolute;right:3%;top:5%;bottom:20%;display:flex;flex-direction:column;justify-content:center;gap:3%}
+.wk .ch{height:clamp(80px,26%,190px);aspect-ratio:1;border-radius:26px;border:5px solid #fff;background:#ffffffd9;cursor:pointer;padding:8px;display:grid;place-items:center;
+ box-shadow:0 10px 0 #0003,0 14px 24px #0005;animation:wkbob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}
+.wk .ch img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #0004)}
+.wk .ch.photo{padding:0;overflow:hidden}.wk .ch.photo img{object-fit:cover}
+.wk .ch:hover{transform:scale(1.07)}
+@keyframes wkbob{50%{transform:translateY(-12px) rotate(1.5deg)}}
+.wk .ch.go{animation:wkgo .7s ease-in forwards}
+@keyframes wkgo{to{transform:translate(var(--tx),var(--ty)) scale(.2) rotate(30deg);opacity:0}}
+.wk .ch.no{animation:shake .4s}
+.wk .next{position:absolute;right:4%;top:6%;width:70px;height:70px;border-radius:50%;border:0;background:#ffcf2e;font-size:30px;cursor:pointer;box-shadow:0 6px 0 #c9971d;animation:pulse 1.2s infinite}
+.wk .spk{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;pointer-events:none;animation:wmsp 1s ease-out forwards}`));
+  const box = el("div", { class: "wk" }); P.append(box);
+  let flip = 0, cur0 = null;
+  const page = (src, id, choices) => {
+    if (my !== run) return;
+    const sh = el("div", { class: "shot kb" + (1 + (flip++ % 2)), style: `background-image:url('${src}')` });
+    box.querySelectorAll(".sub,.chs,.next").forEach(x => x.remove());
+    box.append(sh); requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add("on")));
+    if (cur0) { const old = cur0; setTimeout(() => old.remove(), 1000); } cur0 = sh;
+    if (!box.querySelector(".vig")) box.append(el("div", { class: "vig" })); else box.append(box.querySelector(".vig"));
+    const sub = el("div", { class: "sub" }, `<button aria-label="Vorlesen">🔊</button><span>${LINES[id]}</span>`);
+    sub.querySelector("button").onclick = () => say(id); box.append(sub);
+    const chs = el("div", { class: "chs" });
+    choices.forEach(([label, img, fn, photo], i) => {
+      if (!img) { const n = el("button", { class: "next", "aria-label": label }, "▶"); n.onclick = () => { fx("tap"); fn(); }; box.append(n); return; }
+      const b = el("button", { class: "ch" + (photo ? " photo" : ""), style: `--i:${i}`, "aria-label": label }, `<img src="${img}" alt="">`);
+      b.onclick = () => { fx("tap"); const r = b.getBoundingClientRect(), R = box.getBoundingClientRect();
+        b.style.setProperty("--tx", (R.left + R.width * .5 - r.left - r.width / 2) + "px"); b.style.setProperty("--ty", (R.top + R.height * .62 - r.top - r.height / 2) + "px");
+        for (let k = 0; k < 12; k++) { const s = el("i", { class: "spk", style: `left:${r.left - R.left + r.width / 2}px;top:${r.top - R.top + r.height / 2}px;--x:${(Math.random() - .5) * 160}px;--y:${(Math.random() - .5) * 160}px` }); box.append(s); setTimeout(() => s.remove(), 1000); }
+        b.classList.add("go"); setTimeout(() => fn(b), 650); };
+      chs.append(b); });
+    if (chs.children.length) box.append(chs);
+    say(id);
+  };
+  return page;
+}
+function gartenStory() {                   /* Garten: Tropfis Farben-Picknick als Kino-Geschichte (gleiche Sätze) */
+  const page = kinoBuch("📖 Tropfis Farben-Picknick"), G = n => "img/garten/" + n + ".webp";
+  let pack = "";
+  const p1 = () => page(G("picknick-start"), "s1", [["Erdbeere", G("rot-erdbeere"), () => { pack = "erdbeere"; p2(); }], ["Banane", G("gelb-banane"), () => { pack = "banane"; p2(); }], ["Apfel", G("gruen-apfel"), () => { pack = "apfel"; p2(); }]]);
+  const p2 = () => page(G("picknick-" + pack), "s2_" + pack, [["blaue Brücke", G("bruecke-blau"), () => p3("blau"), true], ["rote Brücke", G("bruecke-rot"), () => p3("rot"), true]]);
+  const p3 = c => page(G("bruecke-" + c), "s3_" + c, [["weiter", null, p4]]);
+  const p4 = () => page(G("picknick-decke"), "s4", [["Ende", null, () => say("s_ende").then(finishStation)]]);
+  p1();
+}
