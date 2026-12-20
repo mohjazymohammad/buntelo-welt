@@ -237,7 +237,7 @@ function traceEng(ctx, strokes, o = {}) {
   const [W, Hh] = o.vb || [700, 400], tol = o.tol || 26, cut = o.mode === "schere";
   const S2 = strokes.map(s => resample(s, 3));
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${Hh}`, class: "trace" + (cut ? " cut" : "") });
-  svg.innerHTML = (o.bg || "") + S2.map((s, i) => s.length > 1 ? `<g class="st" data-i="${i}"><path class="road" d="${dPath(s)}" stroke-width="${tol * 2}"/><path class="guide" d="${dPath(s)}"/><path class="ink" d=""/></g>` : `<g class="st" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><circle class="guide dotg" cx="${s[0][0]}" cy="${s[0][1]}" r="7"/><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>`).join("")
+  svg.innerHTML = (o.bg || "") + S2.map((s, i) => s.length > 1 ? `<g class="st" data-i="${i}"><path class="road" d="${dPath(s)}" stroke-width="${tol * 2}"/><path class="guide" d="${dPath(s)}"/><path class="ink" d=""/></g>` : (o.nutDots ? `<g class="st nutdot" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><g class="nutg">${NUT_AT(s[0][0], s[0][1], .75)}</g><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>` : `<g class="st" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><circle class="guide dotg" cx="${s[0][0]}" cy="${s[0][1]}" r="7"/><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>`)).join("")
     + `<g class="marks"></g><g class="tip">${cut ? `<g class="scis"><path class="jaw a" d="M0 0L40 -10 40 -2z"/><path class="jaw b" d="M0 0L40 10 40 2z"/><circle cx="-10" cy="-10" r="9"/><circle cx="-10" cy="10" r="9"/></g>` : FACE(0, 0, .72)}</g>`;
   ctx.box.append(svg);
   if (o.after) o.after(svg);
@@ -253,7 +253,7 @@ function traceEng(ctx, strokes, o = {}) {
   const ink = () => { const g = svg.querySelectorAll(".st")[si], s = S2[si]; if (s.length > 1) g.querySelector(".ink").setAttribute("d", dPath(s.slice(0, k + 1))); };
   const finishStroke = async () => {
     const g = svg.querySelectorAll(".st")[si]; g.classList.add("fertig"); g.classList.remove("act");
-    if (S2[si].length === 1) g.querySelector(".ink").setAttribute("r", 9);
+    if (S2[si].length === 1 && !o.nutDots) g.querySelector(".ink").setAttribute("r", 9);
     fx(cut ? "mampf" : "ok"); drawing = false;
     if (o.onStroke) o.onStroke(si, svg);
     si++;
@@ -850,6 +850,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 svg.trace,svg.maze,svg.dots{width:100%;max-width:860px;max-height:min(62vh,560px);touch-action:none;user-select:none;display:block}
 .trace .road{fill:none;stroke:#efe6f7;stroke-linecap:round;stroke-linejoin:round}.trace circle.road{fill:#efe6f7;stroke:none}
 .trace .guide{fill:none;stroke:#b9a7d6;stroke-width:5;stroke-dasharray:2 11;stroke-linecap:round;stroke-linejoin:round}.trace .dotg{fill:#b9a7d6;stroke:none}
+.trace .nutg{opacity:.35;transition:opacity .3s,transform .3s}.trace .nutdot.fertig .nutg{opacity:1}.arl{font-size:64px;font-weight:800;line-height:1.1;color:#3a2a55;display:block;padding:4px 14px}
 .trace .ink{fill:none;stroke:var(--hc);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}.trace circle.ink{fill:var(--hc)}
 .trace .st{opacity:.4}.trace .st.act,.trace .st.fertig{opacity:1}.trace .st.act .road{stroke:#e6d8f7}.trace.hint .st.act .road{stroke:#ffe08a}
 .trace.wack{animation:wack .35s}@keyframes wack{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -1007,3 +1008,72 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
  #home .doors{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}#home .door{min-height:86px;font-size:12px;padding:8px 2px;border-radius:20px;gap:4px}#home .door svg{width:40px;height:40px}
 }
 `}));
+
+/* ================= حروفي مع بونتيلو – the Arabic letters book (only in Arabic) =================
+   Every letter is drawn from Buntelo's moves, starting at his curl; the letter dots are his nuts. */
+const ARG = (() => {
+  const AL = (x0, y0, x1, y1) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) * 40)); return Array.from({ length: n + 1 }, (_, i) => [x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
+  const AP = (cx, cy, rx, ry, a) => [cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)];
+  const AA = (cx, cy, rx, ry, a0, a1) => { const n = Math.max(8, Math.round(Math.abs(a1 - a0) / 4)); return Array.from({ length: n + 1 }, (_, i) => AP(cx, cy, rx, ry, a0 + (a1 - a0) * i / n)); };
+  const S = (...segs) => segs.reduce((o, g) => o.concat(o.length && Math.hypot(o[o.length - 1][0] - g[0][0], o[o.length - 1][1] - g[0][1]) < 1e-3 ? g.slice(1) : g), []);
+  const D = (x, y) => [[x, y]];
+  const bowl = S(AA(.5, .3, .45, .26, 0, -180));
+  const hah = [S(AL(.15, .75, .7, .75), AL(.7, .75, ...AP(.48, .05, .38, .36, 135)), AA(.48, .05, .38, .36, 135, 315))];
+  const dal = [S(AL(.25, .7, .58, .06), AL(.58, .06, .06, .06))];
+  const ra = [S(AA(.08, .38, .47, .68, 0, -90))];
+  const sin = [S(AL(1.42, .3, 1.4, .06), AL(1.4, .06, 1.28, .06), AL(1.28, .06, 1.25, .26), AL(1.25, .26, 1.22, .06), AL(1.22, .06, 1.1, .06), AL(1.1, .06, 1.07, .26), AL(1.07, .26, 1.04, .06), AL(1.04, .06, .95, .08), AA(.5, .08, .45, .32, 0, -195))];
+  const sad = [S(AA(1.15, .2, .27, .16, 200, -160), AL(...AP(1.15, .2, .27, .16, 200), .92, .06), AA(.48, .06, .44, .32, 0, -195))];
+  const tah = [S(AA(.5, .18, .38, .17, 180, 540)), S(AL(.32, 1, .32, .34))];
+  const ain = [S(AA(.45, .62, .2, .16, 20, 270), AL(.45, .46, .68, .42), AL(.68, .42, ...AP(.45, .02, .36, .34, 135)), AA(.45, .02, .36, .34, 135, 315))];
+  const G = {
+    "ا": [.3, [S(AL(.15, 1, .15, 0))], "زحليقة"],
+    "ب": [1, [bowl, D(.5, -.22)], "خد – قفزة – بندقة تحت"],
+    "ت": [1, [bowl, D(.6, .55), D(.4, .55)], "خد – قفزة – بندقتان فوق"],
+    "ث": [1, [bowl, D(.6, .55), D(.4, .55), D(.5, .78)], "خد – قفزة – ثلاث بندقات فوق"],
+    "ج": [.85, [...hah, D(.48, .05)], "شارب – زحليقة مائلة – خد – بندقة في الوسط"],
+    "ح": [.85, hah, "شارب – زحليقة مائلة – خد"],
+    "خ": [.85, [...hah, D(.42, 1)], "شارب – زحليقة مائلة – خد – بندقة فوق"],
+    "د": [.65, dal, "زحليقة مائلة – شارب"],
+    "ذ": [.65, [...dal, D(.25, .95)], "زحليقة مائلة – شارب – بندقة فوق"],
+    "ر": [.6, ra, "خد نازل"],
+    "ز": [.6, [...ra, D(.55, .68)], "خد نازل – بندقة فوق"],
+    "س": [1.45, sin, "ثلاث أسنان – خد كبير"],
+    "ش": [1.45, [...sin, D(1.3, .55), D(1.08, .55), D(1.19, .78)], "ثلاث أسنان – خد كبير – ثلاث بندقات فوق"],
+    "ص": [1.45, sad, "خصلة – خد كبير"],
+    "ض": [1.45, [...sad, D(1.15, .58)], "خصلة – خد كبير – بندقة فوق"],
+    "ط": [.9, tah, "خصلة – قفزة – زحليقة"],
+    "ظ": [.9, [...tah, D(.62, .62)], "خصلة – قفزة – زحليقة – بندقة فوق"],
+    "ع": [.8, ain, "خد صغير – زحليقة مائلة – خد كبير"],
+    "غ": [.8, [...ain, D(.45, 1)], "خد صغير – زحليقة مائلة – خد كبير – بندقة فوق"],
+    "ف": [1, [S(AA(.8, .3, .13, .12, 270, 630), AL(.8, .18, .78, .06), AL(.78, .06, .12, .06), AL(.12, .06, .05, .28)), D(.8, .62)], "خصلة – شارب – بندقة فوق"],
+    "ق": [.95, [S(AA(.72, .38, .13, .12, 270, 630), AL(.72, .26, .85, .18), AA(.45, .18, .4, .38, 0, -185)), D(.82, .75), D(.64, .75)], "خصلة – خد كبير – بندقتان فوق"],
+    "ك": [.9, [S(AL(.85, 1, .85, .06), AL(.85, .06, .06, .06), AL(.06, .06, .05, .3)), S(AL(.52, .42, .38, .5), AL(.38, .5, .52, .58), AL(.52, .58, .4, .66))], "زحليقة – شارب – قفزة – همزة صغيرة"],
+    "ل": [.8, [S(AL(.75, 1, .75, .25), AA(.42, .25, .33, .33, 0, -180))], "زحليقة – خد"],
+    "م": [.62, [S(AA(.42, .15, .15, .13, 180, 540), AL(.27, .15, .22, -.55))], "خصلة – زحليقة"],
+    "ن": [.9, [S(AA(.45, .25, .4, .42, 10, -190)), D(.45, .62)], "خد كبير – بندقة فوق"],
+    "ه": [.7, [S(AA(.35, .32, .28, .3, 90, 450)), S(AA(.35, .26, .09, .09, 90, 450))], "خصلة – قفزة – خصلة صغيرة"],
+    "و": [.7, [S(AA(.48, .48, .15, .14, -40, 320), AA(.095, .39, .5, .7, 0, -90))], "خصلة – خد نازل"],
+    "ي": [1, [S(AA(.78, .45, .15, .15, 90, 270), AL(.78, .3, .88, .14), AA(.47, .14, .41, .3, 0, -190)), D(.56, -.4), D(.38, -.4)], "خد صغير – خد كبير – بندقتان تحت"]
+  };
+  const o = {}; for (const [k, [w, st, verse]] of Object.entries(G)) o[k] = { w, st, verse }; return o;
+})();
+function glyphPageAr(ch) {
+  return ctx => {
+    const g = ARG[ch], W = 700, Hh = 400, s = Math.min(230, 560 / g.w), base = 265, x0 = (W - g.w * s) / 2;
+    ctx.box.append(el("div", { class: "verse", dir: "rtl" }, `<b>${ch}</b> ${g.verse}`));
+    const lin = `<g class="lin"><path d="M20 ${base - s}H${W - 20}"/><path class="bl" d="M20 ${base}H${W - 20}"/><path d="M20 ${base + .5 * s}H${W - 20}"/></g>`;
+    traceEng(ctx, g.st.map(st => st.map(([x, y]) => [x0 + x * s, base - y * s])), { vb: [W, Hh], tol: Math.max(20, s * .11), bg: lin, nutDots: true });
+  };
+}
+function bArabic() {
+  const r = rng(2828), P = [];
+  const nutQ = (opts, ok, q) => ({ t: nat("بونتيلو أكل البندقات!"), lv: nat("صفحة البندقات"), say: nat(`كويك! أكلتُ نقاط الحروف لأنها تشبه البندق! ${q}`), run: ctx => chooseEng(ctx, shufR(r, opts).map(c => ({ html: `<span class="arl">${c}</span>`, ok: c === ok })), { cls: "pics", line: nat(`صحيح، هذا هو حرف ${ok}! شكراً، سأعيد البندقات إلى مكانها.`) }) });
+  const after = { "ث": nutQ(["ب", "ت", "ث"], "ت", "أيّ حرف له بندقتان فوق؟"), "خ": nutQ(["ج", "ح", "خ"], "ج", "أيّ حرف بندقته في الوسط؟"), "ز": nutQ(["ر", "ز", "و"], "ز", "أيّ حرف له بندقة فوق؟"), "ش": nutQ(["س", "ش", "ص"], "ش", "أيّ حرف له ثلاث بندقات فوق؟"), "ظ": nutQ(["ط", "ظ", "ض"], "ط", "أيّ حرف ليس له أي بندقة؟"), "غ": nutQ(["ع", "غ", "ف"], "ع", "أيّ حرف هو ع، بلا بندقة؟"), "ي": nutQ(["ي", "ب", "ت"], "ي", "أيّ حرف له بندقتان تحت؟") };
+  Object.keys(ARG).forEach(ch => {
+    const an = anlautNat(ch, r), g = ARG[ch];
+    P.push({ t: nat(`حرف ${ch}`), lv: nat(g.verse), say: nat(`${ch}: ${g.verse}. ابدأ من خصلتي!`), run: chain(glyphPageAr(ch), ...(an ? [an] : [])) });
+    if (after[ch]) P.push(after[ch]);
+  });
+  return P;
+}
+if (LANG === "ar") { BOOKS.unshift({ n: "A1", t: nat("حروفي مع بونتيلو"), age: "ab 4", c: "#e0661c", hi: nat("كويك! نقاط الحروف العربية تشبه بندقاتي! ابدأ دائماً من خصلتي، وضع كل بندقة في مكانها."), build: () => bArabic() }); BOOK_CAT.A1 = "abc"; }
