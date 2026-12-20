@@ -168,7 +168,7 @@ function gartenStory() {                   /* Garten: Tropfis Farben-Picknick al
    Texte: nur vorhandene (Stationsnamen, Begrüßung). */
 const W_HUB = {
   garten: {
-    bg: "img/welt1/insel.webp", ratio: 1.5,
+    bg: "img/welt1/insel.webp", ratio: 1.5, intro: "videos/w1-willkommen.mp4",
     /* Station: Bildausschnitt [x,y,b,h] in %, Marker [x,y] in % */
     st: {
       film:  { box: [5, 57, 23, 25], pin: [17, 59] },
@@ -267,6 +267,7 @@ function weltHub(w) {
   const W = $("#world"); W.innerHTML = ""; W.append(titlebar(w.icon + " " + w.name, home));
   const box = el("div", { class: "wh" }), wrapO = el("div", { class: "whw" }, `<div class="blur" style="background-image:${IMG}"></div>`);
   wrapO.append(box); W.append(wrapO);
+  if (H.intro && wOk() && !(S.intro || {})[w.id]) { S.intro = S.intro || {}; S.intro[w.id] = 1; save(); setTimeout(() => my === run && gfVideo(box, H.intro, () => my === run && document.body.contains(box)), 300); }
   const cam = el("div", { class: "cam", style: `--ox:${H.start[0]}%;--oy:${H.start[1]}%` }); box.append(cam);
   cam.append(el("div", { class: "bg", style: `background-image:${IMG}` }), el("div", { class: "water", style: `clip-path:${H.water}` }), el("div", { class: "shade" }),
     el("div", { class: "rays", style: `--sx:${H.sun[0]}%;--sy:${H.sun[1]}%` }));
@@ -391,8 +392,6 @@ async function gartenFilm() {
 .gf .orb{position:absolute;width:4cqw;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out,width .9s;z-index:6}
 .gf .sub{position:absolute;left:3%;right:3%;bottom:3%;display:flex;gap:10px;align-items:center;padding:clamp(5px,1.2cqw,10px) clamp(8px,2cqw,16px);border-radius:16px;background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(10px,2.2cqw,21px);box-shadow:0 6px 20px #0004;z-index:8}
 .gf .sub b{flex:none;width:clamp(36px,4.4cqw,56px);height:clamp(36px,4.4cqw,56px);border-radius:50%;background:#fff center/cover;box-shadow:0 0 0 3px #ffcf2e}
-.gf .gfv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;transition:opacity .6s;background:#000}.gf .gfv.on{opacity:1}
-.gf .gfv-skip{position:absolute;right:2%;top:3%;z-index:10;width:clamp(38px,5cqw,56px);height:clamp(38px,5cqw,56px);border-radius:50%;border:0;background:#ffffffd9;font-size:clamp(16px,2.4cqw,26px);cursor:pointer}
 .gf .spk{position:absolute;width:1cqw;height:1cqw;border-radius:50%;pointer-events:none;animation:wmsp 1s ease-out forwards;z-index:7}`));
   const box = el("div", { class: "gf" }), cam = el("div", { class: "cam" });
   const grey = el("div", { class: "bg grey" }), col = el("div", { class: "bg col" });
@@ -437,12 +436,17 @@ async function gartenFilm() {
       camTo(S1.at[0], S1.at[1], 1.2); mPose("zeigt");
       await jump((S1.at[0] + 78.5) / 2, Math.min(S1.at[1], 60) + 4); await jump(S1.at[0] + 5, S1.at[1] + 3); tPose("04-tupft");
       await line(S1.l1, "t");
-      /* Tuti carries the colour to its pot */
-      const orb = el("img", { class: "orb", src: F("klecks-" + S1.c), style: `left:${S1.at[0]}%;top:${S1.at[1] - 4}%` }); box.append(orb);
-      h.style.opacity = 0; fx("mampf"); say("mampf"); camTo(70, 70, 1.15);
-      await wait(80); const [px, py] = POT[S1.c]; orb.style.left = px + "%"; orb.style.top = py - 8 + "%"; orb.style.width = "2.5cqw";
-      await jump(px + (S1.c === "rot" || S1.c === "blau" ? -5 : 5), py - 3); await wait(250);
-      orb.remove(); pots[S1.c].classList.remove("grey"); sparks(px, py - 8, COL[S1.c], 18); tPose("05-stempelt"); fx("ptui"); say("ptui");
+      /* the red colour: a real film clip of Tuti collecting it; the others are animated on the stage */
+      const vid = S1.c === "rot" ? await gfVideo(box, "videos/w1-rot.mp4", alive) : false;
+      if (!alive()) throw 0;
+      if (vid) { const [px, py] = POT[S1.c]; h.style.opacity = 0; pots[S1.c].classList.remove("grey"); move(tuti, px - 5, py - 3); tPose("05-stempelt"); sparks(px, py - 8, COL[S1.c], 18); fx("ptui"); }
+      else {
+        const orb = el("img", { class: "orb", src: F("klecks-" + S1.c), style: `left:${S1.at[0]}%;top:${S1.at[1] - 4}%` }); box.append(orb);
+        h.style.opacity = 0; fx("mampf"); say("mampf"); camTo(70, 70, 1.15);
+        await wait(80); const [px, py] = POT[S1.c]; orb.style.left = px + "%"; orb.style.top = py - 8 + "%"; orb.style.width = "2.5cqw";
+        await jump(px + (S1.c === "rot" || S1.c === "blau" ? -5 : 5), py - 3); await wait(250);
+        orb.remove(); pots[S1.c].classList.remove("grey"); sparks(px, py - 8, COL[S1.c], 18); tPose("05-stempelt"); fx("ptui"); say("ptui");
+      }
       await wait(900);
       /* Mila paints, the colour comes back */
       mPose("malt"); camTo(40, 45, 1.05); tPose("10-malt");
@@ -462,7 +466,8 @@ async function gartenFilm() {
 }
 
 /* small landscape phones: the stage uses the full height */
-(() => { const st = document.createElement("style"); st.textContent = `@media (max-height:500px) and (orientation:landscape){
+(() => { const st = document.createElement("style"); st.textContent = `.gfv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:9;opacity:0;transition:opacity .6s;background:#000}.gfv.on{opacity:1}.gfv-skip{position:absolute;right:2%;top:3%;z-index:10;width:clamp(38px,5cqw,56px);height:clamp(38px,5cqw,56px);border-radius:50%;border:0;background:#ffffffd9;font-size:clamp(16px,2.4cqw,26px);cursor:pointer}
+@media (max-height:500px) and (orientation:landscape){
 .wk,.gf,.g3box{width:min(100%,calc((100vh - 96px)*1.5))!important}
 .wh{width:min(100%,calc((100vh - 96px)*1.5))!important}
 .wk .sub{padding:6px 10px}.wk .sub button{width:32px;height:32px;font-size:15px}}
