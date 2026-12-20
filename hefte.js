@@ -129,14 +129,14 @@ function openHeft(b, i) {
   H = { b, pages, i };
   show("play"); const P = $("#play"); P.innerHTML = ""; ++run;
   P.className = "screen on heft"; P.style.setProperty("--hc", b.c);
-  const bar = titlebar(`<img class="hcov" src="${IMG("img/hefte/cover-" + b.n + ".webp")}" alt="">${b.t}`, () => { stopVoice(); P.className = "screen"; home(); });
+  const bar = titlebar(`<img class="hcov" src="${b.cov || IMG("img/hefte/cover-" + b.n + ".webp")}" alt="">${b.t}`, () => { stopVoice(); P.className = "screen"; b.back ? b.back() : home(); });
   P.append(bar);
   const pass = el("div", { class: "hpass", title: "Buntelos Backen-Pass" }, `<div class="hp-face"><img src="img/kopf.webp" alt=""><i class="ck l"></i><i class="ck r"></i></div><div class="hp-bar"><b></b></div><span class="hp-n"></span>`);
   bar.append(pass);
   const page = el("div", { class: "hpage" });
   const nav = el("div", { class: "hnav" });
   P.append(page, nav);
-  S.last = { k: "h", n: b.n }; if (!st.seen) st.seen = 1; save();
+  if (BOOKS.includes(b)) S.last = { k: "h", n: b.n }; if (!st.seen) st.seen = 1; save();
   renderPage(true);
 }
 function updPass() {
@@ -209,11 +209,12 @@ async function pageDone(my, opts) {
 }
 function finale() {
   ++run; const box = $("#play .hpage"); box.innerHTML = "";
-  box.append(el("div", { class: "hfinale" }, `<img class="fj" src="img/buntelo-jubel.webp" alt=""><h2>Quiek, quiek – Backen voll!</h2><p>Du hast „${H.b.t}“ geschafft. Alle ${H.pages.length} Nüsse sind in meinen Backen!</p><img class="fc" src="${IMG("img/hefte/cover-" + H.b.n + ".webp")}" alt=""><div class="controls"></div>`));
+  box.append(el("div", { class: "hfinale" }, `<img class="fj" src="img/buntelo-jubel.webp" alt=""><h2>Quiek, quiek – Backen voll!</h2><p>Du hast „${H.b.t}“ geschafft. Alle ${H.pages.length} Nüsse sind in meinen Backen!</p><img class="fc" src="${(H.b.cov || IMG("img/hefte/cover-" + H.b.n + ".webp"))}" alt=""><div class="controls"></div>`));
   const c = box.querySelector(".controls");
   const a = el("button", {}, "↻ Von vorn"); a.onclick = () => { H.i = 0; renderPage(false); };
   const b = el("button", { class: "big" }, "📚 Nächstes Buch"); b.onclick = () => { const k = BOOKS.indexOf(H.b); openHeft(BOOKS[(k + 1) % BOOKS.length]); };
   c.append(a, b); fx("win"); say(T("Quiek, quiek – du hast es geschafft! Meine Backen sind voll. Danke!"));
+  if (H.b.onFin) { b.textContent = "🧪 Zurück ins Labor"; b.onclick = () => H.b.onFin(); }
 }
 
 /* ======================= engines ======================= */
@@ -866,6 +867,19 @@ svg.trace,svg.maze,svg.dots{width:100%;max-width:860px;max-height:min(62vh,560px
 .grp{min-width:150px;min-height:80px;display:flex;align-items:center}
 @media (max-width:760px){.shelf{grid-template-columns:repeat(3,1fr);gap:18px 10px}.hpass .hp-bar{display:none}#play.heft .titlebar{flex-wrap:wrap}.hp-bunt{width:52px;height:52px}.hp-say{font-size:15px}.scene-pose{margin-bottom:-24px}.scene-pose img{height:70px}.cface{width:90px}.chk{min-width:96px;min-height:90px}.sudo{grid-template-columns:repeat(4,56px)}.sc{width:56px;height:56px}.chb{min-width:76px;min-height:76px}.chz.pics .chb img{width:86px;height:86px}}
 `}));
+
+/* ---------------- Linas Labor: three little lab notebooks ---------------- */
+const LAB_BOOKS = [
+  { n: "L1", t: "Linas Zauber-Experimente", c: "#067977", cov: "img/team/face-lina.webp", hi: "Willkommen in meinem Labor! Hier probiere ich neue Zaubertricks aus. Hilfst du mir? Quiek, quiek!", build: () => pagesOf(BOOKS.find(b => b.n === "12")).slice(0, 8) },
+  { n: "L2", t: "Das Schwung-Labor", c: "#0b8f7c", cov: "img/team/face-lina.webp", hi: "Mein Zauberstift braucht Schwung! Fahr die Linien nach, dann funkelt er wieder.", build: () => pagesOf(BOOKS.find(b => b.n === "19")).slice(0, 6) },
+  { n: "L3", t: "Was Lina malt, wird lebendig", c: "#d93a8c", cov: "img/team/face-lina.webp", hi: "Pssst! Ich zeige dir mein Geheimnis: Was ich male, wird lebendig. Mal mit – dann siehst du es!", build: () => pagesOf(BOOKS.find(b => b.n === "06")).slice(0, 6) }
+];
+function labHeft(k) {
+  const b = LAB_BOOKS[k];
+  b.back = () => { stopVoice(); $("#play").className = "screen"; leave(); };
+  b.onFin = () => { $("#play").className = "screen"; finishStation(); };
+  openHeft(b);
+}
 
 /* =====================================================================
    Home page: Buntelos Backen (one nut counter for everything) and the

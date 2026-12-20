@@ -698,6 +698,11 @@ Object.assign(LINES, {
   q_richtig1: "Richtig! Ptui! Da ist es!", q_richtig2: "Genau! Ptui!", q_richtig3: "Super geraten! Ptui!",
   q_falsch: "Hmm, schau noch einmal genau auf den Schatten.",
   q_ende: "Du hast alle Backen-Rätsel gelöst! Du bist ein Rätsel-Profi!",
+  labor_willkommen: "Pssst! Das ist Linas Labor. Hier probiert Lina neue Zaubertricks aus – und du darfst mitmachen!",
+  lmalen_start: "Jetzt malst du Linas Labor an. Welche Farbe hat der Zaubertrank?",
+  lmalen_tipp: "Tipp: Mal auch die Gläser im Regal und den Stern auf dem Bild an!",
+  lmalen_fertig: "Wunderschön! Linas Labor leuchtet in deinen Farben.",
+  f_lina: "Hallo, ich bin Lina! Mit meinem Sternstift habe ich Buntelo gemalt. Ich mal dir was!",
   rmalen_start: "Jetzt malst du die Rätselburg an. Male auch den Kreis, das Dreieck, das Quadrat und den Stern über dem Tor an!",
   rmalen_tipp: "Weißt du noch? Welche Form hatte der Käse?",
   rmalen_fertig: "Wie schön! Deine Burg leuchtet!",
@@ -1022,6 +1027,36 @@ function doorSVG(kind) {
 function cheekBubble(inside) {   /* Buntelo's cheek seen from the inside – a round, furry window */
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff3dc" stroke="#f2a33a" stroke-width="8"/><g transform="translate(20 20) scale(.6)">${inside}</g></svg>`;
 }
+
+/* ---------------- WORLD: Linas Labor ---------------- */
+const LAB = [
+  ["wand", "x", "#d8f3ee", '<rect x="0" y="0" width="1200" height="520"/>'],
+  ["fenster", "x", "#bfe3ff", '<rect x="80" y="70" width="260" height="220" rx="20"/>'],
+  ["sonne", "x", "#ffd43b", '<circle cx="270" cy="140" r="40"/>'],
+  ["regal", "x", "#c98a4b", '<rect x="820" y="90" width="300" height="24" rx="6"/>'],
+  ["regal2", "x", "#c98a4b", '<rect x="820" y="210" width="300" height="24" rx="6"/>'],
+  ["glas1", "x", "#ff6b9d", '<path d="M850 90V40h30v50z"/>'],
+  ["glas2", "x", "#69db7c", '<path d="M920 90V30h40v60z"/>'],
+  ["glas3", "x", "#4dabf7", '<path d="M1000 90V50h28v40z"/>'],
+  ["buch1", "x", "#7946b3", '<rect x="850" y="150" width="26" height="60"/>'],
+  ["buch2", "x", "#ff8a1f", '<rect x="880" y="160" width="22" height="50"/>'],
+  ["buch3", "x", "#2e9e5b", '<rect x="906" y="145" width="28" height="65"/>'],
+  ["boden", "x", "#e9c79b", '<rect x="0" y="520" width="1200" height="180"/>'],
+  ["tisch", "x", "#a8743f", '<path d="M360 430H860V460H360Z"/>'],
+  ["bein1", "x", "#8a5a36", '<rect x="390" y="460" width="24" height="150"/>'],
+  ["bein2", "x", "#8a5a36", '<rect x="806" y="460" width="24" height="150"/>'],
+  ["kolben", "x", "#c3f0ff", '<path d="M470 300V250h40v50l60 110q8 20-14 20H424q-22 0-14-20z"/>'],
+  ["trank", "x", "#9b5de5", '<path d="M432 380h116l24 34q6 16-12 16H420q-18 0 -12-16z"/>'],
+  ["reagenz1", "x", "#ffd43b", '<rect x="640" y="330" width="26" height="100" rx="13"/>'],
+  ["reagenz2", "x", "#ff6b6b", '<rect x="690" y="310" width="26" height="120" rx="13"/>'],
+  ["reagenz3", "x", "#38d9a9", '<rect x="740" y="340" width="26" height="90" rx="13"/>'],
+  ["staffelei", "x", "#d9a066", '<path d="M940 610L1010 330H1030L1100 610H1080L1020 380L960 610Z"/>'],
+  ["leinwand", "x", "#ffffff", '<rect x="930" y="300" width="180" height="150" rx="6"/>'],
+  ["bildstern", "x", "#ffc61a", '<path d="M1020 330l14 30 32 4-24 22 6 32-28-16-28 16 6-32-24-22 32-4z"/>'],
+  ["teppich", "x", "#ff9fc8", '<ellipse cx="600" cy="640" rx="260" ry="40"/>']
+];
+const LAB_DECO = '<g fill="#fff" opacity=".8"><circle cx="490" cy="230" r="10"/><circle cx="510" cy="200" r="7"/><circle cx="495" cy="175" r="5"/></g><g fill="none" stroke="#3a2a55" stroke-width="4" stroke-linecap="round"><path d="M210 70v220M80 180h260" opacity=".5"/></g>';
+const labSVG = (mode, store) => sceneSVG(LAB, LAB_DECO, mode, store || colStore("labor"));
 
 /* ---------------- WORLD 3: Zahlen-Stadt ---------------- */
 /* Lina painted a town. Each house wakes up when Buntelo's Backen-Express brings as many nuts as its number */
@@ -1558,7 +1593,17 @@ const WORLDS = [
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal den Spielplatz an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => spielSVG("outline") },
       { id: "story", type: ["geschichten"], icon: "📖", name: "Wer rutscht zuerst?", min: 4, goal: "Abwechseln, warten können, andere ermutigen", run: () => spielStory(), pic: () => tilesRow([thing("maus", "#b8b8c8"), thing("herz", "rot"), thing("nuss", "#c98a4b")]) }
     ] },
-  { id: "labor", name: "Linas Labor", x: 82, y: 82, c: "#067977" }
+  { id: "labor", friend: { id: "lina", img: "img/lina.webp", face: "img/team/face-lina.webp", name: "Lina", pet: "Buntelo", tool: "Sternstift", icon: "⭐" }, name: "Linas Labor", icon: "🧪", hello: "labor_willkommen", done: "geschafft", open: true, x: 82, y: 82, c: "#067977", age: "4–6 Jahre",
+    goal: "Logisch denken, Schwünge sicher führen, aus einem Bild eine Geschichte machen.",
+    offline: "Macht ein Mal-Experiment: Einer malt etwas, der andere erzählt, was passiert, wenn es lebendig wird.",
+    scene: labSVG, malen: ["lmalen_start", "lmalen_tipp", "lmalen_fertig"],
+    print: "Male Linas Labor an – welche Farbe hat der Zaubertrank?",
+    stations: [
+      { id: "spiel", lbl: "Spiel", type: ["spielen", "lernen"], icon: "🧪", name: "Zauber-Experimente", min: 6, goal: "Logik: Muster, Paare, Rätsel", run: () => labHeft(0), pic: () => tilesRow([pic("stern"), pic("herz"), pic("stern")]) },
+      { id: "schwung", lbl: "Schwung-Übung", type: ["lernen"], icon: "〰️", name: "Das Schwung-Labor", min: 5, goal: "Schwünge führen, Stifthaltung, Feinmotorik", run: () => labHeft(1), pic: () => labSVG("colour") },
+      { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal das Labor an", min: 10, goal: "Feinmotorik, eigene Farben wählen, zum Ausdrucken", run: () => colouring(), pic: () => labSVG("outline") },
+      { id: "story", lbl: "Mal-Geschichte", type: ["geschichten", "kreativ"], icon: "✨", name: "Was Lina malt, wird lebendig", min: 6, goal: "Nachmalen, ausmalen, erzählen", run: () => labHeft(2), pic: () => tilesRow([pic("blume"), pic("schmetterling")]) }
+    ] }
 ];
 const DOORS = [
   { id: "spielen", icon: "🎮", name: "Spielen", bg: "#f1e9ff", sh: "#cdb8fb" },
@@ -1726,11 +1771,11 @@ const HOME_LOOPS = {
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
 function malkasten() {
   const box = el("div", { class: "kasten rise", style: "--d:.28s" });
-  const lid = el("div", { class: "klid", role: "button", tabindex: "0" }, `<svg viewBox="0 0 40 40"><path d="M20 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L1 16l14-1z" fill="#ffd84a" stroke="#fff4d6" stroke-width="2"/></svg><div><b>${WORLDS.filter(w => w.friend && friendDone(w)).length} von ${WORLDS.filter(w => w.friend).length} Freunden sind schon da</b><small>Tipp auf einen Freund!</small></div>`);
+  const lid = el("div", { class: "klid", role: "button", tabindex: "0" }, `<svg viewBox="0 0 40 40"><path d="M20 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L1 16l14-1z" fill="#ffd84a" stroke="#fff4d6" stroke-width="2"/></svg><div><b>${WORLDS.filter(w => w.friend && friendDone(w)).length} von ${WORLDS.filter(w => w.friend && w.id !== "labor").length} Freunden sind schon da</b><small>Tipp auf einen Freund!</small></div>`);
   lid.onclick = () => { fx("tap"); say("f_kasten"); };
   box.append(lid);
   const g = el("div", { class: "kfach" });
-  WORLDS.filter(w => w.friend).forEach(w => {
+  WORLDS.filter(w => w.friend && w.id !== "labor").forEach(w => {
     const f = w.friend, on = friendDone(w);
     const b = el("button", { class: "fach" + (on ? "" : " zu") + (on && S.newFriend === f.id ? " neu" : ""), "aria-label": on ? `${f.name} und ${f.pet}` : `Noch nicht da: ${w.name}` },
       `<img src="${f.img}" alt="" loading="lazy"><span class="fn">${on ? `${f.name} & ${f.pet}` : f.icon + " " + f.tool}</span><span class="ft">${w.name}</span>`);
@@ -1780,7 +1825,7 @@ function openWorld(id) {
   const next = w.stations.find(s => !isDone(id, s.id));
   w.stations.forEach((s, i) => {
     const c = el("button", { class: "scard rise " + (isDone(id, s.id) ? "done" : s === next ? "next" : ""), style: `--c:${w.c};--d:${.1 + i * .08}s`, "aria-label": s.name },
-      `<div class="pic">${stationPic(s)}</div><div class="txt">${s.name}<small>${{ film: "Film", spiel: "Spiel", malen: "Malen & Drucken", story: "Mitmach-Geschichte" }[s.id]} · ca. ${s.min} Min.</small></div>`);
+      `<div class="pic">${stationPic(s)}</div><div class="txt">${s.name}<small>${(s.lbl || { film: "Film", spiel: "Spiel", malen: "Malen & Drucken", story: "Mitmach-Geschichte" }[s.id])} · ca. ${s.min} Min.</small></div>`);
     c.onclick = () => { cur = { world: id, station: s.id, from: "world" }; fx("tap"); s.run(); };
     grid.append(c);
   });
@@ -2329,7 +2374,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 11:10";
+const VERSION = "20.12.2026 11:24";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
