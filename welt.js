@@ -365,3 +365,90 @@ function weltHub(w) {
   requestAnimationFrame(loop);
   setTimeout(() => { if (my === run) say(w.hello); }, 1200);
 }
+
+/* 5) gartenFilm(): „Der graue Garten“ als Kino-Szene mit Mila & Tuti (gleiche Sätze g_e1 … g_e4).
+   Der Garten ist grau; Tuti hüpft zu dem einen Ding, das seine Farbe noch hat, trägt die Farbe in ein Näpfchen,
+   Mila malt – und die Farbe breitet sich im Garten aus. */
+async function gartenFilm() {
+  const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
+  const w = world("garten"); P.append(titlebar("🎬 " + w.stations.find(s => s.id === "film").name, leave));
+  if (!document.getElementById("gfcss")) document.head.append(el("style", { id: "gfcss" }, `
+.gf{position:relative;width:min(100%,calc((100vh - 170px)*1.5));margin:0 auto;aspect-ratio:3/2;border-radius:24px;overflow:hidden;background:#cfd8cf;box-shadow:0 8px 0 #0002;container-type:inline-size}
+.gf .cam{position:absolute;inset:0;transition:transform 2.4s cubic-bezier(.45,0,.2,1);transform-origin:50% 50%}
+.gf .bg{position:absolute;inset:0;background:url(img/welt1/spiel-garten.webp) center/100% 100%}
+.gf .bg.grey{filter:grayscale(1) brightness(1.04)}
+.gf .bg.col{-webkit-mask-image:var(--m);mask-image:var(--m)}
+.gf .o{position:absolute;transform:translate(-50%,-100%);transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),filter .8s,opacity .6s}
+.gf .o img{display:block;width:100%;filter:drop-shadow(0 .5cqw .4cqw #0004)}
+.gf .hint{animation:gfglow 1.2s ease-in-out infinite alternate}
+@keyframes gfglow{from{filter:drop-shadow(0 0 .2cqw #fff)}to{filter:drop-shadow(0 0 2cqw #fff) drop-shadow(0 0 1cqw #fffa)}}
+.gf .gfpot.grey{filter:grayscale(1) brightness(1.15)}
+.gf .tuti img{transform-origin:50% 100%;animation:whbr 2.2s ease-in-out infinite}
+.gf .tuti.jump img{animation:gfj .7s ease-out}
+@keyframes gfj{40%{transform:translateY(-45%) scaleY(1.05)}70%{transform:translateY(0) scaleY(.9)}}
+@keyframes whbr{50%{transform:scaleY(.97) scaleX(1.02)}}
+.gf .orb{position:absolute;width:4cqw;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out,width .9s;z-index:6}
+.gf .sub{position:absolute;left:4%;right:4%;bottom:4%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:20px;background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(13px,1.8vw,21px);box-shadow:0 6px 20px #0004;z-index:8}
+.gf .sub b{flex:none;width:clamp(36px,4.4cqw,56px);height:clamp(36px,4.4cqw,56px);border-radius:50%;background:#fff center/cover;box-shadow:0 0 0 3px #ffcf2e}
+.gf .spk{position:absolute;width:1cqw;height:1cqw;border-radius:50%;pointer-events:none;animation:wmsp 1s ease-out forwards;z-index:7}`));
+  const box = el("div", { class: "gf" }), cam = el("div", { class: "cam" });
+  const grey = el("div", { class: "bg grey" }), col = el("div", { class: "bg col" });
+  cam.append(grey, col); box.append(cam); P.append(box);
+  const alive = () => my === run && document.body.contains(box);
+  const blots = []; let raf = 0;
+  const drawM = () => { col.style.setProperty("--m", blots.length ? blots.map(b => `radial-gradient(circle at ${b.x}% ${b.y}%, #000 ${b.r * .8}%, #0000 ${b.r}%)`).join(",") : "linear-gradient(#0000,#0000)"); };
+  const grow = (x, y, to, ms = 1800) => new Promise(ok => { const b = { x, y, r: 0 }; blots.push(b); const t0 = performance.now();
+    const f = now => { if (!alive()) return ok(); const u = Math.min(1, (now - t0) / ms); b.r = to * (1 - (1 - u) ** 3); drawM(); u < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+  drawM();
+  const obj = (src, x, y, wd, cls = "") => { const o = el("div", { class: "o " + cls, style: `left:${x}%;top:${y}%;width:${wd}%` }, `<img src="${src}" alt="" draggable="false">`); cam.append(o); return o; };
+  const move = (o, x, y) => { o.style.left = x + "%"; o.style.top = y + "%"; };
+  const F = n => "img/welt1/figur/" + n + ".webp", G = n => "img/garten/" + n + ".webp";
+  const cols = ["rot", "gelb", "blau", "gruen"], POT = { rot: [70, 73], gelb: [79, 73], blau: [70, 87], gruen: [79, 87] };
+  const pots = {}; cols.forEach(c => pots[c] = obj(F("topf-" + c), POT[c][0], POT[c][1], 9, "gfpot grey"));
+  const tuti = obj(F("tuti-03-wartet"), 78.5, 47, 13, "tuti"), tImg = tuti.firstElementChild;
+  const mila = obj(G("mila-traurig"), 22, 99, 30), mImg = mila.firstElementChild;
+  const tPose = n => tImg.src = F("tuti-" + n), mPose = n => mImg.src = G("mila-" + n);
+  const jump = async (x, y) => { tPose("06-springt"); tuti.classList.remove("jump"); void tuti.offsetWidth; tuti.classList.add("jump"); move(tuti, x, y); fx("tap"); await sleep(750); };
+  const sub = el("div", { class: "sub" }); box.append(sub);
+  const line = async (id, who) => { if (!alive()) throw 0; sub.innerHTML = `<b style="background-image:url(${who === "m" ? "img/solo/mila.webp" : "img/tiere/tuti.webp"})"></b><span>${LINES[id]}</span>`; await say(id); if (!alive()) throw 0; await sleep(250); };
+  const wait = async ms => { await sleep(ms); if (!alive()) throw 0; };
+  const sparks = (x, y, c, n = 14) => { for (let k = 0; k < n; k++) { const s = el("i", { class: "spk", style: `left:${x}%;top:${y}%;background:${c};--x:${(Math.random() - .5) * 18}cqw;--y:${(Math.random() - .5) * 18}cqw` }); box.append(s); setTimeout(() => s.remove(), 1000); } };
+  const camTo = (x, y, s) => { const m = (s - 1) / (2 * s) * 100, cl = v => Math.max(-m, Math.min(m, v)); cam.style.transform = s === 1 ? "none" : `scale(${s}) translate(${cl(50 - x)}%,${cl(50 - y)}%)`; };
+  /* the one thing that still has its colour, and where its colour goes */
+  const STEPS = [
+    { c: "rot", img: G("rot-apfel"), at: [30, 62], wd: 7, l1: "g_rot1", l2: "g_rot2", paint: [[16, 18, 28], [12, 95, 16], [50, 18, 12]] },
+    { c: "gelb", img: G("blau-schmetterling"), hue: "hue-rotate(185deg) saturate(1.6) brightness(1.15)", at: [46, 30], wd: 7, l1: "g_gelb1", l2: "g_gelb2", paint: [[86, 6, 20], [80, 30, 14]] },
+    { c: "blau", img: F("klecks-blau"), at: [62, 39], wd: 4, l1: "g_blau1", l2: "g_blau2", paint: [[55, 2, 40], [66, 36, 16]] },
+    { c: "gruen", img: G("gruen-blatt"), at: [44, 80], wd: 7, l1: "g_gruen1", l2: "g_gruen2", paint: [[35, 70, 45], [10, 30, 30]] }];
+  try {
+    await wait(700); camTo(30, 60, 1.25);
+    await line("g_e1", "m");
+    camTo(70, 60, 1.25); tPose("12-winkt");
+    await line("g_e2", "t");
+    cols.forEach((c, i) => setTimeout(() => sparks(POT[c][0], POT[c][1] - 6, "#fff", 6), i * 200));
+    camTo(50, 50, 1); tPose("03-wartet"); await wait(900);
+    for (const S1 of STEPS) {
+      const h = obj(S1.img, S1.at[0], S1.at[1], S1.wd, "hint"); h.style.opacity = 0; if (S1.hue) h.firstElementChild.style.filter = S1.hue;
+      await wait(60); h.style.opacity = 1; sparks(S1.at[0], S1.at[1] - 4, COL[S1.c], 10);
+      camTo(S1.at[0], S1.at[1], 1.2); mPose("zeigt");
+      await jump((S1.at[0] + 78.5) / 2, Math.min(S1.at[1], 60) + 4); await jump(S1.at[0] + 5, S1.at[1] + 3); tPose("04-tupft");
+      await line(S1.l1, "t");
+      /* Tuti carries the colour to its pot */
+      const orb = el("img", { class: "orb", src: F("klecks-" + S1.c), style: `left:${S1.at[0]}%;top:${S1.at[1] - 4}%` }); box.append(orb);
+      h.style.opacity = 0; fx("mampf"); say("mampf"); camTo(70, 70, 1.15);
+      await wait(80); const [px, py] = POT[S1.c]; orb.style.left = px + "%"; orb.style.top = py - 8 + "%"; orb.style.width = "2.5cqw";
+      await jump(px + (S1.c === "rot" || S1.c === "blau" ? -5 : 5), py - 3); await wait(250);
+      orb.remove(); pots[S1.c].classList.remove("grey"); sparks(px, py - 8, COL[S1.c], 18); tPose("05-stempelt"); fx("ptui"); say("ptui");
+      await wait(900);
+      /* Mila paints, the colour comes back */
+      mPose("malt"); camTo(40, 45, 1.05); tPose("10-malt");
+      await Promise.all([line(S1.l2, "m"), ...S1.paint.map(([x, y, r], k) => sleep(k * 350).then(() => alive() && (sparks(x, y, COL[S1.c], 12), fx("tap"), grow(x, y, r))))]);
+      h.remove(); await jump(78.5, 47); tPose("03-wartet"); await wait(400);
+    }
+    camTo(50, 50, 1); fx("win"); await grow(50, 50, 120, 1600);
+    mPose("jubelt"); tPose("07-jubelt"); for (let k = 0; k < 6; k++) setTimeout(() => alive() && sparks(15 + Math.random() * 70, 15 + Math.random() * 50, COL[cols[k % 4]], 16), k * 180);
+    await line("g_e3", "t");
+    await line("g_e4", "m");
+    await wait(600); finishStation();
+  } catch (e) { /* left the film */ }
+}
