@@ -1851,8 +1851,8 @@ function hub() {
   });
   h.append(grid);
   h.querySelectorAll(".b-vid").forEach(v => v.play().catch(() => {}));
-  h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
-  $("#ver2").onclick = refreshApp;
+  h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button> · <button class="linkbtn" id="imp">Impressum & Datenschutz</button></p>`);
+  $("#ver2").onclick = refreshApp; $("#imp").onclick = impressum;
   if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest(".bcard,button")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
 }
 /* 3D tilt + depth parallax under the finger / mouse */
@@ -2743,6 +2743,22 @@ function parentArea() {
   $("#pdone").onclick = () => { if (S.limitOk !== T0 && limitReached()) S.limitOk = T0; save(); d.close(); $("#pause")?.remove(); };
   $("#reset").onclick = () => { if ($("#reset").dataset.sure) { S = { sound: S.sound, done: {}, level: 1, colouring: {}, limit: S.limit, time: S.time }; save(); d.close(); BER = null; home(); } else { $("#reset").dataset.sure = 1; $("#reset").textContent = "Wirklich löschen?"; } };
 }
+/* ---------------- Impressum & Datenschutz (§ 5 DDG, DSGVO) ---------------- */
+function impressum() {
+  const d = $("#parents");
+  d.innerHTML = `<h2>Impressum</h2>
+  <p class="small" data-notr>Angaben gemäß § 5 DDG<br><b>Auren Haus</b><br>Inhaber: Mohammad Mohjazi<br>Adalbert-Stifter-Straße 8a<br>89423 Gundelfingen<br>Deutschland</p>
+  <p class="small" data-notr>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Mohammad Mohjazi, Anschrift wie oben.</p>
+  <h3>Datenschutz</h3>
+  <p class="small">Buntelos Welt sammelt keine persönlichen Daten. Es gibt kein Konto, keine Werbung, keine Cookies zur Analyse und kein Tracking. Fortschritt, Spracheinstellung und Spielzeit werden nur im Speicher dieses Geräts (localStorage) abgelegt und nirgendwohin gesendet. Sie können sie jederzeit im Elternbereich oder über die Browser-Einstellungen löschen.</p>
+  <p class="small">Die Website wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse, um die Seite anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO). Wir selbst erhalten diese Daten nicht.</p>
+  <p class="small">Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+  <h3>Urheberrecht</h3>
+  <p class="small">Figuren, Bilder, Texte und Töne von Buntelo sind urheberrechtlich geschützt. Ausmalbilder dürfen für den privaten Gebrauch ausgedruckt werden.</p>
+  <div class="controls"><button class="big" id="pdone">Schließen</button></div>`;
+  if (!d.open) d.showModal();
+  $("#pdone").onclick = () => d.close();
+}
 /* ---------------- play time & daily limit (only on this device) ---------------- */
 const dayKey = t => t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate();
 const todayKey = () => dayKey(new Date());
@@ -2761,7 +2777,7 @@ setInterval(() => {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 20:31";
+const VERSION = "20.12.2026 20:41";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
