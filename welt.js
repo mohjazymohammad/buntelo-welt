@@ -311,6 +311,15 @@ function weltHub(w) {
   const place = (x, y, lift = 0, sx = 1, sy = 1) => { const sc = scaleAt(y); tuti.style.left = x + "%"; tuti.style.top = y + "%"; tuti.style.height = H.pet.h * sc + "%";
     tuti.firstElementChild.style.opacity = 1 - lift * .6; tuti.lastElementChild.style.transform = `translateY(${-lift * 100}%) scale(${sx * face},${sy})`; };
   place(tx, ty); cam.append(tuti);
+  /* pose rig: Tuti sits, hops along the trail, cheers on arrival, waves when tapped, naps when left alone */
+  const PO = n => "img/welt1/figur/tuti-" + n + ".webp", pImg = tuti.lastElementChild;
+  ["01-sitzt", "02-steht", "06-springt", "07-jubelt", "11-schlaeft", "12-winkt"].forEach(n => { const i = new Image(); i.src = PO(n); });
+  let idleT = 0, nap = 0;
+  const pose = (n, back = 0) => { pImg.src = PO(n); clearTimeout(idleT); clearTimeout(nap);
+    if (back) idleT = setTimeout(() => { if (my === run && !tuti.classList.contains("hop")) rest(); }, back); };
+  const rest = () => { pose("01-sitzt"); nap = setTimeout(() => { if (my === run && !tuti.classList.contains("hop")) pImg.src = PO("11-schlaeft"); }, 22000); };
+  const wink = () => { if (my !== run || tuti.classList.contains("hop")) return; pose("12-winkt", 1800); setTimeout(wink, 9000 + Math.random() * 6000); };
+  rest(); setTimeout(wink, 3500);
   const sleep_ = ms => new Promise(r => setTimeout(r, ms));
   const hop = async (x, y, r, dur = 300) => { const x0 = tx, y0 = ty; if (Math.abs(x - x0) > .3) face = x > x0 ? -1 : 1; const t0 = performance.now();
     await new Promise(ok => { const f = now => { if (my !== run) return ok(); const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -318,12 +327,14 @@ function weltHub(w) {
       place(tx, ty, h, 2 - sq, sq); t < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
     if (r !== null) dropPaw(x, y, r); };
   tuti.onclick = async e => { e.stopPropagation(); if (tuti.classList.contains("hop")) return; fx("tap"); burst(tx, ty - H.pet.h * scaleAt(ty) * .6, PAWC);
-    tuti.classList.add("hop"); await hop(tx, ty, null, 380); tuti.classList.remove("hop"); place(tx, ty); say(w.hello); };
+    pose("12-winkt"); tuti.classList.add("hop"); await hop(tx, ty, null, 380); tuti.classList.remove("hop"); place(tx, ty); pose("12-winkt", 2200); say(w.hello); };
   let tl = 2.6;
   if (doneN > seen) setTimeout(async () => { if (my !== run) return; tuti.classList.add("hop");
-    for (let k = seen; k < Math.min(doneN, nSeg); k++) { for (const [x, y, r] of along(H.trail[k], 3.4).slice(1)) { if (my !== run) return; await hop(x, y, r); } await sleep_(250); }
-    tuti.classList.remove("hop"); place(tx, ty); burst(tx, ty - 8, PAWC, 22); }, tl * 1000);
-  const hopTime = () => { let n = 0; for (let k = seen; k < Math.min(doneN, nSeg); k++) n += along(H.trail[k], 3.4).length - 1; return n * .3 + (doneN - seen) * .25; };
+    for (let k = seen; k < Math.min(doneN, nSeg); k++) { let j = 0;
+      for (const [x, y, r] of along(H.trail[k], 3.4).slice(1)) { if (my !== run) return; pImg.src = PO(j++ % 2 ? "02-steht" : "06-springt"); await hop(x, y, r); }
+      pose("07-jubelt"); await sleep_(650); }
+    tuti.classList.remove("hop"); place(tx, ty); burst(tx, ty - 8, PAWC, 22); pose("07-jubelt", doneN >= w.stations.length ? 4000 : 1600); }, tl * 1000);
+  const hopTime = () => { let n = 0; for (let k = seen; k < Math.min(doneN, nSeg); k++) n += along(H.trail[k], 3.4).length - 1; return n * .3 + (doneN - seen) * .65; };
   tl += doneN > seen ? hopTime() : 0;
   /* Nuss-Leiste */
   const nuts = el("div", { class: "nuts" }); box.append(nuts);
