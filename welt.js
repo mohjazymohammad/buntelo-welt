@@ -1,7 +1,9 @@
 /* ================= Welt-Engine: gemeinsame Bausteine der Premium-Welten =================
    1) malenBild(): echtes Ausmalen eines KI-Linienbilds (Tippen füllt die Fläche, Farbe läuft vom Finger aus).
    Online-only (die Offline-Datei behält die SVG-Ausmalbilder). Texte: nur vorhandene Sätze/Knöpfe. */
-const W_LINE = { garten: "img/welt1/ausmalen-1-garten.webp" };
+const W_LINE = { garten: ["img/welt1/ausmalen-1-garten.webp", "img/welt1/ausmalen-2-haus.webp", "img/welt1/ausmalen-3-picknick.webp"] };
+/* first picture of this world that is not coloured yet */
+const wLine = id => { const L = [].concat(W_LINE[id]), c = (S.cols || {}); return L.find(x => !Object.keys(c["r:" + x] || {}).length) || L[0]; };
 const wOk = () => !window.HIMG;
 
 async function malenBild(src) {
@@ -18,9 +20,22 @@ async function malenBild(src) {
 .wm-pal button.sel{transform:scale(1.18);outline:4px solid #3a2a55;outline-offset:2px}
 @media (max-width:760px){.wm-pal{grid-template-columns:repeat(6,1fr)}}
 .wm-spark{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;animation:wmsp .7s ease-out forwards}
+.wm-thumbs~.wm-wrap .wm-board{width:min(100%,calc((100vh - 330px)*1.5))}
+.wm-thumbs{display:flex;gap:12px;justify-content:center;margin:0 0 12px}
+.wm-thumbs button{position:relative;width:clamp(78px,10vw,120px);aspect-ratio:3/2;padding:0;border-radius:14px;border:4px solid #fff;background:#fff;overflow:hidden;cursor:pointer;box-shadow:0 5px 0 #0002;opacity:.75;transition:transform .2s,opacity .2s}
+.wm-thumbs button img{width:100%;height:100%;object-fit:cover}
+.wm-thumbs button.on{opacity:1;transform:scale(1.08);border-color:#ffcf2e}
+.wm-thumbs button b{position:absolute;right:4px;top:2px;background:#3fb54a;color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px}
 @keyframes wmsp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}`));
   const board = el("div", { class: "wm-board" }), pal = el("div", { class: "wm-pal" });
-  const wrap = el("div", { class: "wm-wrap" }); wrap.append(board, pal); P.append(wrap);
+  const wrap = el("div", { class: "wm-wrap" }); wrap.append(board, pal);
+  const LL = [].concat(W_LINE[cur.world] || []);
+  if (LL.length > 1) { const th = el("div", { class: "wm-thumbs" });
+    LL.forEach((x, i) => { const n = Object.keys((S.cols || {})["r:" + x] || {}).length;
+      const b = el("button", { class: x === src ? "on" : "", "aria-label": String(i + 1) }, `<img src="${x}" alt="">${n >= 3 ? "<b>✓</b>" : ""}`);
+      b.onclick = () => { if (x === src) return; fx("tap"); malenBild(x); }; th.append(b); });
+    P.append(th); }
+  P.append(wrap);
   const PAL = ["#e53935", "#ff8a1f", "#ffd21f", "#9ccc3c", "#3fb54a", "#2fb7c4", "#2f7df6", "#8e4fd6", "#f06ba8", "#a8693e", "#f7c9a3", "#ffffff"];
   let pen = PAL[0];
   PAL.forEach((c, i) => { const b = el("button", { style: `background:radial-gradient(circle at 35% 30%,#fff8 0 10%,${c} 45%)`, "aria-label": "Farbe" }); if (!i) b.classList.add("sel");
