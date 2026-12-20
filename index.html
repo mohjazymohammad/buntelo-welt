@@ -499,6 +499,7 @@ svg.flick{animation:flickback .5s}
 @keyframes nutin{from{opacity:0;transform:translate(-40px,-60px) scale(.3)}}
 @keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
 .vword{color:#c36a16;font-size:1.3em}
+@media (max-width:460px){.tools{gap:6px}.icon{width:40px!important;height:40px!important;font-size:19px!important}.logo{font-size:22px!important;gap:5px}.logo img{width:34px!important;height:34px!important}.langbtn{font-size:21px!important}}
 
 @media (max-width:760px){
  html,body{font-size:16px}.logo{font-size:26px}.logo img{width:40px;height:40px}.icon{width:46px;height:46px;font-size:22px}
@@ -516,7 +517,7 @@ svg.flick{animation:flickback .5s}
 </head>
 <body>
 <header class="top">
- <div class="logo" aria-label="Buntelo"><img src="img/kopf.webp" alt=""><span style="--i:1">B</span><span style="--i:2">u</span><span style="--i:3">n</span><span style="--i:4">t</span><span style="--i:5">e</span><span style="--i:6">l</span><span style="--i:7">o</span></div>
+ <div class="logo" dir="ltr" aria-label="Buntelo"><img src="img/kopf.webp" alt=""><span style="--i:1">B</span><span style="--i:2">u</span><span style="--i:3">n</span><span style="--i:4">t</span><span style="--i:5">e</span><span style="--i:6">l</span><span style="--i:7">o</span></div>
  <div class="tools">
   <button class="icon" id="refresh" aria-label="Aktualisieren" title="Neueste Version laden">🔄</button>
   <button class="icon" id="sound" aria-label="Ton an oder aus">🔊</button>
@@ -532,6 +533,8 @@ svg.flick{animation:flickback .5s}
 <dialog id="parents"></dialog>
 <div id="print"></div>
 
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
 <script src="hefte-data.js"></script>
 <script src="hefte.js"></script>
 <script>
@@ -800,24 +803,24 @@ Object.assign(LINES, {
 
 let audioToken = 0, currentAudio = null;
 function stopVoice() { audioToken++; if (currentAudio) { currentAudio.pause(); currentAudio = null; } window.speechSynthesis && speechSynthesis.cancel(); }
-function deVoice() { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; return v.find(x => /^de/i.test(x.lang) && x.localService) || v.find(x => /^de/i.test(x.lang)); }
+function deVoice() { const v = window.speechSynthesis ? speechSynthesis.getVoices() : [], re = new RegExp("^" + LANGS[LANG].voice, "i"); return v.find(x => re.test(x.lang) && x.localService) || v.find(x => re.test(x.lang)); }
 function say(ids) {                       /* resolves when the line(s) are finished */
   ids = [].concat(ids); stopVoice(); const token = audioToken;
-  const text = ids.map(i => LINES[i] || i).join(" ");
+  const text = ids.map(i => tx(LINES[i] || i)).join(" ");
   if (!S.sound) return sleep(500 + text.length * 45);
   return new Promise(async done => {
     for (const id of ids) {
       if (token !== audioToken) return done();
       const ok = await playFile(id, token);
-      if (!ok) { await speakText(LINES[id] || id, token); }
+      if (!ok) { await speakText(tx(LINES[id] || id), token); }
     }
     done();
   });
 }
 function playFile(id, token) {
   return new Promise(res => {
-    if (!LINES[id]) return res(false);
-    const a = new Audio("audio/" + id + ".mp3"); currentAudio = a;
+    if (!LINES[id] || (LANG !== "de" && !(window.AUDIO_LANGS || []).includes(LANG))) return res(false);
+    const a = new Audio("audio/" + (LANG === "de" ? "" : LANG + "/") + id + ".mp3"); currentAudio = a;
     let settled = false; const fin = v => { if (!settled) { settled = true; res(v); } };
     a.onended = () => fin(true); a.onerror = () => fin(false);
     a.play().catch(() => fin(false));
@@ -1488,7 +1491,7 @@ function versteckGame() {
     const [obj, pos] = rounds[round], V = VERSTECK[obj], n = Math.min(S.level + 1, Object.keys(V.pos).length);
     const show = shuffle([pos, ...shuffle(Object.keys(V.pos).filter(p => p !== pos)).slice(0, n - 1)]);
     const id = `v_${obj}_${pos}`;
-    $("#ask").innerHTML = `Zeig mir die Nuss <b class="vword">${pos}</b> ${V.name}!`; $("#ask").onclick = () => say(id);
+    $("#ask").innerHTML = LANG === "de" ? `Zeig mir die Nuss <b class="vword">${pos}</b> ${V.name}!` : tx(LINES[id]); $("#ask").onclick = () => say(id);
     box.innerHTML = versteckSVG(obj, show);
     $("#gcheek").classList.remove("full");
     let busy = false;
@@ -1657,8 +1660,9 @@ function home() {
   show("home"); const h = $("#home"); h.innerHTML = "";
   const [got, all] = nutsTotal();
   const nextW = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0];
-  const title = "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("");
-  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1>${title}</h1></div>`);
+  const title = LANG === "de" ? "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("")
+    : tx("Buntelo-Welt").split(" ").map((w, i) => `<span style="--i:${i * 3}">${w}</span>`).join(" ");
+  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1 data-notr>${title}</h1></div>`);
   h.querySelector(".hhead").append(backen());
   const wcard = weiterCard(); if (wcard) h.append(wcard);
   /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
@@ -1679,7 +1683,7 @@ function home() {
   LIST.forEach((wd, k) => {
     const f = wd.friend, done = !wd.soon && friendDone(wd), nuts = wd.soon ? 0 : wd.stations.filter(st => isDone(wd.id, st.id)).length;
     const pot = el("button", { class: "pot" + (wd.soon ? " soon" : ""), role: "tab", style: `--c:${wd.c}`, "aria-label": `${f.name} – ${wd.name}` },
-      `<span class="pface"><img src="${f.face}" alt=""></span>${done ? '<span class="pstar">★</span>' : ""}<b>${f.name}</b><small>${wd.soon ? "bald" : nuts + " / 4 🌰"}</small>`);
+      `<span class="pface"><img src="${f.face}" alt=""></span>${done ? '<span class="pstar">★</span>' : ""}<b>${f.name}</b><small>${wd.soon ? "bald" : `<bdi dir="ltr">${nuts} / 4</bdi> 🌰`}</small>`);
     pot.onclick = () => { fx("tap"); pick(k, true); };
     picker.append(pot);
   });
@@ -1772,7 +1776,7 @@ const HOME_LOOPS = {
 const friendDone = w => w.stations.every(s => isDone(w.id, s.id));
 function malkasten() {
   const box = el("div", { class: "kasten rise", style: "--d:.28s" });
-  const lid = el("div", { class: "klid", role: "button", tabindex: "0" }, `<svg viewBox="0 0 40 40"><path d="M20 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L1 16l14-1z" fill="#ffd84a" stroke="#fff4d6" stroke-width="2"/></svg><div><b>${WORLDS.filter(w => w.friend && friendDone(w)).length} von ${WORLDS.filter(w => w.friend && w.id !== "labor").length} Freunden sind schon da</b><small>Tipp auf einen Freund!</small></div>`);
+  const lid = el("div", { class: "klid", role: "button", tabindex: "0" }, `<svg viewBox="0 0 40 40"><path d="M20 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14L1 16l14-1z" fill="#ffd84a" stroke="#fff4d6" stroke-width="2"/></svg><div><b>${WORLDS.filter(w => w.friend && w.id !== "labor" && friendDone(w)).length} von ${WORLDS.filter(w => w.friend && w.id !== "labor").length} Freunden sind schon da</b><small>Tipp auf einen Freund!</small></div>`);
   lid.onclick = () => { fx("tap"); say("f_kasten"); };
   box.append(lid);
   const g = el("div", { class: "kfach" });
@@ -1842,7 +1846,7 @@ function finishStation() {
   const w = world(cur.world), first = !isDone(cur.world, cur.station);
   S.done[doneKey(cur.world, cur.station)] = Date.now(); save();
   const all = w.stations.every(s => isDone(w.id, s.id));
-  const joined = all && first && w.friend;
+  const joined = all && first && w.friend && w.id !== "labor";
   if (joined) { S.newFriend = w.friend.id; save(); }
   show("play"); const P = $("#play"); P.innerHTML = "";
   P.append(titlebar(w.name, leave));
@@ -2375,7 +2379,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 11:35";
+const VERSION = "20.12.2026 12:09";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */

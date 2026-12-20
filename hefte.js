@@ -585,7 +585,7 @@ function hopplaGlyphs(chars, okMirror, r, n = 3) {
 function countPick(n, r) { return ctx => chooseEng(ctx, numTiles(r, n, 1, 20), { top: nutsTen(n) + `<p>Wie viele Nüsse sind in Buntelos Vorrat?</p>`, line: `Genau, ${ZAHL[n]}!` }); }
 function bZahlen20() {
   const r = rng(202), P = [];
-  for (let n = 1; n <= 10; n++) P.push({ t: `Die ${n}`, lv: "Schreiben + Backen-Zählen", say: `Die ${ZAHL[n]}: ${HD.glyph[String(n).slice(-1)] && n < 10 ? HD.glyph[String(n)].verse : "Rutsche – Hüpfer – Locke"}. Start an meiner Locke!`, run: chain(glyphPage(String(n)), step(`Und jetzt gib mir ${ZAHL[n]} ${n === 1 ? "Nuss" : "Nüsse"}!`, c => feedEng(c, n, r, { pick: false }))) });
+  for (let n = 1; n <= 10; n++) P.push({ t: `Die ${n}`, lv: "Schreiben + Backen-Zählen", say: `Die ${ZAHL[n]}: ${HD.glyph[String(n).slice(-1)] && n < 10 ? HD.glyph[String(n)].verse : "Rutsche – Hüpfer – Locke"}. Start an meiner Locke!`, run: chain(glyphPage(String(n)), step(`Und jetzt gib mir ${n === 1 ? "eine Nuss" : ZAHL[n] + " Nüsse"}!`, c => feedEng(c, n, r, { pick: false }))) });
   P.splice(5, 0, { t: "Hoppla! Buntelo hat geschrieben", lv: "Hoppla-Seite", say: "Quiek! Ich hab Zahlen geschrieben – aber manche sind falsch herum. Tipp auf die falschen!", run: ctx => chooseEng(ctx, hopplaGlyphs("123456789", "234567 9", r), { multi: true, cls: "glyphs", line: "Danke! Jetzt weiß ich, wie es richtig geht." }) });
   [11, 13, 15, 17, 20].forEach(n => P.push({ t: `Die ${n}`, lv: "Zahlen bis 20", say: `${ZAHL_GR(n)}! Erst die ${String(n)[0] === "1" ? "Eins" : "Zwei"}, dann ein Hüpfer – dann die ${ZAHL[n % 10]}.`, run: chain(glyphPage(String(n)), step("Zähl meinen Vorrat!", countPick(n, r))) }));
   return P;
@@ -615,7 +615,7 @@ function bMazes() {
 function bVorschul() {
   const r = rng(505), sw = k => HD.schwung.find(s => s.kind === k), P = [];
   ["welle", "zickzack", "schlaufe"].forEach(k => P.push(bSchwung([sw(k)])[0]));
-  [1, 2, 3].forEach(n => P.push({ t: `Die ${n}`, lv: "Zahlen", say: `Die ${ZAHL[n]}: ${HD.glyph[String(n)].verse}.`, run: chain(glyphPage(String(n)), step(`Gib mir ${ZAHL[n]} ${n === 1 ? "Nuss" : "Nüsse"}!`, c => feedEng(c, n, r, { pick: false }))) }));
+  [1, 2, 3].forEach(n => P.push({ t: `Die ${n}`, lv: "Zahlen", say: `Die ${ZAHL[n]}: ${HD.glyph[String(n)].verse}.`, run: chain(glyphPage(String(n)), step(`Gib mir ${n === 1 ? "eine Nuss" : ZAHL[n] + " Nüsse"}!`, c => feedEng(c, n, r, { pick: false }))) }));
   ["A", "B", "M"].forEach(L => P.push({ t: `Das ${L}`, lv: HD.glyph[L].verse, say: `${L}: ${HD.glyph[L].verse}.`, run: chain(glyphPage(L), anlautStep(L, r)) }));
   [[5, 4], [6, 5], [8, 5]].forEach(([c, rr], i) => P.push({ t: `Labyrinth ${i + 1}`, lv: "Reise nach Hause", say: MAZE_SAY[i], run: ctx => mazeEng(ctx, c, rr, 520 + i, { nuts: i }) }));
   return [P[0], P[3], P[6], P[9], P[1], P[4], P[7], P[10], P[2], P[5], P[8], P[11]];
@@ -673,7 +673,7 @@ function bSchere() {
 }
 function bZahlen10() {
   const r = rng(1010), P = [];
-  for (let n = 1; n <= 10; n++) P.push({ t: n === 1 ? "Eine Nuss für Buntelo" : `${ZAHL_GR(n)} Nüsse für Buntelo`, lv: "Backen-Zählen", say: `Quiek, ich hab Hunger! Gib mir ${ZAHL[n]} ${n === 1 ? "Nuss" : "Nüsse"} – eine nach der anderen. Zähl laut mit!`, run: ctx => feedEng(ctx, n, r, { pick: n > 1 }) });
+  for (let n = 1; n <= 10; n++) P.push({ t: n === 1 ? "Eine Nuss für Buntelo" : `${ZAHL_GR(n)} Nüsse für Buntelo`, lv: "Backen-Zählen", say: `Quiek, ich hab Hunger! Gib mir ${n === 1 ? "eine Nuss" : ZAHL[n] + " Nüsse"} – eine nach der anderen. Zähl laut mit!`, run: ctx => feedEng(ctx, n, r, { pick: n > 1 }) });
   const groups = n => shufR(r, [n, n + 1 > 6 ? n - 2 : n + 1, n > 2 ? n - 1 : n + 2]).map(v => ({ html: `<div class="grp">${nutsRow(v)}</div>`, ok: v === n }));
   [[3, 3], [5, 7], [4, 11]].forEach(([n, at]) => P.splice(at, 0, { t: `Wo sind ${ZAHL[n]}?`, lv: "Locken-Kreis", say: `Wo liegen genau ${ZAHL[n]} Nüsse? Mach meine Locke drum – tipp drauf!`, run: ctx => chooseEng(ctx, groups(n), { cls: "groups", line: `Ja, da sind ${ZAHL[n]}!` }) }));
   [[3, 5], [6, 4]].forEach(([a, b]) => P.push({ t: "Volle Backen", lv: "Vergleichen", say: "Welche Backe ist voller? Tipp drauf!", run: ctx => { ctx.box.insertAdjacentHTML("beforeend", cheeks(a, b, "cmp")); const sides = [...ctx.box.querySelectorAll(".chk")]; sides.forEach((x, k) => x.dataset.ok = (k === 0 ? a > b : b > a) ? 1 : 0); sides.forEach((s, k) => s.onclick = () => { if ((k === 0 ? a : b) > (k === 0 ? b : a)) { s.classList.add("right"); ctx.done({ line: `Ja! In dieser Backe sind ${ZAHL[Math.max(a, b)]}.` }); } else { s.classList.add("shake"); fx("no"); setTimeout(() => s.classList.remove("shake"), 500); } }); } }));
