@@ -46,8 +46,9 @@ async function gartenSpiel() {
   if (my !== run) { app.destroy(true); return; }
   box.innerHTML = ""; box.append(app.canvas);
   const T = p => "img/garten/" + p + ".webp";
-  const need = ["garten-leer", "tropfi-leer", "mila-malt", "mila-jubelt"].concat(...G3.cols.map(c => G3.things[c].map(t => c + "-" + t)));
-  const tex = {}; await Promise.all(need.map(async n => tex[n] = await X.Assets.load(T(n))));
+  const need = ["garten-leer", "mila-malt", "mila-jubelt"].concat(...G3.cols.map(c => G3.things[c].map(t => c + "-" + t)));
+  const F1 = ["tuti-03-wartet", "tuti-04-tupft", "tuti-05-stempelt", "tuti-06-springt", "tuti-07-jubelt", "tuti-08-schuettelt", "tuti-10-malt"].concat(...G3.cols.map(c => ["topf-", "klecks-", "pfote-"].map(k => k + c)));
+  const tex = {}; await Promise.all(need.map(async n => tex[n] = await X.Assets.load(T(n))).concat(F1.map(async n => tex[n] = await X.Assets.load("img/welt1/figur/" + n + ".webp"))));
   if (my !== run) { app.destroy(true); return; }
   const alive = () => my === run && document.body.contains(app.canvas);
   const st = app.stage; st.eventMode = "static"; st.hitArea = new X.Rectangle(0, 0, G3.W, G3.H);
@@ -67,21 +68,22 @@ async function gartenSpiel() {
   for (let i = 0; i < 26; i++) { const m = new X.Graphics().circle(0, 0, 3 + Math.random() * 4).fill({ color: 0xffffff, alpha: .7 });
     m.x = Math.random() * G3.W; m.y = Math.random() * G3.H; m.v = .2 + Math.random() * .5; m.ph = Math.random() * 6; motes.addChild(m); }
 
-  /* --- Tropfi with paint behind his pan holes --- */
-  const tro = new X.Container(); tro.x = 1170; tro.y = 990; st.addChild(tro);
-  const TS = .74, paint = new X.Container(), body = new X.Sprite(tex["tropfi-leer"]);
-  body.anchor.set(.5, 1); paint.x = -318; paint.y = -640; tro.addChild(paint, body); tro.scale.set(TS);
-  const fill = {}, glow = {};
-  G3.cols.forEach(c => { const [x, y, rx, ry] = G3.pans[c];
-    paint.addChild(new X.Graphics().ellipse(x, y, rx, ry).fill(0xf3e3c3));
-    const clip = new X.Graphics().ellipse(x, y, rx, ry).fill(0xffffff), f = new X.Graphics(); f.mask = clip; paint.addChild(f, clip);
-    fill[c] = { g: f, x, y, rx, ry, v: 0, to: 0 };
-    const gl = new X.Graphics().ellipse(x, y, rx + 18, ry + 16).stroke({ width: 10, color: 0xffffff, alpha: .9 }); gl.alpha = 0; tro.addChild(gl); gl.x = -318; gl.y = -640; glow[c] = gl; });
-  const drawFill = c => { const F = fill[c], h = F.ry * 2 * F.v, top = F.y + F.ry - h;
-    F.g.clear(); if (F.v <= 0) return;
-    F.g.rect(F.x - F.rx, top, F.rx * 2, h + 2).fill(G3.hex[c]);
-    F.g.ellipse(F.x - F.rx * .35, top + Math.min(h, 14) * .5, F.rx * .3, 5).fill({ color: 0xffffff, alpha: .45 }); };
-  const panPos = c => { const [x, y] = G3.pans[c]; return { x: tro.x + (x - 318) * tro.scale.x, y: tro.y + (y - 640) * tro.scale.y }; };
+  /* --- Tuti (pose rig) and the four colour pots --- */
+  const POT = { rot: [1070, 700], gelb: [1310, 700], blau: [1070, 975], gruen: [1310, 975] }, PH = 230;
+  const pots = new X.Container(); st.addChild(pots);
+  const tuti = new X.Sprite(tex["tuti-03-wartet"]); tuti.anchor.set(.5, 1); tuti.x = 1190; tuti.y = 500;
+  const TK = 330 / 512; tuti.scale.set(TK); pots.addChild(tuti);
+  let poseT = 0; const pose = (n, ms = 900) => { tuti.texture = tex["tuti-" + n]; poseT = ms ? performance.now() + ms : 1e15; };
+  const fill = {}, glow = {}, potS = {};
+  G3.cols.forEach(c => { const [x, y] = POT[c];
+    const gl = new X.Graphics().ellipse(x, y - PH * .45, 135, 150).stroke({ width: 12, color: 0xffffff, alpha: .95 }); gl.alpha = 0; pots.addChild(gl); glow[c] = gl;
+    const pt = new X.Sprite(tex["topf-" + c]); pt.anchor.set(.5, 1); pt.x = x; pt.y = y; pt.k = PH / 512; pt.scale.set(pt.k); pots.addChild(pt); potS[c] = pt;
+    const k = new X.Sprite(tex["klecks-" + c]); k.anchor.set(.5); k.x = x; k.y = y - PH - 10; k.scale.set(0); pots.addChild(k);
+    fill[c] = { g: k, v: 0, to: 0 }; });
+  const drawFill = c => { const F = fill[c]; F.g.scale.set(Math.max(0, F.v) * .34); };
+  const panPos = c => { const [x, y] = POT[c]; return { x, y: y - PH * .55 }; };
+  const stamps = new X.Container(); st.addChildAt(stamps, st.getChildIndex(pots));
+  const stamp = (x, y, c) => { const f = new X.Sprite(tex["pfote-" + c]); f.anchor.set(.5); f.x = x; f.y = y; f.rotation = (Math.random() - .5) * .6; f.scale.set(0); f.to = .16; stamps.addChild(f); };
   let squash = 0, shake = 0;
 
   /* --- particles --- */
@@ -122,18 +124,18 @@ async function gartenSpiel() {
   st.on("pointerup", drop); st.on("pointerupoutside", drop);
   const hitPan = s => { const q = panPos(order[R]); return Math.hypot(s.x - q.x, s.y - q.y) < 120 || G3.cols.some(c => { const w = panPos(c); return Math.hypot(s.x - w.x, s.y - w.y) < 80; }); };
   const judge = s => s.col === order[R] ? send(s) : wrong(s);
-  function wrong(s) { fx("no"); say("falsch_" + s.col); shake = 1; s.fly = true; s.vx = (s.home.x - s.x) / 22; s.vy = -16; s.back = true; }
+  function wrong(s) { fx("no"); pose("08-schuettelt", 1100); say("falsch_" + s.col); shake = 1; s.fly = true; s.vx = (s.home.x - s.x) / 22; s.vy = -16; s.back = true; }
   function send(s) {                     /* the thing flies in an arc into its pan */
     s.done = true; s.fly = false; s.eventMode = "none"; const c = order[R], a = { x: s.x, y: s.y }, b = panPos(c), t0 = performance.now(), D = 650;
     blot(s.home.x, s.home.y, 150 + S.level * 10);
     const step = () => { if (!alive()) return; const u = Math.min(1, (performance.now() - t0) / D);
       s.x = a.x + (b.x - a.x) * u; s.y = a.y + (b.y - a.y) * u - Math.sin(u * Math.PI) * 260; s.scale.set(s.k * (1 - u * .75)); s.rotation = u * 6;
       if (u < 1) return requestAnimationFrame(step);
-      s.visible = false; got++; fx("mampf"); say("richtig_" + c); burst(b.x, b.y, G3.hex[c], 26, 11); squash = 1;
+      s.visible = false; got++; fx("mampf"); say("richtig_" + c); burst(b.x, b.y, G3.hex[c], 26, 11); squash = 1; pose(got % 2 ? "04-tupft" : "05-stempelt"); stamp(s.home.x, s.home.y + 40, c);
       fill[c].to = got / want;
       if (got === want) { busy = true; bar.querySelector(`[data-k="${R}"]`).classList.add("got"); glow[c].alpha = 1;
-        setTimeout(async () => { if (!alive()) return; fx("ptui"); blot(tro.x - 140, tro.y - 260, 380 + R * 170);
-          for (let k = 0; k < 4; k++) burst(tro.x - 140 + (Math.random() - .5) * 200, tro.y - 280, G3.hex[c], 18, 14);
+        setTimeout(async () => { if (!alive()) return; fx("ptui"); pose("07-jubelt", 1600); blot(b.x, b.y, 380 + R * 170);
+          for (let k = 0; k < 4; k++) burst(b.x + (Math.random() - .5) * 200, b.y - 60, G3.hex[c], 18, 14);
           await say("backe_voll"); if (!alive()) return; R++; got = 0; busy = false; R === order.length ? finale() : deal(); }, 700); } };
     requestAnimationFrame(step); }
   async function finale() {
@@ -142,9 +144,9 @@ async function gartenSpiel() {
     const t0 = performance.now();
     await new Promise(r => { const f = () => { if (!alive()) return r(); const u = Math.min(1, (performance.now() - t0) / 900); mila.x = -200 + 600 * (1 - (1 - u) ** 3); u < 1 ? requestAnimationFrame(f) : r(); }; f(); });
     if (!alive()) return;
-    fx("win"); blot(mila.x + 160, 600, 2000);
+    fx("win"); pose("06-springt", 0); blot(mila.x + 160, 600, 2000);
     for (let k = 0; k < 10; k++) setTimeout(() => alive() && burst(200 + Math.random() * 1100, 200 + Math.random() * 500, G3.hex[G3.cols[k % 4]], 24, 15), k * 160);
-    setTimeout(() => { if (alive()) mila.texture = tex["mila-jubelt"]; }, 1300);
+    setTimeout(() => { if (alive()) { mila.texture = tex["mila-jubelt"]; pose("07-jubelt", 0); } }, 1300);
     await sleep(1600); if (!alive()) return;
     await say("spiel_ende"); if (alive()) finishStation();
   }
@@ -160,8 +162,11 @@ async function gartenSpiel() {
       if (glow[c].alpha > 0 && c !== order[R]) glow[c].alpha = Math.max(0, glow[c].alpha - .02 * d); });
     if (!busy && order[R]) glow[order[R]].alpha = .35 + .35 * Math.sin(time * 4);
     squash *= .9; shake *= .88;
-    tro.scale.set(TS * (1 + .018 * Math.sin(time * 2.4) - squash * .08), TS * (1 - .018 * Math.sin(time * 2.4) + squash * .12));
-    tro.x = 1170 + Math.sin(time * 40) * 14 * shake;
+    if (poseT && performance.now() > poseT) { poseT = 0; tuti.texture = tex["tuti-03-wartet"]; }
+    tuti.scale.set(TK * (1 + .02 * Math.sin(time * 2.4) - squash * .06), TK * (1 - .02 * Math.sin(time * 2.4) + squash * .1));
+    tuti.x = 1190 + Math.sin(time * 40) * 12 * shake;
+    G3.cols.forEach(c => { const P = potS[c]; P.scale.set(P.k * (1 + (c === order[R] && !busy ? .03 * Math.sin(time * 5) : 0))); });
+    stamps.children.forEach(f => { if (f.scale.x < f.to) f.scale.set(Math.min(f.to, f.scale.x + .02 * d)); });
     items.children.forEach(s => {
       if (s.done || (drag && drag.s === s)) return;
       if (s.fly) { s.vy += 1.1 * d; s.x += s.vx * d; s.y += s.vy * d; s.rotation += s.vx * .004 * d;
