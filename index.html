@@ -261,6 +261,11 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .linkbtn{background:none;border:0;box-shadow:none;padding:4px 8px;font-size:13px;text-decoration:underline;color:inherit}
 
 /* world screen */
+.wbanner.live{aspect-ratio:2.3;cursor:pointer}
+.wbanner .wvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--vpos,50% 30%)}
+.wbanner.live:after{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 80%,#000) 0,#0000 55%)}
+.wbanner.live .wfriend img{opacity:0}.wbanner.live .wfriend{animation:none;width:45%;height:100%;right:0}
+@media (max-width:700px){.wbanner.live{aspect-ratio:1.5}.wbanner.live .wvid{object-position:var(--vmpos,50% 30%)}}
 .wbanner{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:3.4;margin-bottom:18px;box-shadow:0 20px 50px -24px #3a2a5588}
 .wbanner>svg{position:absolute;inset:0;width:100%;height:100%}
 .wbanner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 85%,#000) 0,#0000 70%)}
@@ -276,6 +281,29 @@ header.top{position:sticky;top:0;z-index:30;width:100%;padding:10px max(2vw,calc
 .hhead h1 span:nth-child(7n+1){color:#7946b3}.hhead h1 span:nth-child(7n+2){color:#e2366f}.hhead h1 span:nth-child(7n+3){color:#2e9e5b}.hhead h1 span:nth-child(7n+4){color:#ff8a1f}.hhead h1 span:nth-child(7n+5){color:#2765ad}.hhead h1 span:nth-child(7n+6){color:#c63376}.hhead h1 span:nth-child(7n){color:#0e9aa7}
 .hhead .nutpill{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--line),0 10px 24px #3a2a5514}
 .hhead .nutpill svg{background:#fff3dd}
+.trailer{--c:#7946b3;position:relative;border-radius:36px;overflow:hidden;aspect-ratio:16/8;min-height:420px;margin:0 0 22px;box-shadow:0 26px 60px -28px #3a2a55aa,0 0 0 6px #fff;background:#3a2a55;isolation:isolate}
+.trailer .tr-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.trailer .tr-shade{position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 88%,#000) 0,color-mix(in srgb,var(--c) 55%,#0000) 38%,#0000 62%);transition:background .6s}
+.trailer .tr-copy{position:absolute;left:5%;top:12%;max-width:42%;color:#fff;z-index:2;transform-origin:100% 100%}
+.trailer .tr-k{display:inline-block;background:#ffffff2e;backdrop-filter:blur(6px);border-radius:999px;padding:5px 14px;font-weight:800;font-size:15px}
+.trailer .tr-h{margin:12px 0 8px;font-size:clamp(28px,4.2vw,52px);line-height:1.05;text-shadow:0 4px 18px #0006}
+.trailer .tr-p{margin:0 0 18px;font-size:clamp(15px,1.6vw,19px);font-weight:700;opacity:.95;text-shadow:0 2px 10px #0006}
+.trailer .tr-go[hidden]{display:none}
+.trailer .tr-bunt{position:absolute;right:2%;bottom:-6%;width:15%;max-width:150px;border:0;background:none;padding:0;z-index:3;cursor:pointer;filter:drop-shadow(0 10px 16px #0006)}
+.trailer .tr-bunt img{width:100%;display:block}
+.trailer .tr-bunt.ptui{animation:trptui .6s ease}
+@keyframes trptui{30%{transform:scale(1.12,.9) rotate(-6deg)}60%{transform:scale(.96,1.06)}}
+.trailer .tr-nuts{position:absolute;left:5%;bottom:6%;display:flex;gap:8px;z-index:3}
+.trailer .tr-nut{border:0;padding:6px;border-radius:50%;background:#ffffff40;backdrop-filter:blur(6px);cursor:pointer;width:46px;height:46px;display:grid;place-items:center;transition:transform .3s,background .3s}
+.trailer .tr-nut svg{width:30px;height:30px;filter:grayscale(1) opacity(.5);transition:filter .4s}
+.trailer .tr-nut.full svg{filter:none}.trailer .tr-nut.on{background:#fff;transform:scale(1.15)}
+[dir=rtl] .trailer .tr-copy{left:auto;right:5%}[dir=rtl] .trailer .tr-nuts{left:auto;right:5%}[dir=rtl] .trailer .tr-bunt{right:auto;left:2%}
+[dir=rtl] .trailer .tr-shade{background:linear-gradient(270deg,color-mix(in srgb,var(--c) 88%,#000) 0,color-mix(in srgb,var(--c) 55%,#0000) 38%,#0000 62%)}
+@media (max-width:700px){.trailer{aspect-ratio:.8;min-height:0;border-radius:28px}.trailer .tr-vid{height:58%}
+.trailer .tr-shade{background:linear-gradient(0deg,color-mix(in srgb,var(--c) 92%,#000) 0,color-mix(in srgb,var(--c) 85%,#000) 42%,#0000 60%)}
+[dir=rtl] .trailer .tr-shade{background:linear-gradient(0deg,color-mix(in srgb,var(--c) 92%,#000) 0,color-mix(in srgb,var(--c) 85%,#000) 42%,#0000 60%)}
+.trailer .tr-copy{left:5%;right:5%;top:auto;bottom:16%;max-width:none}.trailer .tr-h{font-size:28px;margin:8px 0 6px}.trailer .tr-p{font-size:15px;margin-bottom:12px}
+.trailer .tr-bunt{width:26%;bottom:auto;top:40%}.trailer .tr-nuts{bottom:3.5%}.trailer .tr-nut{width:38px;height:38px}.trailer .tr-nut svg{width:24px;height:24px}}
 .hstage{--c:#2e9e5b;position:relative;border-radius:36px;overflow:hidden;aspect-ratio:1.9;min-height:440px;box-shadow:0 26px 60px -28px #3a2a55aa,0 0 0 6px #fff;margin-bottom:18px;isolation:isolate;touch-action:pan-y;transition:box-shadow .4s}
 .hs-art,.hs-out,.hs-col{position:absolute;inset:0}
 .hs-art svg{position:absolute;inset:0;width:100%;height:100%}
@@ -576,8 +604,8 @@ const LINES = {
   f_kasten: "Das ist Oma Ellas Zauber-Malkasten. In jeder Welt wartet ein Freund. Sammle alle Nüsse einer Welt, dann zieht er in den Malkasten ein!",
   f_neu: "Hurra! Alle Nüsse gesammelt! Jetzt wohnt ein neuer Freund in Oma Ellas Zauber-Malkasten!",
   garten_willkommen: "Willkommen im Garten der Farben! Schau zuerst den Film. Dann spielen wir.",
-  g_e1: "Oh nein! Mein Zauberstift ist leer. Der ganze Garten ist grau geworden!",
-  g_e2: "Keine Sorge, Lina! Ich finde die Farben. In meinen Backen kann ich alles tragen!",
+  g_e1: "Oh nein! Meine Wasserfarben sind ausgetrocknet. Der ganze Garten ist grau geworden!",
+  g_e2: "Keine Sorge, Mila! Ich finde die Farben. In meinen Backen kann ich alles tragen!",
   g_rot1: "Schau, ein Apfel hat seine Farbe noch. Er ist rot!",
   g_gelb1: "Da! Ein Schmetterling. Er ist gelb!",
   g_blau1: "Im Teich glitzert ein Tropfen. Er ist blau!",
@@ -594,25 +622,25 @@ const LINES = {
   ist: "ist.",
   richtig_rot: "Rot! Mampf!", richtig_gelb: "Gelb! Mampf!", richtig_blau: "Blau! Mampf!", richtig_gruen: "Grün! Mampf!",
   falsch_rot: "Hmm, das ist rot.", falsch_gelb: "Hmm, das ist gelb.", falsch_blau: "Hmm, das ist blau.", falsch_gruen: "Hmm, das ist grün.",
-  backe_voll: "Meine Backe ist voll. Ptui! Die Farbe ist für Lina.",
+  backe_voll: "Meine Backe ist voll. Ptui! Die Farbe ist für Mila.",
   spiel_ende: "Super! Du kennst alle vier Farben!",
   malen_start: "Jetzt malst du den Garten an. Tipp auf eine Farbe und dann auf ein Stück vom Bild.",
   malen_tipp: "Weißt du noch? Welche Farbe hatte der Himmel im Film?",
   malen_fertig: "Wie schön! Dein Garten ist lebendig geworden!",
-  s1: "Heute machen Lina und Buntelo ein Picknick. Was soll Buntelo in seine Backen packen?",
+  s1: "Heute machen Mila und Buntelo ein Picknick. Was soll Buntelo in seine Backen packen?",
   s2_erdbeere: "Buntelo packt eine rote Erdbeere ein. Mampf! Nein, nicht essen, Buntelo! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
   s2_banane: "Buntelo packt eine gelbe Banane ein. Die ist so lang, dass sie aus seinem Mund schaut! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
   s2_apfel: "Buntelo packt einen grünen Apfel ein. Seine Backe ist rund wie ein Ball! Auf dem Weg kommt ein Bach. Welche Brücke nehmen sie?",
   s3_blau: "Sie gehen über die blaue Brücke. Darunter winken ihnen drei Fische zu.",
-  s3_rot: "Sie gehen über die rote Brücke. Sie wackelt ein bisschen, aber Lina hält Buntelo fest.",
-  s4: "Auf der Wiese breiten sie die Decke aus. Ptui! Buntelo holt alles aus seinen Backen. Lina lacht: So ein schönes Picknick!",
+  s3_rot: "Sie gehen über die rote Brücke. Sie wackelt ein bisschen, aber Mila hält Buntelo fest.",
+  s4: "Auf der Wiese breiten sie die Decke aus. Ptui! Buntelo holt alles aus seinen Backen. Mila lacht: So ein schönes Picknick!",
   s_ende: "Ende. Willst du die Geschichte noch einmal anders spielen?",
   geschafft: "Du hast alles im Garten der Farben geschafft! Meine Backen sind voll. Danke!",
   nuss: "Eine Nuss für meine Backe!",
   /* ---- Buchstaben-Wald ---- */
   wald_willkommen: "Willkommen im Buchstaben-Wald! Hier versteckt sich bei jedem Ding sein erster Buchstabe. Schau zuerst den Film.",
   b_e1: "Oh nein! Ich habe Buntelos Namen auf das Schild geschrieben. Aber der Wind hat alle Buchstaben weggepustet!",
-  b_e2: "Keine Sorge, Lina! Jeder Buchstabe versteckt sich bei etwas, das mit ihm anfängt. Ich finde sie!",
+  b_e2: "Keine Sorge, Theo! Jeder Buchstabe versteckt sich bei etwas, das mit ihm anfängt. Ich finde sie!",
   b_B: "B wie Biene! Bsss, da summt das B.",
   b_U: "U wie Uhu! Der Uhu passt auf das U auf.",
   b_N: "N wie Nuss! Das N liegt bei der Nuss. Lecker!",
@@ -626,18 +654,18 @@ const LINES = {
   a_T: "Jetzt sammle ich alles mit T. T wie Tanne. Tipp auf alles mit T.",
   a_M: "Jetzt kommt das M. M wie Mampf! Tipp auf alles mit M.",
   a_A: "Und jetzt das A. A wie Apfel. Tipp auf alles mit A.",
-  backe_voll_b: "Meine Backe ist voll. Ptui! Die Buchstaben sind für Lina.",
+  backe_voll_b: "Meine Backe ist voll. Ptui! Die Buchstaben sind für Theo.",
   spiel_ende_b: "Super! Du hörst, wie die Wörter anfangen!",
   wmalen_start: "Jetzt malst du den Buchstaben-Wald an. Vergiss die Buchstaben auf dem Schild nicht!",
   wmalen_tipp: "Weißt du noch? Welche Farbe hatte die Orange im Film?",
   wmalen_fertig: "Wie schön! Dein Wald ist lebendig geworden!",
-  w_s1: "Lina und Buntelo gehen im Buchstaben-Wald spazieren. Der Weg teilt sich. Auf einem Schild steht ein B, auf dem anderen ein M. Welchen Weg nehmen sie?",
+  w_s1: "Theo und Buntelo gehen im Buchstaben-Wald spazieren. Der Weg teilt sich. Auf einem Schild steht ein B, auf dem anderen ein M. Welchen Weg nehmen sie?",
   w_s2_B: "Auf dem B-Weg summen die Bienen. Bsss! Eine Biene landet auf Buntelos Locke. Hier passt nur etwas mit B in die Backe. Was nimmt Buntelo mit?",
   w_s2_M: "Auf dem M-Weg scheint der Mond durch die Bäume, mitten am Tag! Hier passt nur etwas mit M in die Backe. Was nimmt Buntelo mit?",
   w_s_nochmal: "Das passt nicht auf diesen Weg. Versuch es noch einmal!",
   w_s3_B: "B wie Banane! Mampf! Buntelos Backe wird ganz krumm, genau wie die Banane.",
   w_s3_M: "M wie Möhre! Mampf! Jetzt leuchtet Buntelos Backe orange.",
-  w_s4: "Am Ende des Weges steht ein leeres Schild. Lina schreibt mit ihrem Zauberstift: B, U, N, T, E, L, O. Und Buntelo liest ganz allein: Buntelo! Quiek, quiek – ich schaff das!",
+  w_s4: "Am Ende des Weges steht ein leeres Schild. Theo schreibt mit seinem Bleistift: B, U, N, T, E, L, O. Und Buntelo liest ganz allein: Buntelo! Quiek, quiek – ich schaff das!",
   geschafft_b: "Du hast alles im Buchstaben-Wald geschafft! Meine Backen sind voll. Danke!"
 };
 /* words for the Anlaut game: id, name, first letter, picture, colour */
@@ -677,12 +705,12 @@ Object.assign(LINES, {
   zmalen_start: "Jetzt malst du die Zahlen-Stadt an. Welche Farbe bekommt Haus Nummer eins?",
   zmalen_tipp: "Weißt du noch? Wie viele Nüsse wollte Haus Nummer drei?",
   zmalen_fertig: "Wie schön! Deine Stadt ist hellwach!",
-  zs_1: "Heute hat Lina Geburtstag! Buntelo fährt mit dem Bus in die Zahlen-Stadt und holt ein Geschenk. Welchen Bus nimmt er? Den Bus mit der Zwei oder den Bus mit der Fünf?",
+  zs_1: "Heute hat Ben Geburtstag! Buntelo fährt mit dem Bus in die Zahlen-Stadt und holt ein Geschenk. Welchen Bus nimmt er? Den Bus mit der Zwei oder den Bus mit der Fünf?",
   zs_2_2: "Im Bus Nummer zwei sitzen zwei Bienen. Sie summen: Bsss, bsss! Buntelo steigt am Blumenladen aus.",
   zs_2_5: "Im Bus Nummer fünf sitzen fünf Mäuse. Sie piepsen um die Wette! Buntelo steigt am Blumenladen aus.",
-  zs_3: "Lina wird heute sechs Jahre alt. Buntelo möchte für jedes Jahr eine Blume. Welcher Strauß hat genau sechs Blumen?",
+  zs_3: "Ben wird heute sechs Jahre alt. Buntelo möchte für jedes Jahr eine Blume. Welcher Strauß hat genau sechs Blumen?",
   zs_falsch: "Zähl noch einmal mit mir! Wir brauchen sechs Blumen.",
-  zs_4: "Sechs Blumen! Buntelo stopft sie in seine Backen. Mampf! Zu Hause spuckt er sie aus: Ptui! Lina staunt: Für jedes Jahr eine Blume! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
+  zs_4: "Sechs Blumen! Buntelo stopft sie in seine Backen. Mampf! Zu Hause spuckt er sie aus: Ptui! Ben staunt: Für jedes Jahr eine Blume! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
   geschafft_z: "Du hast alles in der Zahlen-Stadt geschafft! Meine Backen sind voll. Danke!"
 });
 LINES.hallo = "Hallo! Ich bin Buntelo. Komm mit in meine Welt! Tipp auf mich – was hab ich wohl in den Backen?";
@@ -697,7 +725,7 @@ Object.assign(LINES, {
   rb_geschenk: "Ein Geschenk! Es hat vier gleiche Seiten, wie ein Quadrat.",
   rb_stern: "Und ein Stern! Er hat fünf Zacken.",
   rb_e3: "Kreis, Dreieck, Quadrat und Stern. Das Tor ist offen! Quiek, quiek – ich schaff das!",
-  rb_e4: "Was ich male, wird lebendig. Jetzt bist du dran: Errate, was in Buntelos Backe steckt!",
+  rb_e4: "Was ich schneide und klebe, wird lebendig. Jetzt bist du dran: Errate, was in Buntelos Backe steckt!",
   q_start: "Was steckt in meiner Backe? Schau dir den Schatten genau an!",
   q_next: "Und jetzt? Was steckt in meiner Backe?",
   q_richtig1: "Richtig! Ptui! Da ist es!", q_richtig2: "Genau! Ptui!", q_richtig3: "Super geraten! Ptui!",
@@ -717,8 +745,8 @@ Object.assign(LINES, {
   rs_falsch2: "Ptui! Das ist nur ein Ball. Eine Krone hat Zacken!",
   rs_3: "Ptui! Da ist die Krone! Buntelo hatte sie aus Versehen eingesteckt, weil sie so schön glänzt. König Kugelrund lacht so sehr, dass sein runder Bauch wackelt. Und Buntelo ruft: Quiek, quiek – ich schaff das!",
   geschafft_r: "Du hast alles in der Rätselburg geschafft! Meine Backen sind voll. Danke!",
-  kino_willkommen: "Willkommen in meinem Kino! Hier laufen Linas Filme. Aber nur, wenn die Bilder in der richtigen Reihenfolge sind. Schau zuerst den Film.",
-  kn_e1: "Heute ist Premiere in Buntelos Kino! Ich habe einen kleinen Film gemalt. Er hat drei Bilder. Laufen sie in der richtigen Reihenfolge, wird mein Film lebendig.",
+  kino_willkommen: "Willkommen in meinem Kino! Hier laufen Nours Filme. Aber nur, wenn die Bilder in der richtigen Reihenfolge sind. Schau zuerst den Film.",
+  kn_e1: "Heute ist Premiere in Buntelos Kino! Ich habe mit meiner Tinte einen kleinen Film gezeichnet. Er hat drei Bilder. Laufen sie in der richtigen Reihenfolge, wird mein Film lebendig.",
   kn_e2: "Und ich habe die Bilder gut aufgehoben. In meinen Backen! Da sind sie ganz sicher. Film ab!",
   kn_e3: "Huch! Die Blume wird immer kleiner! Der Film läuft ja rückwärts!",
   kn_e4: "Oh, Buntelo! Die Bilder sind durcheinander. Ein Film braucht eine Reihenfolge: zuerst, dann, zum Schluss. Was passiert zuerst?",
@@ -731,7 +759,7 @@ Object.assign(LINES, {
   kn_y2: "Dann macht es knack!",
   kn_y3: "Und zum Schluss schlüpft ein Küken!",
   kn_e7: "Piep! Das Küken sitzt jetzt bei uns im Kino! Zuerst, dann, zum Schluss. Quiek, quiek – ich schaff das!",
-  kn_e8: "Was ich male, wird lebendig. Jetzt bist du dran: In Buntelos Backen steckt noch mehr Filmsalat!",
+  kn_e8: "Was ich zeichne, wird lebendig. Jetzt bist du dran: In Buntelos Backen steckt noch mehr Filmsalat!",
   k_start: "Oh nein, Filmsalat! In meiner Backe sind die Bilder durcheinander gekommen. Was passiert zuerst? Tipp auf das Bild.",
   k_zuerst: "Was passiert zuerst?",
   k_dann: "Und was passiert dann?",
@@ -745,16 +773,16 @@ Object.assign(LINES, {
   kmalen_start: "Jetzt malst du mein Kino an. Welche Farbe bekommen der Vorhang und die Sessel?",
   kmalen_tipp: "Male auch die Sterne und die Lampen an. Dann leuchtet mein Kino!",
   kmalen_fertig: "Wie schön! Jetzt ist mein Kino bereit für die Premiere!",
-  ks_1: "Heute gehen Buntelo und Lina zum ersten Mal ins Kino. Buntelo hüpft auf und ab und quiekt. Wie fühlt sich Buntelo?",
+  ks_1: "Heute gehen Buntelo und Nour zum ersten Mal ins Kino. Buntelo hüpft auf und ab und quiekt. Wie fühlt sich Buntelo?",
   ks_falsch: "Hmm, überleg noch einmal. Was passiert gerade in der Geschichte?",
   ks_2: "Der Film beginnt. Ein kleiner Igel sucht seine Mama. Er ruft und ruft, aber sie ist nicht da. Wie fühlt sich der kleine Igel?",
   ks_3: "Plötzlich wird es ganz dunkel im Film. Buntelo zittert und hält sich die Augen zu. Er hat Angst. Was hilft Buntelo?",
   ks_nuesse: "Mmpf! Jetzt sind die Backen voll, aber die Angst ist immer noch da. Was hilft wirklich?",
-  ks_4: "Lina hält Buntelos Pfote. Das tut gut. Und schau: Im Film wird es hell. Der kleine Igel findet seine Mama! Wie fühlt sich der Igel jetzt?",
-  ks_5: "Buntelo freut sich so sehr, dass er laut jubelt. Ptui! Eine Nuss fliegt aus seiner Backe direkt auf die Leinwand. Der kleine Igel fängt sie und winkt. Was Lina malt, wird lebendig! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
+  ks_4: "Nour hält Buntelos Pfote. Das tut gut. Und schau: Im Film wird es hell. Der kleine Igel findet seine Mama! Wie fühlt sich der Igel jetzt?",
+  ks_5: "Buntelo freut sich so sehr, dass er laut jubelt. Ptui! Eine Nuss fliegt aus seiner Backe direkt auf die Leinwand. Der kleine Igel fängt sie und winkt. Was Nour zeichnet, wird lebendig! Und Buntelo ruft: Quiek, quiek – ich schaff das!",
   geschafft_k: "Du hast alles in meinem Kino geschafft! Meine Backen sind voll. Danke!",
   abenteuer_willkommen: "Willkommen auf dem Abenteuer-Spielplatz! Hier geht es rauf und runter, durch und hinter. Schau zuerst den Film.",
-  sp_e1: "Schau mal, ich habe einen Spielplatz gemalt! Aber er ist noch ganz weiß. Lebendig wird er erst, wenn jemand darauf spielt.",
+  sp_e1: "Schau mal, ich habe mit Kreide einen Spielplatz gemalt! Aber er ist noch ganz weiß. Lebendig wird er erst, wenn jemand darauf spielt.",
   sp_e2: "Das mache ich! Ich probiere alles aus. Quiek!",
   sp_auf: "Ich klettere die Leiter hoch. Jetzt bin ich oben, auf der Rutsche!",
   sp_runter: "Und jetzt: wuuusch! Die Rutsche runter!",
@@ -787,7 +815,7 @@ Object.assign(LINES, {
   amalen_start: "Jetzt malst du den Spielplatz an. Welche Farbe bekommt die Rutsche?",
   amalen_tipp: "Vergiss den Tunnel und die Schaukel nicht!",
   amalen_fertig: "Super! Auf deinem Spielplatz möchte ich sofort spielen!",
-  ps_1: "Auf dem Spielplatz ist viel los. Lina, Buntelo und die kleine Maus Mimi wollen alle rutschen. Alle drängeln an der Leiter. Was machen sie jetzt?",
+  ps_1: "Auf dem Spielplatz ist viel los. Emil, Buntelo und die kleine Maus Mimi wollen alle rutschen. Alle drängeln an der Leiter. Was machen sie jetzt?",
   ps_draengeln: "Aua! Beim Drängeln fällt Mimi fast hin. Das ist keine gute Idee.",
   ps_2: "Sie wechseln sich ab. Wer zuerst da war, rutscht zuerst. Mimi war als Erste da! Wer rutscht als Erstes?",
   ps_buntelo: "Buntelo war aber erst als Zweiter da. Wer war zuerst da?",
@@ -1317,13 +1345,13 @@ function filmGame() {
 function kinoStory() {
   const page = storyBook("📖 Buntelos erster Kinoabend");
   const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${innerK(svg)}</g>`;
-  const scene = (screen = "", jubel = false) => kinoSVG("colour").replace('class="scene"', "").replace("</svg>", `${screen}<image href="img/lina.webp" x="20" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/></svg>`);
+  const scene = (screen = "", jubel = false) => kinoSVG("colour").replace('class="scene"', "").replace("</svg>", `${screen}${duoSVG(20,330,350,190,380,300)}</svg>`);
   const dark = '<rect x="330" y="88" width="540" height="292" rx="6" fill="#241a33"/><circle cx="560" cy="220" r="8" fill="#fff59a"/><circle cx="600" cy="220" r="8" fill="#fff59a"/>';
   const wrong = (b, id = "ks_falsch") => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
   const faces = (right, others, go) => shuffle([[MOOD[right], nutFace(right), go], ...others.map(m => [MOOD[m], nutFace(m), b => wrong(b)])]);
   const p1 = () => page(scene("", true), "ks_1", faces("froh", ["traurig", "wuetend"], p2));
   const p2 = () => page(scene(igel(560, 300, 1.4) + '<text x="660" y="200" font-size="70" font-family="Arial Black,Arial" fill="#3a2a55">?</text>'), "ks_2", faces("traurig", ["froh", "wuetend"], p3));
-  const p3 = () => page(scene(dark), "ks_3", shuffle([["Lina hält seine Pfote", thing("herz", "rot"), p4], ["Alle Nüsse in die Backen", thing("nuss", "#c98a4b"), b => wrong(b, "ks_nuesse")]]));
+  const p3 = () => page(scene(dark), "ks_3", shuffle([["Nour hält seine Pfote", thing("herz", "rot"), p4], ["Alle Nüsse in die Backen", thing("nuss", "#c98a4b"), b => wrong(b, "ks_nuesse")]]));
   const p4 = () => page(scene(igel(520, 320, 1.2) + igel(680, 300, 1.8, true) + at(thing("herz", "rot"), 570, 110, .8)), "ks_4", faces("froh", ["traurig", "angst"], p5));
   const p5 = () => page(scene(igel(520, 320, 1.2) + igel(680, 300, 1.8, true) + at(thing("nuss", "#c98a4b"), 470, 150, .7), true), "ks_5",
     [["Ende", "✓", () => say("s_ende").then(finishStation)], ["Noch mal", "↻", p1]]);
@@ -1517,7 +1545,7 @@ function versteckGame() {
 function spielStory() {
   const page = storyBook("📖 Wer rutscht zuerst?");
   const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${innerK(svg)}</g>`;
-  const scene = (extra = "") => spielSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="20" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const scene = (extra = "") => spielSVG("colour").replace('class="scene"', "").replace("</svg>", `${duoSVG(20,330,350,190,380,300)}${extra}</svg>`);
   const mimi = (x, y, sc = 1) => at(thing("maus", "#b8b8c8"), x, y, sc);
   const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
   const TURN = `<svg viewBox="0 0 100 100">${[1, 2, 3].map((n, k) => `<circle cx="${20 + k * 30}" cy="50" r="14" fill="${["#ffcf2e", "#3d9be9", "#f06ba8"][k]}" stroke="#3a2a55" stroke-width="4"/><text x="${20 + k * 30}" y="57" font-size="18" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" fill="#3a2a55">${n}</text>`).join("")}<path d="M20 76h60" stroke="#3a2a55" stroke-width="4" stroke-linecap="round" marker-end=""/><path d="M72 70l10 6-10 6" fill="none" stroke="#3a2a55" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -1563,7 +1591,7 @@ const WORLDS = [
       { id: "film", type: ["anschauen", "lernen"], icon: "🎬", name: "Der Backen-Express", min: 4, goal: "Zuhören, mitzählen bis 5, Zahl und Menge verbinden", run: () => cityEpisode(), pic: () => citySVG("colour", null, true) },
       { id: "spiel", type: ["spielen", "lernen"], icon: "🌰", name: "Nüsse liefern", min: 5, goal: "Abzählen bis 10, zu viel und zu wenig erkennen", run: () => numberGame(), pic: () => tilesRow([houseIcon(3, HOUSE[2], true, true), nutSVG(), nutSVG()]) },
       { id: "malen", type: ["kreativ"], icon: "🖍️", name: "Mal die Stadt an", min: 10, goal: "Feinmotorik, Zahlen anmalen, zum Ausdrucken", run: () => colouring(), pic: () => citySVG("outline") },
-      { id: "story", type: ["geschichten"], icon: "📖", name: "Sechs Blumen für Lina", min: 4, goal: "Zuhören, Mengen vergleichen, bis 6 zählen", run: () => cityStory(), pic: () => tilesRow([busSVG(2, "#ffcf2e"), busSVG(5, "#3d9be9"), bouquetSVG(6)]) }
+      { id: "story", type: ["geschichten"], icon: "📖", name: "Sechs Blumen für Ben", min: 4, goal: "Zuhören, Mengen vergleichen, bis 6 zählen", run: () => cityStory(), pic: () => tilesRow([busSVG(2, "#ffcf2e"), busSVG(5, "#3d9be9"), bouquetSVG(6)]) }
     ] },
   { id: "raetsel", friend: { id: "ida", img: "img/team/ida.webp", face: "img/team/face-ida.webp", name: "Ida", pet: "Schnippi", tool: "Schere & Papier", icon: "✂️" }, name: "Rätselburg", icon: "🏰", hello: "burg_willkommen", done: "geschafft_r", open: true, x: 63, y: 32, c: "#7946b3", age: "3–6 Jahre",
     goal: "Formen erkennen (Kreis, Dreieck, Quadrat, Stern), genau hinschauen, Schatten zuordnen, einfache Schlüsse ziehen.",
@@ -1666,6 +1694,7 @@ function home() {
     : tx("Buntelo-Welt").split(" ").map((w, i) => `<span style="--i:${i * 3}">${w}</span>`).join(" ");
   h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1 data-notr>${title}</h1></div>`);
   h.querySelector(".hhead").append(backen());
+  if (location.protocol !== "file:") h.append(trailer());
   const wcard = weiterCard(); if (wcard) h.append(wcard);
   /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
   const stage = el("section", { class: "hstage" });
@@ -1714,12 +1743,12 @@ function home() {
     host.getAnimations().forEach(a => a.cancel()); col.getAnimations().forEach(a => a.cancel());
     if (still) { col.style.clipPath = "none"; }
     else {
-      host.animate([{ transform: "translateY(30%) scale(.6)", opacity: 0 }, { offset: .5, opacity: 0, transform: "translateY(30%) scale(.6)" }, { offset: .8, transform: "translateY(-6%) scale(1.05)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "ease-out" });
+      if (!live) host.animate([{ transform: "translateY(30%) scale(.6)", opacity: 0 }, { offset: .5, opacity: 0, transform: "translateY(30%) scale(.6)" }, { offset: .8, transform: "translateY(-6%) scale(1.05)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "ease-out" });
       col.style.clipPath = "";
       col.animate([{ clipPath: "circle(0% at 18% 78%)" }, { clipPath: "circle(140% at 18% 78%)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
       if (live) vid.animate([{ clipPath: "circle(0% at 18% 78%)" }, { clipPath: "circle(140% at 18% 78%)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
       wand.getAnimations().forEach(a => a.cancel());
-      wand.animate([{ left: "10%", top: "60%", opacity: 0, rotate: "-20deg" }, { offset: .1, opacity: 1 }, { left: "40%", top: "20%", rotate: "15deg" }, { left: "70%", top: "55%", rotate: "-10deg" }, { offset: .9, opacity: 1 }, { left: "88%", top: "15%", opacity: 0, rotate: "20deg" }], { duration: 1300, easing: "ease-in-out", fill: "forwards" });
+      if (!live) wand.animate([{ left: "10%", top: "60%", opacity: 0, rotate: "-20deg" }, { offset: .1, opacity: 1 }, { left: "40%", top: "20%", rotate: "15deg" }, { left: "70%", top: "55%", rotate: "-10deg" }, { offset: .9, opacity: 1 }, { left: "88%", top: "15%", opacity: 0, rotate: "20deg" }], { duration: 1300, easing: "ease-in-out", fill: "forwards" });
       if (talk) fx("ok");
     }
     if (talk) setTimeout(() => { if (my === busy && stage.isConnected) say(wd.soon ? "bald" : "f_" + f.id); }, still ? 0 : 900);
@@ -1764,6 +1793,54 @@ function home() {
   h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
   $("#ver2").onclick = refreshApp;
   if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
+}
+/* the home trailer: one short film through everything inside – worlds, books, games.
+   Every chapter flies out of Buntelo's cheek (Ptui!) and fills one nut of the trailer's own Backen-Pass. */
+function trailer() {
+  const CH = [
+    { t: 0, k: "Buntelos Welt", h: "Was Lina malt, wird lebendig.", p: "Eine ganze Welt zum Spielen, Lernen und Malen – für Kinder von 3 bis 6.", go: null },
+    { t: 4, k: "6 Welten voller Freunde", h: "", p: "", go: ["Zu den Welten", ".hstage"], cuts: ["garten", "buchstaben", "zahlen", "raetsel", "kino", "abenteuer"] },
+    { t: 19, k: `${BOOKS.length} Mitmach-Bücher`, h: "Buntelos Bücherregal", p: "Spuren, zählen, malen, schneiden – jede Seite bringt eine Nuss.", go: ["Zum Bücherregal", ".regal"] },
+    { t: 24, k: "7 Spiele · 84 Stationen", h: "Buntelos Spiele-Park", p: "Puzzle, Unterschiede, Laute, Zählen, Schatten, Geschichten, Memory.", go: ["Zum Spiele-Park", ".spark"] },
+    { t: 31, k: "Sammle Nüsse in Buntelos Backen", h: "Quiek, quiek – ich schaff das!", p: "Jede geschaffte Station bringt eine Nuss.", go: ["Los geht's!", "play"] }];
+  const box = el("section", { class: "trailer rise", "aria-label": "Buntelos Welt – Trailer" },
+    `<video class="tr-vid" src="videos/trailer.mp4" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div class="tr-shade"></div>
+     <div class="tr-copy"><small class="tr-k"></small><h2 class="tr-h"></h2><p class="tr-p"></p><button class="play tr-go"><i>▶</i><span></span></button></div>
+     <button class="tr-bunt" aria-label="Buntelo – tippen!"><img src="img/buntelo.webp" alt=""><span class="tr-cheek"></span></button>
+     <div class="tr-nuts">${CH.map((c, i) => `<button class="tr-nut" data-i="${i}" aria-label="${i + 1}">${nutSVG()}</button>`).join("")}</div>`);
+  const v = box.querySelector("video"), copy = box.querySelector(".tr-copy");
+  let at = -1, cut = -1;
+  const show = i => {
+    const c = CH[i]; at = i; cut = -1;
+    box.querySelector(".tr-k").textContent = c.k; box.querySelector(".tr-h").textContent = c.h; box.querySelector(".tr-p").textContent = c.p;
+    const go = box.querySelector(".tr-go"); go.hidden = !c.go; if (c.go) go.querySelector("span").textContent = c.go[0];
+    box.querySelectorAll(".tr-nut").forEach((n, j) => { n.classList.toggle("full", j <= i); n.classList.toggle("on", j === i); });
+    /* Ptui! the chapter flies out of Buntelo's cheek */
+    copy.getAnimations().forEach(a => a.cancel());
+    copy.animate([{ transform: "translate(55%,40%) scale(.15)", opacity: 0 }, { offset: .6, transform: "translate(-3%,-4%) scale(1.04)", opacity: 1 }, { transform: "none", opacity: 1 }], { duration: 750, easing: "cubic-bezier(.2,.8,.3,1)" });
+    const b = box.querySelector(".tr-bunt"); b.classList.remove("ptui"); void b.offsetWidth; b.classList.add("ptui");
+  };
+  const tick = () => {
+    if (!box.isConnected) return;
+    const t = v.currentTime; let i = 0; CH.forEach((c, j) => { if (t >= c.t) i = j; });
+    if (i !== at) show(i);
+    const c = CH[i];
+    if (c.cuts) { const k = Math.min(c.cuts.length - 1, Math.floor((t - c.t) / 2.5)); if (k !== cut) { cut = k; const w = world(c.cuts[k]); box.querySelector(".tr-h").textContent = w.name; box.querySelector(".tr-p").textContent = `${w.friend.name} & ${w.friend.pet}`; box.style.setProperty("--c", w.c); } }
+    else box.style.removeProperty("--c");
+    requestAnimationFrame(tick);
+  };
+  v.addEventListener("loadeddata", () => requestAnimationFrame(tick), { once: true });
+  v.play().catch(() => {});
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+  box.querySelectorAll(".tr-nut").forEach(n => n.onclick = () => { fx("tap"); v.currentTime = CH[+n.dataset.i].t + .05; v.play().catch(() => {}); });
+  box.querySelector(".tr-go").onclick = () => {
+    fx("tap"); const c = CH[at] || CH[0], g = c.go; if (!g) return;
+    if (g[1] === "play") { const nx = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0]; openWorld(nx.id); return; }
+    if (c.cuts && cut >= 0) { openWorld(c.cuts[cut]); return; }
+    document.querySelector(g[1])?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  box.querySelector(".tr-bunt").onclick = () => { fx("ptui"); say("ptui"); v.currentTime = CH[(at + 1) % CH.length].t + .05; };
+  return box;
 }
 /* real animated loops (made in Canva) for the home stage, per friend; missing ones fall back to the drawn scene */
 const HOME_LOOPS = {
@@ -1827,7 +1904,9 @@ function passHTML(w) {
 function openWorld(id) {
   const w = world(id); cur.world = id; S.last = { k: "w", id }; save(); show("world"); const W = $("#world"); W.innerHTML = "";
   W.append(titlebar(w.icon + " " + w.name, home));
-  W.insertAdjacentHTML("beforeend", `<div class="wbanner rise" style="--c:${w.c}">${w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1>${w.friend ? `<button class="wfriend" id="wfriend" aria-label="${w.friend.name} und ${w.friend.pet}"><img src="${w.friend.img}" alt=""><b>${w.friend.name} & ${w.friend.pet}</b></button>` : ""}</div>`);
+  const WL = w.friend && HOME_LOOPS[w.friend.id] && location.protocol !== "file:" ? HOME_LOOPS[w.friend.id] : null;
+  W.insertAdjacentHTML("beforeend", `<div class="wbanner rise${WL ? " live" : ""}" style="--c:${w.c}${WL ? `;--vpos:${WL.pos.split(" ")[0]} 30%;--vmpos:${WL.mpos.split(" ")[0]} 30%` : ""}">${WL ? `<video class="wvid" src="${WL.src}" muted loop autoplay playsinline preload="auto" aria-hidden="true"></video>` : w.scene("colour", {}).replace('class="scene"', 'preserveAspectRatio="xMidYMid slice"')}<span>${w.age}</span><h1>${w.name}</h1>${w.friend ? `<button class="wfriend" id="wfriend" aria-label="${w.friend.name} und ${w.friend.pet}"><img src="${w.friend.img}" alt=""><b>${w.friend.name} & ${w.friend.pet}</b></button>` : ""}</div>`);
+  if (WL) { const bn = W.querySelector(".wbanner"), vv = bn.querySelector("video"); vv.play().catch(() => {}); bn.onclick = e => { if (!e.target.closest("#wfriend")) $("#wfriend")?.click(); }; }
   const wf = $("#wfriend"); if (wf) wf.onclick = () => { fx("tap"); wf.classList.remove("hop"); void wf.offsetWidth; wf.classList.add("hop"); say("f_" + w.friend.id); };
   const grid = el("div", { class: "stations" });
   const next = w.stations.find(s => !isDone(id, s.id));
@@ -1868,12 +1947,20 @@ function finishStation() {
 /* ---------------- station 1: the episodes ---------------- */
 let run = 0;
 /* shared stage: scene, Lina with her magic pencil, Buntelo with his cheek, subtitles, pause/skip */
+const FR_AR = { mila: 520 / 411, theo: 468 / 520, ben: 396 / 520, ida: 520 / 493, nour: 351 / 520, emil: 178 / 520, lina: 281 / 560 };
+/* the friend who lives in the current world (with their pet) – Lina only in her own lab */
+function FR() { const w = (typeof cur !== "undefined" && cur.world && world(cur.world)) || null, f = w && w.friend; return f ? Object.assign({ ar: FR_AR[f.id] || .6 }, f) : { id: "lina", img: "img/lina.webp", name: "Lina", ar: FR_AR.lina }; }
+function duoSVG(lx, ly, lh, bx, by, bh) {
+  const f = FR(); if (f.id === "lina") return `<image href="img/lina.webp" x="${lx}" y="${ly}" height="${lh}"/><image href="img/buntelo.webp" x="${bx}" y="${by}" height="${bh}"/>`;
+  const h = Math.round(lh * .8), w = Math.round(h * f.ar), b = Math.round(bh * .85), x2 = +lx + w - 50;
+  return `<image href="${f.img}" x="${lx}" y="${+ly + +lh - h}" height="${h}" width="${w}"/><image href="img/buntelo.webp" x="${x2}" y="${+by + +bh - b}" height="${b}"/>`;
+}
 function stageKit(title, scene) {
   const my = ++run; show("play"); const P = $("#play"); P.innerHTML = "";
   P.append(titlebar(title, leave));
   const st = el("div", { class: "stage" }, scene +
     `<div class="wand" id="wand">${STAR_WAND}</div>` +
-    `<div class="actor" id="lina"><img src="img/lina.webp" alt="Lina"></div>` +
+    `<div class="actor" id="lina"${FR().id === "lina" ? "" : ` style="width:${(22 * FR().ar).toFixed(1)}%;left:1%"`}><img src="${FR().img}" alt="${FR().name}"></div>` +
     `<div class="actor" id="bunt"><img src="img/buntelo.webp" alt="Buntelo"><div class="cheek" id="bcheek" style="left:60%;top:23%;width:34%;height:24%"></div></div>` +
     `<div class="say" id="sub"></div>`);
   P.append(st);
@@ -1889,7 +1976,7 @@ function stageKit(title, scene) {
   K.wait = async ms => { await sleep(ms); await K.hold(); if (!K.alive()) throw 0; };
   K.line = async (id, who) => {
     await K.hold(); if (!K.alive()) throw 0;
-    K.sub.innerHTML = `<b>${who}:</b> ${LINES[id]}`; K.sub.classList.add("on");
+    K.sub.innerHTML = `<b>${who === "Lina" ? FR().name : who}:</b> ${LINES[id]}`; K.sub.classList.add("on");
     await say(id); await K.hold(); if (!K.alive()) throw 0; await sleep(350);
   };
   K.R = id => K.svg.querySelector(`[data-id="${id}"]`);
@@ -2092,9 +2179,9 @@ function numberGame() {
 
 /* Zahlen-Stadt story: Sechs Blumen für Lina */
 function cityStory() {
-  const page = storyBook("📖 Sechs Blumen für Lina");
+  const page = storyBook("📖 Sechs Blumen für Ben");
   const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner(svg)}</g>`;
-  const scene = (extra = "") => citySVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const scene = (extra = "") => citySVG("colour").replace('class="scene"', "").replace("</svg>", `${duoSVG(40,330,350,190,380,300)}${extra}</svg>`);
   const p1 = () => page(scene(at(busSVG(2, "#ffcf2e"), 520, 470, 1.3) + at(busSVG(5, "#3d9be9"), 820, 470, 1.3)), "zs_1",
     [["Bus 2", busSVG(2, "#ffcf2e"), () => p2(2)], ["Bus 5", busSVG(5, "#3d9be9"), () => p2(5)]]);
   const p2 = n => {
@@ -2198,7 +2285,7 @@ function shadowGame() {
 function castleStory() {
   const page = storyBook("📖 Die Krone von König Kugelrund");
   const at = (svg, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner(svg)}</g>`;
-  const scene = (extra = "") => castleSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+  const scene = (extra = "") => castleSVG("colour").replace('class="scene"', "").replace("</svg>", `${duoSVG(40,330,350,190,380,300)}${extra}</svg>`);
   const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(id); };
   const p1 = () => page(scene(at(doorSVG("rund"), 560, 470, 1.2) + at(doorSVG("eckig"), 720, 470, 1.2) + at(doorSVG("spitz"), 880, 470, 1.2)), "rs_1",
     shuffle([["runde Tür", doorSVG("rund"), p2], ["eckige Tür", doorSVG("eckig"), b => wrong(b, "rs_falsch1")], ["spitze Tür", doorSVG("spitz"), b => wrong(b, "rs_falsch1")]]));
@@ -2323,7 +2410,7 @@ const inner = svg => svg.replace(/<\/?svg[^>]*>/g, "");
 function story() {                         /* Garten: Buntelos Farben-Picknick */
   const page = storyBook("📖 Buntelos Farben-Picknick");
   let pack = "";
-  const scene = (extra = "") => gardenSVG("colour").replace('class="scene"', "").replace("</svg>", `<image href="img/lina.webp" x="60" y="300" height="360"/><image href="img/buntelo.webp" x="220" y="360" height="320"/>${extra}</svg>`);
+  const scene = (extra = "") => gardenSVG("colour").replace('class="scene"', "").replace("</svg>", `${duoSVG(60,300,360,220,360,320)}${extra}</svg>`);
   const p1 = () => page(scene(), "s1", [["Erdbeere", thing("erdbeere", "rot"), () => { pack = "erdbeere"; p2(); }], ["Banane", thing("banane", "gelb"), () => { pack = "banane"; p2(); }], ["Apfel", thing("apfel", "gruen"), () => { pack = "apfel"; p2(); }]]);
   const p2 = () => page(scene(`<g transform="translate(470 470) scale(1.6)">${inner(thing(pack, { erdbeere: "rot", banane: "gelb", apfel: "gruen" }[pack]))}</g>`), "s2_" + pack,
     [["blaue Brücke", thing("bruecke", "blau"), () => p3("blau")], ["rote Brücke", thing("bruecke", "rot"), () => p3("rot")]]);
@@ -2339,7 +2426,7 @@ function forestStory() {                   /* Buchstaben-Wald: Der B-Weg und der
   const scene = (extra = "", withName = false) => {
     let v = forestSVG("colour").replace('class="scene"', "");
     if (!withName) v = v.replace(/<text[^>]*>[A-Z]<\/text>/g, "");
-    return v.replace("</svg>", `<image href="img/lina.webp" x="40" y="330" height="350"/><image href="img/buntelo.webp" x="190" y="380" height="300"/>${extra}</svg>`);
+    return v.replace("</svg>", `${duoSVG(40,330,350,190,380,300)}${extra}</svg>`);
   };
   const W = id => WORDS.find(w => w.id === id), pic = id => thing(W(id).shape, W(id).c);
   const wrong = (b, id) => { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); fx("no"); say(["n_" + id, "w_s_nochmal"]); };
@@ -2382,7 +2469,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 15:00";
+const VERSION = "20.12.2026 15:26";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
