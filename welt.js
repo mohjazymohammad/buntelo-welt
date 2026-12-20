@@ -18,7 +18,8 @@ async function malenBild(src) {
 .wm-pal button{width:clamp(40px,5.4vw,58px);height:clamp(40px,5.4vw,58px);border-radius:50%;border:4px solid #fff;cursor:pointer;
  box-shadow:0 5px 0 #0003,inset 0 -6px 8px #0003,inset 0 5px 7px #fff9;transition:transform .15s}
 .wm-pal button.sel{transform:scale(1.18);outline:4px solid #3a2a55;outline-offset:2px}
-@media (max-width:760px){.wm-pal{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:900px){.wm-pal{grid-template-columns:repeat(6,1fr)}}
+@media (max-height:500px){.wm-board{flex:none}.wm-board,.wm-thumbs~.wm-wrap .wm-board{width:min(100%,calc((100vh - 120px)*1.5))!important}.wm-thumbs{position:fixed;right:8px;top:70px;flex-direction:column;z-index:5;margin:0}.wm-thumbs button{width:62px}.wm-pal{grid-template-columns:repeat(3,1fr)}.wm-pal button{width:34px;height:34px}}
 .wm-spark{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;animation:wmsp .7s ease-out forwards}
 .wm-thumbs~.wm-wrap .wm-board{width:min(100%,calc((100vh - 330px)*1.5))}
 .wm-thumbs{display:flex;gap:12px;justify-content:center;margin:0 0 12px}
@@ -110,11 +111,11 @@ function kinoBuch(title) {
 @keyframes wkb2{from{transform:scale(1.1) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
 .wk .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 60%,#0006)}
 .wk .sub{position:absolute;left:4%;right:4%;bottom:4%;display:flex;gap:12px;align-items:center;padding:12px 18px;border-radius:20px;
- background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(14px,1.9vw,22px);box-shadow:0 6px 20px #0004;animation:wkup .6s cubic-bezier(.2,1.4,.4,1)}
+ background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(11px,1.9vw,22px);box-shadow:0 6px 20px #0004;animation:wkup .6s cubic-bezier(.2,1.4,.4,1)}
 .wk .sub button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#ffcf2e;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #c9971d}
 @keyframes wkup{from{transform:translateY(40px);opacity:0}}
 .wk .chs{position:absolute;right:3%;top:5%;bottom:20%;display:flex;flex-direction:column;justify-content:center;gap:3%}
-.wk .ch{height:clamp(80px,26%,190px);aspect-ratio:1;border-radius:26px;border:5px solid #fff;background:#ffffffd9;cursor:pointer;padding:8px;display:grid;place-items:center;
+.wk .ch{height:clamp(44px,24%,190px);aspect-ratio:1;border-radius:26px;border:5px solid #fff;background:#ffffffd9;cursor:pointer;padding:8px;display:grid;place-items:center;
  box-shadow:0 10px 0 #0003,0 14px 24px #0005;animation:wkbob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}
 .wk .ch img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #0004)}
 .wk .ch.photo{padding:0;overflow:hidden}.wk .ch.photo img{object-fit:cover}
@@ -388,7 +389,7 @@ async function gartenFilm() {
 @keyframes gfj{40%{transform:translateY(-45%) scaleY(1.05)}70%{transform:translateY(0) scaleY(.9)}}
 @keyframes whbr{50%{transform:scaleY(.97) scaleX(1.02)}}
 .gf .orb{position:absolute;width:4cqw;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out,width .9s;z-index:6}
-.gf .sub{position:absolute;left:4%;right:4%;bottom:4%;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:20px;background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(13px,1.8vw,21px);box-shadow:0 6px 20px #0004;z-index:8}
+.gf .sub{position:absolute;left:3%;right:3%;bottom:3%;display:flex;gap:10px;align-items:center;padding:clamp(5px,1.2cqw,10px) clamp(8px,2cqw,16px);border-radius:16px;background:#fffffff0;color:#3a2a55;font-weight:800;font-size:clamp(10px,2.2cqw,21px);box-shadow:0 6px 20px #0004;z-index:8}
 .gf .sub b{flex:none;width:clamp(36px,4.4cqw,56px);height:clamp(36px,4.4cqw,56px);border-radius:50%;background:#fff center/cover;box-shadow:0 0 0 3px #ffcf2e}
 .gf .spk{position:absolute;width:1cqw;height:1cqw;border-radius:50%;pointer-events:none;animation:wmsp 1s ease-out forwards;z-index:7}`));
   const box = el("div", { class: "gf" }), cam = el("div", { class: "cam" });
@@ -452,3 +453,10 @@ async function gartenFilm() {
     await wait(600); finishStation();
   } catch (e) { /* left the film */ }
 }
+
+/* small landscape phones: the stage uses the full height */
+(() => { const st = document.createElement("style"); st.textContent = `@media (max-height:500px) and (orientation:landscape){
+.wk,.gf,.g3box{width:min(100%,calc((100vh - 96px)*1.5))!important}
+.wh{width:min(100%,calc((100vh - 96px)*1.5))!important}
+.wk .sub{padding:6px 10px}.wk .sub button{width:32px;height:32px;font-size:15px}}
+@media (max-width:600px){.wk .sub{padding:6px 10px;gap:8px}.wk .sub button{width:32px;height:32px;font-size:15px}.wk .chs{bottom:30%;gap:2%}}`; document.head.append(st); })();
