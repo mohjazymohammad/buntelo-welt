@@ -32,6 +32,7 @@ function tx(s) {
   if (v == null) {
     for (const [re, f] of ((window.I18N_PAT && I18N_PAT[LANG]) || [])) { const m = k.match(re); if (m) { v = f(...m.slice(1)); break; } }
   }
+  if (v == null) { const ps = k.split(/(?<=[.!?…])\s+(?=\S)/); if (ps.length > 1) { const n0 = new Set(I18N_MISSING), out = ps.map(x => tx(x)); const bad = ps.some(x => I18N_MISSING.has(x.trim())); ps.forEach(x => { if (!n0.has(x.trim())) I18N_MISSING.delete(x.trim()); }); if (!bad) v = out.join(" "); } }
   if (v == null) { const m = k.match(/^([^A-Za-zÄÖÜäöüß„"(]+)(.+)$/); if (m) { const r = tx(m[2]); if (!I18N_MISSING.has(m[2].trim())) v = m[1] + r; } }
   if (v == null) { I18N_MISSING.add(k); return s; }
   TRV.add(v.trim());
