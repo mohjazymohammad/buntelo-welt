@@ -1703,17 +1703,8 @@ const SPIT = [
   () => letterTile("3", "#2765ad"), () => letterTile("5", "#079b91"), () => letterTile("7", "#fa8912"),
   () => thing("stern", "gelb"), () => thing("herz", "rot"), () => thing("ball", "blau"), () => thing("apfel", "gruen"), () => thing("geschenk", "#8e4fd6"), () => nutSVG()
 ];
-function home() {
-  cur.world = null;   /* back home: Buntelo again, no world pet */
-  show("home"); const h = $("#home"); h.innerHTML = "";
-  const [got, all] = nutsTotal();
+function weltenStage(h) {
   const nextW = WORLDS.find(w => w.open && w.stations.some(s => !isDone(w.id, s.id))) || WORLDS[0];
-  const title = LANG === "de" ? "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("")
-    : tx("Buntelo-Welt").split(" ").map((w, i) => `<span style="--i:${i * 3}">${w}</span>`).join(" ");
-  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1 data-notr>${title}</h1></div>`);
-  h.querySelector(".hhead").append(backen());
-  if (location.protocol !== "file:") h.append(trailer());
-  const wcard = weiterCard(); if (wcard) h.append(wcard);
   /* the stage: the child picks a friend, Lina's star pen paints that friend's world, the friend jumps in */
   const stage = el("section", { class: "hstage" });
   stage.innerHTML = `<div class="hs-art"><div class="hs-out"></div><div class="hs-col"></div><video class="hs-vid" muted loop playsinline preload="auto" aria-hidden="true"></video></div>
@@ -1796,21 +1787,239 @@ function home() {
   $("#greet").onclick = () => spit(true);
   const timer = setInterval(() => { if (!stage.isConnected) return clearInterval(timer); if (!document.hidden && !stage.classList.contains("live")) spit(false); }, 5200);
 
-  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.3s"><h2>Was möchtest du tun?</h2></div>`);
-  const doors = el("div", { class: "doors" });
-  DOORS.forEach((d, k) => {
-    const b = el("button", { class: "door rise", style: `--bg:${d.bg};--sh:${d.sh};--d:${.35 + k * .06}s` }, `${DOOR_ICONS[d.id]}${d.name}`);
-    b.onclick = () => { fx("tap"); openDoor(d.id); };
-    doors.append(b);
+}
+/* ================= home v3: five calm areas instead of one long page =================
+   The home page is a hub of five big living cards (Welten, Lernen, Malen, Spielen, Kino).
+   Every card is a real illustrated scene: the background breathes, the characters (cut out of the
+   same picture) lift out of the frame, the card tilts in 3D under the finger. A tap morphs the card
+   into the head of its own area page (View Transitions, else a circle reveal). */
+const BEREICHE = [
+  { id: "welten", t: "Welten", sub: "Abenteuer mit deinen Freunden", c: "#16a06a", c2: "#9be7b0", fig: "img/bereiche/fig-welten.webp", say: "hallo" },
+  { id: "lernen", t: "Lernen", sub: "Zahlen, Buchstaben, Uhr & Schulstart", c: "#1d86d6", c2: "#9fd4ff", say: "tuer_lernen" },
+  { id: "malen", t: "Malen", sub: "Ausmalen, Mandalas & Punkt zu Punkt", c: "#d6398a", c2: "#ffb3d6", say: "tuer_kreativ" },
+  { id: "spielen", t: "Spielen", sub: "Spiele, Rätsel & Labyrinthe", c: "#7b4be0", c2: "#cdb6ff", say: "tuer_spielen" },
+  { id: "kino", t: "Kino & Geschichten", sub: "Filme & Mitmach-Geschichten", c: "#e0661c", c2: "#ffc58f", say: "tuer_anschauen", vid: "videos/home-nour.mp4" }
+];
+const BIMG = { welten: "img/bereiche/bg-welten.webp", lernen: "img/bereiche/bg-lernen.webp", malen: "img/bereiche/bg-malen.webp", spielen: "img/bereiche/bg-spielen.webp", kino: "img/bereiche/bg-kino.webp" };
+const BPOSTER = { kino: "img/bereiche/kino.webp" };
+const BFG = { welten: "img/bereiche/fg-welten.webp", lernen: "img/bereiche/fg-lernen.webp", malen: "img/bereiche/fg-malen.webp", spielen: "img/bereiche/fg-spielen.webp", kino: "img/bereiche/fg-kino.webp" };
+let BER = null;                          /* the area the child is in (back buttons return here) */
+const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function viewGo(fn) { if (document.startViewTransition && !RM()) { try { return document.startViewTransition(fn); } catch (e) {} } fn(); }
+
+function home() {
+  cur.world = null;   /* back home: Buntelo again, no world pet */
+  if (BER) return viewGo(() => openBereich(BER, true));
+  viewGo(hub);
+}
+function bArt(b, cls) {   /* the layered picture: background, light, cut-out characters */
+  const live = cls === "bc" && b.vid && location.protocol !== "file:" && !window.HIMG;
+  return `<div class="${cls}-art" style="view-transition-name:bart-${b.id}">
+      <img class="b-bg" src="${live ? BPOSTER[b.id] : BIMG[b.id]}" alt="">${live ? `<video class="b-vid" src="${b.vid}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>` : ""}
+      <i class="b-light"></i><span class="b-air" aria-hidden="true">${Array.from({ length: 9 }, (_, j) => `<i style="--x:${(j * 37 + 11) % 96}%;--t:${5 + (j % 4)}s;--w:${(j * .7) % 5}s;--s:${.6 + (j % 3) * .3}"></i>`).join("")}</span>
+    </div>
+    ${live ? "" : `<img class="b-fg" src="${BFG[b.id]}" alt="" style="view-transition-name:bfg-${b.id}">`}
+    ${b.fig ? `<img class="b-fig" src="${b.fig}" alt="" style="view-transition-name:bfig-${b.id}">` : ""}`;
+}
+function hub() {
+  BER = null; cur.world = null;
+  show("home"); const h = $("#home"); h.innerHTML = ""; h.className = "screen on hubv3";
+  bCss();
+  const title = LANG === "de" ? "Buntelos Welt".split("").map((c, i) => c === " " ? " " : `<span style="--i:${i}">${c}</span>`).join("")
+    : tx("Buntelo-Welt").split(" ").map((w, i) => `<span style="--i:${i * 3}">${w}</span>`).join(" ");
+  h.insertAdjacentHTML("beforeend", `<div class="hhead"><h1 data-notr>${title}</h1></div>`);
+  h.querySelector(".hhead").append(backen());
+  const wcard = weiterCard(); if (wcard) h.append(wcard);
+  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.15s"><h2>Was möchtest du tun?</h2></div>`);
+  const grid = el("div", { class: "bgrid" });
+  BEREICHE.forEach((b, k) => {
+    const card = el("button", { class: "bcard b-" + b.id, style: `--c:${b.c};--c2:${b.c2};--k:${k}`, "aria-label": b.t },
+      `${bArt(b, "bc")}<span class="bc-txt"><b>${b.t}</b><small>${b.sub}</small></span><span class="bc-go" aria-hidden="true">▶</span><i class="bc-shine"></i>`);
+    tilt(card);
+    card.onclick = e => {
+      fx("tap"); card.classList.add("press");
+      const r = card.getBoundingClientRect(); bOrigin = { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 };
+      setTimeout(() => viewGo(() => openBereich(b.id)), RM() ? 0 : 140);
+    };
+    grid.append(card);
   });
-  h.append(doors);
-  h.append(heftRegal());
-  h.append(spielePark());
-  h.insertAdjacentHTML("beforeend", `<div class="sec rise" style="--d:.25s"><h2>Oma Ellas Zauber-Malkasten</h2><p>Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein</p></div>`);
-  h.append(malkasten());
+  h.append(grid);
+  h.querySelectorAll(".b-vid").forEach(v => v.play().catch(() => {}));
   h.insertAdjacentHTML("beforeend", `<p class="ver">Version ${VERSION} · <button class="linkbtn" id="ver2">🔄 Aktualisieren</button></p>`);
   $("#ver2").onclick = refreshApp;
-  if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest("#greet,#hsHost,.pot,#playBtn,.hs-arrow")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
+  if (!home.greeted) { home.greeted = true; document.addEventListener("pointerdown", function first(e) { if (e.target.closest(".bcard,button")) return; if ($("#home").classList.contains("on")) setTimeout(() => say("hallo"), 150); }, { once: true }); }
+}
+/* 3D tilt + depth parallax under the finger / mouse */
+function tilt(card) {
+  if (RM()) return;
+  const set = (x, y) => { card.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg"); card.style.setProperty("--ry", (x * 9).toFixed(2) + "deg"); card.style.setProperty("--px", x.toFixed(3)); card.style.setProperty("--py", y.toFixed(3)); };
+  card.addEventListener("pointermove", e => { const r = card.getBoundingClientRect(); set((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); card.classList.add("hov"); });
+  card.addEventListener("pointerleave", () => { set(0, 0); card.classList.remove("hov", "press"); });
+}
+let bOrigin = null;
+
+/* ---------------- one area ---------------- */
+function openBereich(id, back) {
+  const b = BEREICHE.find(x => x.id === id); if (!b) return hub();
+  BER = id; cur.world = null;
+  show("list"); const L = $("#list"); L.innerHTML = ""; L.className = "screen on bpage b-" + id;
+  bCss();
+  L.style.setProperty("--c", b.c); L.style.setProperty("--c2", b.c2);
+  const hero = el("header", { class: "bhero" }, `${bArt(b, "bh")}<div class="bh-txt"><small>Buntelos Welt</small><h1>${b.t}</h1><p>${b.sub}</p></div>`);
+  const bk = el("button", { class: "bh-back", "aria-label": "Zurück" }, "↩");
+  bk.onclick = () => { fx("tap"); BER = null; stopVoice(); viewGo(hub); };
+  hero.append(bk);
+  L.append(hero);
+  if (!document.startViewTransition && bOrigin && !RM()) { L.animate([{ clipPath: `circle(0% at ${bOrigin.x}px ${bOrigin.y}px)` }, { clipPath: `circle(150% at ${bOrigin.x}px ${bOrigin.y}px)` }], { duration: 650, easing: "cubic-bezier(.6,0,.3,1)" }); }
+  bOrigin = null;
+  L.querySelectorAll(".b-vid").forEach(v => v.play().catch(() => {}));
+  const body = el("div", { class: "bbody" }); L.append(body);
+  BCONTENT[id](body);
+  /* parallax head while scrolling */
+  const art = hero.querySelector(".bh-art"), fg = hero.querySelector(".b-fg"), fig = hero.querySelector(".b-fig"), txt = hero.querySelector(".bh-txt");
+  const onScroll = () => { if (!hero.isConnected) return removeEventListener("scroll", onScroll); const y = Math.min(scrollY, 500);
+    art.style.transform = `translateY(${y * .35}px) scale(${1 + y / 2500})`; if (fg) fg.style.transform = `translateY(${y * .18}px)`; if (fig) fig.style.bottom = `calc(6% - ${y * .1}px)`; txt.style.opacity = Math.max(0, 1 - y / 260); };
+  if (!RM()) addEventListener("scroll", onScroll, { passive: true });
+  if (!back) setTimeout(() => { if (L.classList.contains("on") && BER === id) say(b.say); }, 700);
+}
+function bSec(box, t, p) { box.insertAdjacentHTML("beforeend", `<div class="bsec rise"><h2>${t}</h2>${p ? `<p>${p}</p>` : ""}</div>`); }
+/* books of the shelf as a calm grid (same player, same nuts) */
+function bBooks(box, cats) {
+  const g = el("div", { class: "bbooks" });
+  BOOKS.forEach((bk, i) => {
+    if (!cats.includes(BOOK_CAT[bk.n] || "mal")) return;
+    const st = hState(bk.n), n = Object.keys(st.d).length;
+    const btn = el("button", { class: "bbook rise" + (st.fin ? " fin" : ""), style: `--c:${bk.c};--d:${(g.children.length * .05).toFixed(2)}s`, "aria-label": bk.t },
+      `<span class="bb-cov"><img src="${IMG("img/hefte/cover-" + bk.n + ".webp")}" alt="" loading="lazy">${st.fin ? `<span class="rb-fin">★</span>` : ""}</span><span class="bb-t">${bk.t}</span><span class="bb-m"><span>${bk.age}</span>${n ? `<span>🌰 ${n}</span>` : ""}</span>`);
+    btn.onclick = () => { fx("tap"); btn.classList.add("auf"); setTimeout(() => openHeft(bk), 320); };
+    g.append(btn);
+  });
+  box.append(g);
+}
+/* a station as a living card: the world's friend in front of the world's colour */
+function bTile(w, s, k) {
+  const f = w.friend, done = isDone(w.id, s.id);
+  const t = el("button", { class: "btile rise" + (done ? " done" : ""), style: `--c:${w.c};--d:${(k * .04).toFixed(2)}s`, "aria-label": s.name },
+    `<span class="bt-pic"><i class="bt-glow"></i>${f ? `<img src="${f.img}" alt="" loading="lazy">` : ""}<span class="bt-ic">${s.icon}</span>${done ? '<span class="bt-ok">✓</span>' : ""}</span><span class="bt-t">${s.name}</span><span class="bt-w">${w.name}</span>`);
+  t.onclick = () => { cur = { world: w.id, station: s.id, from: "list" }; fx("tap"); s.run(); };
+  return t;
+}
+/* stations of the open worlds that fit this area */
+function bStations(box, types) {
+  const tiles = el("div", { class: "bst" }), seen = new Set();
+  WORLDS.filter(w => w.open).forEach(w => w.stations.filter(s => types.some(t => s.type.includes(t))).forEach(s => { const k = w.id + s.id; if (seen.has(k)) return; seen.add(k); tiles.append(bTile(w, s, tiles.children.length)); }));
+  if (tiles.children.length) box.append(tiles);
+}
+const BCONTENT = {
+  welten(box) {
+    const st = el("div", { class: "bstage" }); box.append(st); weltenStage(st);
+    bSec(box, "Oma Ellas Zauber-Malkasten", "Schaffst du alle vier Nüsse einer Welt, zieht ihr Freund hier ein");
+    box.append(malkasten());
+  },
+  lernen(box) {
+    bSec(box, "Bücher zum Lernen"); bBooks(box, ["zahl", "abc", "schere"]);
+    bSec(box, "Aus den Welten"); bStations(box, ["lernen"]);
+  },
+  malen(box) {
+    bSec(box, "Malbücher"); bBooks(box, ["mal"]);
+    bSec(box, "Aus den Welten"); bStations(box, ["kreativ"]);
+  },
+  spielen(box) {
+    box.append(spielePark());
+    bSec(box, "Rätsel-Bücher"); bBooks(box, ["raetsel"]);
+    bSec(box, "Aus den Welten"); bStations(box, ["spielen"]);
+  },
+  kino(box) {
+    if (location.protocol !== "file:" && !window.HIMG) box.append(trailer());
+    bSec(box, "Aus den Welten"); bStations(box, ["anschauen", "geschichten"]);
+  }
+};
+function bCss() {
+  if (document.getElementById("bcss")) return;
+  const st = document.createElement("style"); st.id = "bcss"; st.textContent = `
+.hubv3 .bgrid{display:grid;gap:clamp(14px,2.2vw,26px);grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(170px,19vw,250px);padding:6px 2px 10px;perspective:1400px}
+.bgrid .b-welten{grid-column:span 2;grid-row:span 2}
+@media (max-width:900px){.hubv3 .bgrid{grid-template-columns:1fr 1fr;grid-auto-rows:auto}.hubv3 .bcard{aspect-ratio:1/.95}.hubv3 .bgrid .b-welten{grid-column:1/-1;grid-row:auto;aspect-ratio:1.45}}
+@media (max-width:900px) and (orientation:landscape){.hubv3 .bgrid{grid-template-columns:repeat(4,1fr)}.hubv3 .bcard{aspect-ratio:1.25}.hubv3 .bgrid .b-welten{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}}
+.bcard{all:unset;box-sizing:border-box;position:relative;display:block;cursor:pointer;border-radius:30px;--rx:0deg;--ry:0deg;--px:0;--py:0;
+  transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.9,.3,1),filter .3s;
+  animation:bcin .8s cubic-bezier(.2,1.25,.4,1) both calc(.12s + var(--k)*.09s);-webkit-tap-highlight-color:transparent}
+.bcard.hov{transition:transform .12s linear}
+.bcard:focus-visible{outline:5px solid #ffd43b;outline-offset:4px}
+@keyframes bcin{from{opacity:0;transform:translateY(46px) scale(.86) rotateX(18deg)}}
+.bcard.press{transform:scale(.95);filter:brightness(1.08)}
+.bc-art,.bh-art{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(160deg,var(--c2),var(--c));box-shadow:0 18px 34px color-mix(in srgb,var(--c) 45%,transparent),0 3px 0 #fff8 inset;transform:translateZ(0)}
+.bc-art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 5px #fff inset,0 0 0 7px color-mix(in srgb,var(--c) 30%,transparent) inset;pointer-events:none}
+.b-bg,.b-vid{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform:translate(calc(var(--px)*-14px),calc(var(--py)*-10px));transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+
+.b-vid{object-position:50% 40%}
+@keyframes kb{to{scale:1.07}}
+.b-light{position:absolute;inset:0;background:radial-gradient(120% 90% at calc(50% + var(--px)*60%) calc(20% + var(--py)*40%),#fff6 0,transparent 55%),linear-gradient(0deg,color-mix(in srgb,var(--c) 88%,#000) 0,color-mix(in srgb,var(--c) 40%,transparent) 26%,transparent 52%)}
+.b-air i{position:absolute;bottom:-10px;left:var(--x);width:calc(10px*var(--s));height:calc(10px*var(--s));border-radius:50%;background:radial-gradient(circle,#fff 0,#fff8 40%,transparent 70%);animation:bair var(--t) linear infinite var(--w);opacity:0}
+@keyframes bair{10%{opacity:1}80%{opacity:.9}to{transform:translate(18px,-260px);opacity:0}}
+.b-fg{position:absolute;pointer-events:none;inset:-4%;width:108%;height:108%;object-fit:cover;transform:translateZ(40px) translate(calc(var(--px)*10px),calc(var(--py)*6px)) scale(1);transition:transform .5s cubic-bezier(.2,.9,.3,1);filter:drop-shadow(0 10px 12px #0005);
+  clip-path:inset(-40% 4.2% 4.2% 4.2% round 26px)}
+.bcard.hov .b-fg,.bcard:focus-visible .b-fg{transform:translateZ(40px) translate(calc(var(--px)*10px),calc(var(--py)*6px - 4%)) scale(1.06)}
+.b-fig{position:absolute;pointer-events:none;right:6%;bottom:8%;height:62%;transform:translateZ(60px) translate(calc(var(--px)*16px),calc(var(--py)*10px));filter:drop-shadow(0 12px 14px #0006);animation:bfig 3.2s ease-in-out infinite}
+@keyframes bfig{50%{translate:0 -6%;rotate:-3deg}}
+
+.bgrid .b-welten .b-fig{height:50%;right:5%;bottom:10%}
+.bc-txt{position:absolute;left:16px;right:58px;bottom:14px;display:flex;flex-direction:column;gap:2px;color:#fff;text-shadow:0 2px 6px #0008;transform:translateZ(70px);pointer-events:none}
+.bc-txt b{font-size:clamp(22px,2.7vw,36px);font-weight:800;line-height:1.05;letter-spacing:.2px}
+.bc-txt small{font-size:clamp(12px,1.3vw,16px);font-weight:700;opacity:.95;line-height:1.2}
+.b-welten .bc-txt b{font-size:clamp(30px,4vw,54px)}.b-welten .bc-txt small{font-size:clamp(14px,1.7vw,20px)}
+@media (max-width:520px){.bc-txt b{font-size:19px}.b-welten .bc-txt b{font-size:30px}.bc-txt small{display:none}.b-welten .bc-txt small{display:block}.bc-txt{left:12px;bottom:10px}}
+.bc-go{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c);font-size:18px;box-shadow:0 6px 14px #0004;transform:translateZ(80px);animation:bgo 2.4s ease-in-out infinite calc(var(--k)*.3s)}
+@keyframes bgo{50%{scale:1.12}}
+.bc-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.bc-shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff70,transparent);transform:skewX(-18deg);animation:bshine 7s ease-in-out infinite calc(1.5s + var(--k)*1.1s)}
+@keyframes bshine{0%,70%{left:-60%}100%{left:130%}}
+.bpage{padding-top:0!important}
+.bhero{position:relative;height:clamp(230px,42vh,440px);margin:2px 0 8px;border-radius:36px;--px:0;--py:0;isolation:isolate}
+.bhero .bh-art{border-radius:36px}
+.bhero .b-bg,.bhero .b-fg{object-position:50% 30%}
+.bhero .b-fg{animation:bfgin .9s cubic-bezier(.2,1.3,.4,1) backwards .15s}
+.bhero .b-fg{clip-path:inset(3.8% round 36px)}
+@keyframes bfgin{from{transform:translateY(12%) scale(.9);opacity:0}}
+.bhero .b-fig{height:70%;right:8%;bottom:6%}
+.bh-txt{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(18px,4vh,40px);color:#fff;text-shadow:0 3px 10px #0009;max-width:60%}
+.bh-txt small{font-weight:800;font-size:15px;opacity:.9;letter-spacing:.5px;text-transform:uppercase}
+.bh-txt h1{margin:2px 0 4px;font-size:clamp(34px,6vw,70px);line-height:1;font-weight:800}
+.bh-txt p{margin:0;font-weight:700;font-size:clamp(15px,1.8vw,21px)}
+.bh-back{position:absolute;top:14px;left:14px;z-index:3;width:56px;height:56px;border-radius:50%;border:0;background:#fffe;color:var(--c);font-size:28px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px #0004;transition:transform .2s}
+.bh-back:hover{transform:scale(1.08)}
+.bbody{padding:4px 0 30px}
+.bsec{margin:26px 4px 12px}.bsec h2{margin:0;font-size:clamp(22px,2.6vw,30px);color:#3a2a55;display:flex;align-items:center;gap:10px}
+.bsec h2::before{content:"";width:12px;height:30px;border-radius:8px;background:linear-gradient(var(--c2),var(--c))}
+.bsec p{margin:4px 0 0 22px;color:#6b5a86;font-weight:600}
+.bbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(130px,16vw,190px),1fr));gap:clamp(14px,2vw,24px)}
+.bbook{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:center;perspective:700px;-webkit-tap-highlight-color:transparent}
+.bb-cov{position:relative;display:block;aspect-ratio:.77;border-radius:6px 14px 14px 6px;overflow:hidden;background:#fff;box-shadow:-7px 0 0 color-mix(in srgb,var(--c) 70%,#000),0 12px 22px #0004;transform-origin:left center;transition:transform .45s cubic-bezier(.2,1.5,.4,1),box-shadow .3s}
+.bb-cov img{width:100%;height:100%;object-fit:cover;display:block}
+.bbook:hover .bb-cov,.bbook:focus-visible .bb-cov{transform:rotateY(-14deg) translateY(-6px);box-shadow:-9px 0 0 color-mix(in srgb,var(--c) 70%,#000),0 20px 30px #0005}
+.bbook.auf .bb-cov{transform:rotateY(-70deg) scale(1.05);transition-duration:.32s}
+.bb-t{font-weight:800;color:#3a2a55;font-size:15px;line-height:1.2}
+.bb-m{display:flex;gap:6px;justify-content:center;font-size:13px;font-weight:800}.bb-m span{background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 80%,#000);padding:2px 9px;border-radius:10px}
+.bst{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,17vw,210px),1fr));gap:clamp(12px,1.8vw,20px)}
+.btile{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;-webkit-tap-highlight-color:transparent}
+.bt-pic{position:relative;display:block;aspect-ratio:1.15;border-radius:24px;overflow:hidden;background:radial-gradient(120% 100% at 50% 110%,color-mix(in srgb,var(--c) 55%,#fff) 0,color-mix(in srgb,var(--c) 25%,#fff) 45%,#fff 100%);box-shadow:0 10px 20px color-mix(in srgb,var(--c) 28%,transparent),0 0 0 4px #fff inset;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+.bt-glow{position:absolute;left:50%;bottom:-30%;width:90%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,#fff9 0,transparent 65%);animation:btg 4s ease-in-out infinite}
+@keyframes btg{50%{scale:1.15;opacity:.7}}
+.bt-pic img{position:absolute;left:50%;bottom:-4%;height:96%;translate:-50% 0;object-fit:contain;filter:drop-shadow(0 6px 8px #0003);transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+.btile:hover .bt-pic,.btile:focus-visible .bt-pic{transform:translateY(-5px)}
+.btile:hover .bt-pic img,.btile:focus-visible .bt-pic img{transform:scale(1.08) rotate(-2deg)}
+.bt-ic{position:absolute;left:10px;top:10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:22px;box-shadow:0 4px 10px #0002}
+.bt-ok{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2fb36b;color:#fff;font-weight:800;box-shadow:0 4px 10px #0003}
+.bt-t{font-weight:800;color:#3a2a55;font-size:15px;line-height:1.2;margin-top:4px}
+.bt-w{font-weight:700;color:color-mix(in srgb,var(--c) 75%,#000);font-size:12.5px}
+.bpage .spark{margin-top:18px}
+.bstage{margin-top:6px}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
+::view-transition-old(root){animation:.35s ease-in both vtout}::view-transition-new(root){animation:.45s ease-out both vtin}
+@keyframes vtout{to{opacity:0;transform:scale(.98)}}@keyframes vtin{from{opacity:0;transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.bcard,.b-bg,.b-fig,.bc-go,.bc-shine::before,.b-air i,.bhero .b-fg{animation:none!important}}
+`;
+  document.head.append(st);
 }
 /* the home trailer: one short film through everything inside – worlds, books, games.
    Every chapter flies out of Buntelo's cheek (Ptui!) and fills one nut of the trailer's own Backen-Pass. */
@@ -1920,6 +2129,7 @@ function passHTML(w) {
   return `<div class="pass">${w.friend && w.friend.pet !== "Buntelo" ? "Gesammelte Nüsse" : "Buntelos Backen"}: ${w.stations.map(s => (isDone(w.id, s.id) ? nutSVG() : `<span style="opacity:.25;display:inline-flex">${nutSVG("#ddd")}</span>`)).join("")}</div>`;
 }
 function openWorld(id) {
+  if (typeof weltHub === "function" && wOk() && W_HUB[id] && !openWorld.old) return weltHub(world(id));
   const w = world(id); cur.world = id; S.last = { k: "w", id }; save(); show("world"); const W = $("#world"); W.innerHTML = "";
   W.append(titlebar(w.icon + " " + w.name, home));
   const WL = w.friend && HOME_LOOPS[w.friend.id] && location.protocol !== "file:" ? HOME_LOOPS[w.friend.id] : null;
@@ -2511,7 +2721,7 @@ function parentArea() {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "20.12.2026 17:32";
+const VERSION = "20.12.2026 20:25";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */

@@ -10,10 +10,11 @@
    ===================================================================== */
 const LANGS = {
   de: { n: "Deutsch", f: "🇩🇪", voice: "de" },
-  en: { n: "English", f: "🇬🇧", voice: "en" },
+  en: { n: "English", f: "🇬🇧", voice: "en" }
+  /* 20.12.2026 Gründer: nur Deutsch + Englisch. Übersetzungen bleiben in den Daten, sind aber ausgeblendet.
   ar: { n: "العربية", f: "🇸🇦", voice: "ar", rtl: true },
   fr: { n: "Français", f: "🇫🇷", voice: "fr" },
-  es: { n: "Español", f: "🇪🇸", voice: "es" }
+  es: { n: "Español", f: "🇪🇸", voice: "es" } */
 };
 let LANG = (() => {
   try { const v = localStorage.getItem("bunteloLang"); if (v && LANGS[v]) return v; } catch (e) {}

@@ -99,7 +99,7 @@ const bookPages = {};
 const pagesOf = b => bookPages[b.n] || (bookPages[b.n] = b.build());
 
 /* ---------------- the shelf on the home page ---------------- */
-const BOOK_CAT = { "02": "zahl", "10": "zahl", "20": "zahl", "21": "zahl", "01": "abc", "03": "abc", "05": "abc", "18": "abc", "19": "abc", "04": "raetsel", "09": "raetsel", "12": "raetsel" };
+const BOOK_CAT = { "09": "schere", "02": "zahl", "10": "zahl", "20": "zahl", "21": "zahl", "01": "abc", "03": "abc", "05": "abc", "18": "abc", "19": "abc", "04": "raetsel", "12": "raetsel" };
 function heftRegal() {
   const box = el("div", { class: "regal rise", style: "--d:.32s" });
   box.innerHTML = `<div class="rhead"><img src="img/buntelo.webp" alt=""><div><h2>Buntelos Bücherregal</h2><p>Alle ${BOOKS.length} Buntelo-Bücher – zum Spielen! Jede Seite bringt eine 🌰 für Buntelos Backen.</p></div></div>`;
