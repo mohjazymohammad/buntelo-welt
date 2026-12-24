@@ -7,6 +7,7 @@
    Content data comes from the book scripts: scripts/hefte_export.py -> hefte-data.js
    ===================================================================== */
 const IMG = p => (window.HIMG && HIMG[p]) || p;
+const LIVE = typeof HL !== "undefined" && HL;   /* the living Hefte (heftlive.js), online only */
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pickR = (r, a) => a[Math.floor(r() * a.length)];
 const shufR = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -23,11 +24,21 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const svgEl = (tag, a = {}) => { const e = document.createElementNS(SVGNS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const svgPt = (svg, ev) => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
 const CURL_SVG = (x, y, s = 1, col = "#e58a1f") => `<path d="M${x} ${y}c${-9 * s} ${-2 * s} ${-12 * s} ${-12 * s} ${-5 * s} ${-17 * s}c${7 * s} ${-5 * s} ${16 * s} ${0} ${13 * s} ${8 * s}c${-2 * s} ${5 * s} ${-9 * s} ${5 * s} ${-9 * s} 0" fill="none" stroke="${col}" stroke-width="${4 * s}" stroke-linecap="round"/>`;
-const NUT_AT = (x, y, s = 1) => `<g transform="translate(${x - 20 * s} ${y - 20 * s}) scale(${s})"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="#c98a4b" stroke="#5a3a1c" stroke-width="2.5"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#5a3a1c" stroke-width="2.5"/></g>`;
+const NUT_AT = (x, y, s = 1) => LIVE ? `<image class="pnut" href="${HL.O("nuss")}" x="${x - 22 * s}" y="${y - 22 * s}" width="${44 * s}" height="${44 * s}"/>` : `<g transform="translate(${x - 20 * s} ${y - 20 * s}) scale(${s})"><path d="M20 6c9 2 13 10 13 16 0 7-6 12-13 12S7 29 7 22c0-6 4-14 13-16z" fill="#c98a4b" stroke="#5a3a1c" stroke-width="2.5"/><path d="M8 19c4-3 20-3 24 0-1-6-6-11-12-12C14 8 9 13 8 19z" fill="#8a5a2e" stroke="#5a3a1c" stroke-width="2.5"/></g>`;
 const FACE = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-17" cy="-15" rx="8" ry="9" fill="#f6b45c" stroke="#3a2a55" stroke-width="3"/><ellipse cx="17" cy="-15" rx="8" ry="9" fill="#f6b45c" stroke="#3a2a55" stroke-width="3"/><circle r="22" fill="#f9c46b" stroke="#3a2a55" stroke-width="3"/><ellipse cx="-14" cy="8" rx="9" ry="7" fill="#ffd9a0"/><ellipse cx="14" cy="8" rx="9" ry="7" fill="#ffd9a0"/><circle cx="-8" cy="-4" r="3.6" fill="#3a2a55"/><circle cx="8" cy="-4" r="3.6" fill="#3a2a55"/><path d="M-5 6q5 5 10 0" fill="none" stroke="#3a2a55" stroke-width="2.5" stroke-linecap="round"/><path d="M0 -22c-6-6-2-14 5-12 5 2 3 8-1 7" fill="none" stroke="#e58a1f" stroke-width="3.5" stroke-linecap="round"/></g>`;
 
+const LOCKE_AT = (x, y, s = 1) => LIVE ? `<image class="plocke" href="${HL.O("locke")}" x="${x - 20 * s}" y="${y - 20 * s}" width="${40 * s}" height="${32 * s}"/>` : CURL_SVG(x, y, s);
+const nutH = () => LIVE ? HL.nutImg() : nutSVG();
+const bfH = (k = 1) => Math.max(130, Math.min(320, innerHeight * .335)) * k;   /* height of the big Buntelo inside a task */
+const buntelo = f => { const b = LIVE && HL.who(); if (b) f(b); };
+const bigFace = (h, l, r) => LIVE ? HL.faceHTML(h, l, r) : FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>";
+/* painted pictures instead of drawings, wherever we have one */
+const G5 = n => "img/spiele/g5-obj-" + String(n).padStart(2, "0") + ".webp";
+const PAINTED = LIVE ? Object.assign({ auto: G5(9), schere: G5(11), birne: G5(5), banane: G5(4), tasse: G5(17), lok: G5(7), flieger: G5(8), katze: "img/tiere/tuti.webp", igel: "img/tiere/spitzo.webp", schnecke: "img/tiere/tropfi.webp", maus: "img/tiere/mimi.webp", vogel: "img/garten/blau-vogel.webp", ballon: HL.O("luftballon"), blatt: HL.O("laub"), schiff: HL.O("boot"), buntelo: HL.DIR + "b-front.webp" },
+  Object.fromEntries(["apfel", "ball", "tulpe", "stern", "sonne", "eis", "boot", "drachen", "fisch", "erdbeere", "geschenk", "herz", "nuss", "schirm", "falter", "locke", "stift", "heft", "lineal", "radierer", "brotdose", "flasche", "buch", "kleber", "haus", "wolke", "rakete", "mond", "pilz", "krone", "biene", "moehre"].map(k => [k, HL.O(k)]))) : {};
 /* extra object drawings for the school / maths books (in the style of thing()) */
 function obj(id, c) {
+  if (PAINTED[id]) return `<img class="hl-obj" src="${PAINTED[id]}" alt="">`;
   const k = "#3a2a55", s = `stroke="${k}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   const X = {
     stift: `<g transform="rotate(35 50 50)"><rect x="40" y="14" width="20" height="60" rx="4" fill="#ffcf2e" ${s}/><path d="M40 74l10 18 10-18z" fill="#f5d6a8" ${s}/><path d="M46 85l4 7 4-7z" fill="#3a2a55"/></g>`,
@@ -64,7 +75,7 @@ function eggSVG(pat, col = "#ffcf2e", w = 70) {
     karo: `<path d="M30 10v100M50 10v100M70 10v100M10 50h80M10 70h80" stroke="${k}" stroke-width="4"/>`
   };
   const id = "eg" + Math.random().toString(36).slice(2, 7);
-  return `<svg viewBox="0 0 100 120" width="${w}"><clipPath id="${id}"><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z"/></clipPath><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z" fill="${col}"/><g clip-path="url(#${id})">${P[pat] || ""}</g><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z" fill="none" stroke="${k}" stroke-width="5"/></svg>`;
+  return `<svg viewBox="0 0 100 120" width="${w}"><clipPath id="${id}"><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z"/></clipPath><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z" fill="${col}"/><g clip-path="url(#${id})" class="eggp">${P[pat] || ""}</g>${LIVE ? `<radialGradient id="${id}s" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".28" stop-color="#fff" stop-opacity=".12"/><stop offset=".62" stop-color="#3a1a55" stop-opacity="0"/><stop offset="1" stop-color="#3a1a55" stop-opacity=".42"/></radialGradient><path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z" fill="url(#${id}s)"/>` : `<path d="M50 6C24 6 10 50 10 74a40 40 0 0080 0C90 50 76 6 50 6z" fill="none" stroke="${k}" stroke-width="5"/>`}</svg>`;
 }
 const EGGCOL = { streifen: "#3d9be9", punkte: "#f06ba8", zickzack: "#4caf50", locke: "#ffcf2e", wellen: "#8e4fd6", karo: "#ff8a1f" };
 const PATS = ["streifen", "punkte", "zickzack", "locke", "wellen", "karo"];
@@ -128,19 +139,28 @@ function openHeft(b, i) {
   if (i == null) { i = pages.findIndex((_, k) => !st.d[k]); if (i < 0) i = 0; }
   H = { b, pages, i };
   show("play"); const P = $("#play"); P.innerHTML = ""; ++run;
-  P.className = "screen on heft"; P.style.setProperty("--hc", b.c);
+  P.className = "screen on heft" + (LIVE ? " live" : ""); P.style.setProperty("--hc", b.c);
+  if (LIVE) P.append(HL.stage(HL.figOf(b)[1]));
   const bar = titlebar(`<img class="hcov" src="${b.cov || IMG("img/hefte/cover-" + b.n + ".webp")}" alt="">${b.t}`, () => { stopVoice(); P.className = "screen"; b.back ? b.back() : home(); });
   P.append(bar);
-  const pass = el("div", { class: "hpass", title: "Buntelos Backen-Pass" }, `<div class="hp-face"><img src="img/kopf.webp" alt=""><i class="ck l"></i><i class="ck r"></i></div><div class="hp-bar"><b></b></div><span class="hp-n"></span>`);
+  const pass = el("div", { class: "hpass", title: "Buntelos Backen-Pass" }, `${LIVE ? HL.nutImg() : `<div class="hp-face"><img src="img/kopf.webp" alt=""><i class="ck l"></i><i class="ck r"></i></div>`}<div class="hp-bar"><b></b></div><span class="hp-n"></span>`);
   bar.append(pass);
   const page = el("div", { class: "hpage" });
   const nav = el("div", { class: "hnav" });
-  P.append(page, nav);
+  if (LIVE) {                                 /* Buntelo from the cover sits on the edge of the paper */
+    const bunt = HL.enter(b), mid = el("div", { class: "hl-mid" }), sitz = el("div", { class: "hl-sitz" }), ton = el("button", { class: "icon hl-ton", "aria-label": "Ton" }, S.sound ? "🔊" : "🔇");
+    ton.onclick = () => { $("#sound").click(); ton.textContent = S.sound ? "🔊" : "🔇"; }; bar.append(ton);
+    const ecke = el("button", { class: "hl-ecke", "aria-label": "Nächste Seite" }); ecke.onclick = () => { fx("mampf"); go(H.i + 1); };
+    sitz.append(bunt.el); mid.append(page, sitz, ecke); P.append(mid, nav);
+  } else P.append(page, nav);
   if (BOOKS.includes(b)) S.last = { k: "h", n: b.n }; if (!st.seen) st.seen = 1; save();
   renderPage(true);
+  if (LIVE) HL.open(P, b.cov || IMG("img/hefte/cover-" + b.n + ".webp"));
 }
+const weltBild = () => { const W = ["haus", "bambus", "garten", "herbst", "savanne", "dschungel", "meer"], o = HL.figOf(H.b)[1]; let k = (H.i + 3) % 7; if (W[k] === o) k = (k + 3) % 7; return `url(${HL.DIR}bg/${W[k]}.webp)`; };
 function updPass() {
   const st = hState(H.b.n), n = Object.keys(st.d).length, all = H.pages.length, f = n / all;
+  if (LIVE) HL.fill(f);
   const P = $("#play .hpass"); if (!P) return;
   P.querySelector(".hp-bar b").style.width = (f * 100) + "%";
   P.querySelector(".hp-n").textContent = `${n}/${all}`;
@@ -148,7 +168,7 @@ function updPass() {
   const nav = $("#play .hnav"); nav.innerHTML = "";
   const prev = el("button", { class: "hn-arrow", "aria-label": "Seite zurück" }, "◀"); prev.disabled = H.i === 0; prev.onclick = () => go(H.i - 1);
   const dots = el("div", { class: "hn-dots" });
-  H.pages.forEach((p, k) => { const d = el("button", { class: "hn-dot" + (st.d[k] ? " ok" : "") + (k === H.i ? " cur" : ""), "aria-label": "Seite " + (k + 1) }, st.d[k] ? "🌰" : String(k + 1)); d.onclick = () => go(k); dots.append(d); });
+  H.pages.forEach((p, k) => { const d = el("button", { class: "hn-dot" + (st.d[k] ? " ok" : "") + (k === H.i ? " cur" : ""), "aria-label": "Seite " + (k + 1) }, st.d[k] ? (LIVE ? nutH() : "🌰") : String(k + 1)); d.onclick = () => go(k); dots.append(d); });
   const next = el("button", { class: "hn-arrow nx", "aria-label": "Nächste Seite" }, "▶"); next.disabled = H.i >= H.pages.length - 1; next.onclick = () => go(H.i + 1);
   nav.append(prev, dots, next);
   setTimeout(() => { const c = dots.querySelector(".cur"); if (c) dots.scrollTo({ left: c.offsetLeft - dots.clientWidth / 2, behavior: "smooth" }); }, 30);
@@ -157,8 +177,11 @@ function go(k) { if (k < 0 || k >= H.pages.length) return; const dir = k > H.i ?
 function renderPage(first, dir = 1) {
   const my = ++run; stopVoice();
   const box = $("#play .hpage"), p = H.pages[H.i], st = hState(H.b.n);
-  box.innerHTML = ""; box.classList.remove("turnL", "turnR"); void box.offsetWidth; box.classList.add(dir > 0 ? "turnL" : "turnR");
-  const head = el("div", { class: "hph" }, `<button class="hp-bunt" aria-label="Buntelo noch mal hören">${FACE(30, 34, 1.05).replace("<g", '<svg viewBox="0 0 60 64"><g') + "</svg>"}</button><div class="hp-t"><small>Seite ${H.i + 1} von ${H.pages.length}${p.lv ? " · " + p.lv : ""}</small><h2>${p.t}</h2><p class="hp-say"></p></div>${st.d[H.i] ? '<span class="hp-ok">🌰 geschafft</span>' : ""}`);
+  if (LIVE) { $("#play").classList.remove("gelost"); $("#play").querySelectorAll(".hfin").forEach(x => x.remove()); }
+  if (LIVE && !first) HL.flip(box, dir);
+  box.innerHTML = ""; if (!LIVE) { box.classList.remove("turnL", "turnR"); void box.offsetWidth; box.classList.add(dir > 0 ? "turnL" : "turnR"); }
+  if (LIVE) $("#play .hl-mid").classList.toggle("ende", H.i >= H.pages.length - 1);
+  const head = el("div", { class: "hph" }, `<button class="hp-bunt" aria-label="Buntelo noch mal hören">${LIVE ? `<img src="${HL.O("locke")}" alt="">` : FACE(30, 34, 1.05).replace("<g", '<svg viewBox="0 0 60 64"><g') + "</svg>"}</button><div class="hp-t"><small>Seite ${H.i + 1} von ${H.pages.length}${p.lv ? " · " + p.lv : ""}</small><h2>${p.t}</h2><p class="hp-say"></p></div>${st.d[H.i] ? '<span class="hp-ok">' + (LIVE ? HL.nutImg() : "🌰") + ' geschafft</span>' : ""}`);
   const body = el("div", { class: "hpb" });
   box.append(head, body);
   const lines = [].concat(first && H.i === 0 && !st.d[0] ? [T(H.b.hi)] : [], p.say ? [T(p.say)] : []);
@@ -166,13 +189,14 @@ function renderPage(first, dir = 1) {
   head.querySelector(".hp-bunt").onclick = () => { fx("tap"); say(lines); };
   updPass();
   const ctx = { my, box: body, p, done: (opts = {}) => pageDone(my, opts), sayNow: say };
+  if (LIVE) { body.style.setProperty("--welt", weltBild()); HL.watch(body); }
   try { p.run(ctx); } catch (e) { console.error(e); body.innerHTML = `<p>Diese Seite klappt gerade nicht. Blättere weiter!</p>`; }
   if (lines.length) say(lines);
 }
 function flyNut(fromEl) {
   const P = $("#play .hp-face"); if (!P || !fromEl) return;
   const a = fromEl.getBoundingClientRect(), b = P.getBoundingClientRect();
-  const n = el("div", { class: "flynut" }, nutSVG());
+  const n = el("div", { class: "flynut" }, nutH());
   n.style.left = (a.left + a.width / 2 - 22) + "px"; n.style.top = (a.top + a.height / 2 - 22) + "px";
   document.body.append(n);
   requestAnimationFrame(() => { n.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px,${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.45) rotate(540deg)`; n.style.opacity = ".2"; });
@@ -185,14 +209,15 @@ async function pageDone(my, opts) {
   st.d[H.i] = Date.now(); save();
   const body = $("#play .hpb");
   body.classList.add("solved");
-  flyNut(body); fx("win"); setTimeout(() => fx("mampf"), 650);
+  if (LIVE) { const at = HL.at(body); fx("win"); HL.burst(...at, "konfetti", 44); HL.eat(at, { size: 64 }).then(() => { fx("mampf"); updPass(); buntelo(b => b.cheer()); }); }
+  else { flyNut(body); fx("win"); setTimeout(() => fx("mampf"), 650); }
   const sparks = el("div", { class: "hsparks" }, Array.from({ length: 14 }, (_, k) => `<i style="--a:${k * 26}deg;--d:${(k % 3) * .08}s"></i>`).join(""));
-  body.append(sparks); setTimeout(() => sparks.remove(), 1400);
+  if (!LIVE) { body.append(sparks); setTimeout(() => sparks.remove(), 1400); }
   setTimeout(updPass, 700);
   const allDone = H.pages.every((_, k) => st.d[k]);
   const lina = !opts.noLina && (H.i % 4 === 2) ? LINA[(H.i / 4 | 0) % LINA.length] : null;
   const fin = el("div", { class: "hfin" });
-  if (lina) { const l = el("button", { class: "linab" }, `<img src="${IMG("img/hefte/pose/lina-stift.webp")}" alt=""><span><b>Linas Zauberstift-Aufgabe</b>${lina}</span>`); l.onclick = () => { fx("tap"); say(TL(lina)); }; fin.append(l); }
+  if (lina) { const l = el("button", { class: "linab" }, `<img src="${LIVE ? "img/team/face-lina.webp" : IMG("img/hefte/pose/lina-stift.webp")}" alt="">${LIVE ? `<img class="stab" src="${HL.O("zauberstab")}" alt="">` : ""}<span><b>Linas Zauberstift-Aufgabe</b>${lina}</span>`); l.onclick = () => { fx("tap"); say(TL(lina)); }; fin.append(l); }
   if (allDone && first) {
     st.fin = 1; save();
     const big = el("button", { class: "big" }, "🎉 Backen voll!"); big.onclick = () => finale(); fin.append(big);
@@ -200,20 +225,21 @@ async function pageDone(my, opts) {
     const nx = el("button", { class: "big pulse" }, "Weiter ▶"); nx.onclick = () => go(H.i + 1); fin.append(nx);
   } else { const nx = el("button", { class: "big" }, "📚 Zum Regal"); nx.onclick = () => { $("#play").className = "screen"; home(); }; fin.append(nx); }
   const again = el("button", {}, "↻ Noch mal"); again.onclick = () => renderPage(false, 1); fin.prepend(again);
-  $("#play .hpage").append(fin);
-  setTimeout(() => fin.scrollIntoView({ block: "nearest", behavior: "smooth" }), 400);
+  if (LIVE) { $("#play").append(fin); $("#play").classList.add("gelost"); } else $("#play .hpage").append(fin);
+  if (!LIVE) setTimeout(() => fin.scrollIntoView({ block: "nearest", behavior: "smooth" }), 400);
   await sleep(500); if (my !== run) return;
   await say(praise);
   if (my !== run) return;
   if (allDone && first) finale();
 }
 function finale() {
-  ++run; const box = $("#play .hpage"); box.innerHTML = "";
-  box.append(el("div", { class: "hfinale" }, `<img class="fj" src="img/buntelo-jubel.webp" alt=""><h2>Quiek, quiek – Backen voll!</h2><p>Du hast „${H.b.t}“ geschafft. Alle ${H.pages.length} Nüsse sind in meinen Backen!</p><img class="fc" src="${(H.b.cov || IMG("img/hefte/cover-" + H.b.n + ".webp"))}" alt=""><div class="controls"></div>`));
+  ++run; const box = $("#play .hpage"); box.innerHTML = ""; if (LIVE) { $("#play").classList.remove("gelost"); $("#play").querySelectorAll(".hfin").forEach(x => x.remove()); }
+  box.append(el("div", { class: "hfinale" }, `${LIVE ? bigFace(innerHeight * .36, 1.1) : `<img class="fj" src="img/buntelo-jubel.webp" alt="">`}<h2>Quiek, quiek – Backen voll!</h2><p>Du hast „${H.b.t}“ geschafft. Alle ${H.pages.length} Nüsse sind in meinen Backen!</p><img class="fc" src="${(H.b.cov || IMG("img/hefte/cover-" + H.b.n + ".webp"))}" alt=""><div class="controls"></div>`));
   const c = box.querySelector(".controls");
   const a = el("button", {}, "↻ Von vorn"); a.onclick = () => { H.i = 0; renderPage(false); };
   const b = el("button", { class: "big" }, "📚 Nächstes Buch"); b.onclick = () => { const k = BOOKS.indexOf(H.b); openHeft(BOOKS[(k + 1) % BOOKS.length]); };
   c.append(a, b); fx("win"); say(T("Quiek, quiek – du hast es geschafft! Meine Backen sind voll. Danke!"));
+  if (LIVE) { HL.mount(box); const reg = () => HL.burst(innerWidth * (.15 + Math.random() * .7), innerHeight * .2, "konfetti", 26); [200, 700, 1200, 1900, 2700].forEach(t => setTimeout(reg, t)); setTimeout(() => buntelo(b => b.cheer()), 700); }
   if (H.b.onFin) { b.textContent = "🧪 Zurück ins Labor"; b.onclick = () => H.b.onFin(); }
 }
 
@@ -235,10 +261,19 @@ function resample(pts, step) {
    The road is the tolerance – exactly like the grey road in the books. */
 function traceEng(ctx, strokes, o = {}) {
   const [W, Hh] = o.vb || [700, 400], tol = o.tol || 26, cut = o.mode === "schere";
+  if (LIVE && !cut && !o.nutDots && !o.ys && strokes.length > 5 && innerHeight > innerWidth * 1.15) {   /* upright phone: a long row becomes two rows, so every path stays big enough for a finger */
+    const X = a => a.flat().map(p => p[0]), Y = strokes.flat().map(p => p[1]), h = Math.ceil(strokes.length / 2), A = strokes.slice(0, h), B = strokes.slice(h), w = Math.max(...X(strokes)) - Math.min(...X(strokes)), dy = Math.max(...Y) - Math.min(...Y) + tol * 2 + 34;
+    if (w > (dy - tol * 2) * 1.5 && Math.min(...X(B)) > Math.max(...X(A)) - tol) { const dx = Math.min(...X(B)) - Math.min(...X(A)); strokes = A.concat(B.map(s => s.map(([x, y]) => [x - dx, y + dy]))); }
+  }
   const S2 = strokes.map(s => resample(s, 3));
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${Hh}`, class: "trace" + (cut ? " cut" : "") });
-  svg.innerHTML = (o.bg || "") + S2.map((s, i) => s.length > 1 ? `<g class="st" data-i="${i}"><path class="road" d="${dPath(s)}" stroke-width="${tol * 2}"/><path class="guide" d="${dPath(s)}"/><path class="ink" d=""/></g>` : (o.nutDots ? `<g class="st nutdot" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><g class="nutg">${NUT_AT(s[0][0], s[0][1], .75)}</g><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>` : `<g class="st" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><circle class="guide dotg" cx="${s[0][0]}" cy="${s[0][1]}" r="7"/><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>`)).join("")
-    + `<g class="marks"></g><g class="tip">${cut ? `<g class="scis"><path class="jaw a" d="M0 0L40 -10 40 -2z"/><path class="jaw b" d="M0 0L40 10 40 2z"/><circle cx="-10" cy="-10" r="9"/><circle cx="-10" cy="10" r="9"/></g>` : FACE(0, 0, .72)}</g>`;
+  svg.innerHTML = (o.bg || "") + S2.map((s, i) => s.length > 1 ? `<g class="st" data-i="${i}"><path class="road" d="${dPath(s)}" stroke-width="${tol * 2}"/>${LIVE && !cut ? `<path class="bahn" d="${dPath(s)}" stroke-width="${tol * 2 - 9}"/>` : ""}<path class="guide" d="${dPath(s)}"/>${LIVE && !cut ? `<path class="ink2" d=""/>` : ""}<path class="ink" d=""/>${LIVE && !cut ? `<path class="ink3" d=""/>` : ""}</g>` : (o.nutDots ? `<g class="st nutdot" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><g class="nutg">${NUT_AT(s[0][0], s[0][1], .75)}</g><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>` : `<g class="st" data-i="${i}"><circle class="road" cx="${s[0][0]}" cy="${s[0][1]}" r="${tol}"/><circle class="guide dotg" cx="${s[0][0]}" cy="${s[0][1]}" r="7"/><circle class="ink" cx="${s[0][0]}" cy="${s[0][1]}" r="0"/></g>`)).join("")
+    + `<g class="marks"></g>${LIVE ? `<g class="demo"><circle r="20" class="dg"/><image href="${HL.O("stern")}" x="-17" y="-18" width="34" height="36"/></g>` : ""}<g class="tip">${LIVE ? (cut ? `<g transform="rotate(90)"><image class="sci" href="${G5(11)}" x="-46" y="-50" width="92" height="92"/></g>` : `<image href="${HL.O("zauberstab")}" x="-62" y="-20" width="80" height="96"/>`) : cut ? `<g class="scis"><path class="jaw a" d="M0 0L40 -10 40 -2z"/><path class="jaw b" d="M0 0L40 10 40 2z"/><circle cx="-10" cy="-10" r="9"/><circle cx="-10" cy="10" r="9"/></g>` : FACE(0, 0, .72)}</g>`;
+  if (LIVE && !cut) {
+    const all = S2.flat(), xs = all.map(p => p[0]), ys = all.map(p => p[1]).concat(o.ys || []), m = tol + 34, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m;
+    svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+    svg.classList.add("panel");
+  }
   ctx.box.append(svg);
   if (o.after) o.after(svg);
   let si = 0, k = 0, drawing = false, chew = 0;
@@ -246,18 +281,27 @@ function traceEng(ctx, strokes, o = {}) {
   const setup = () => {
     svg.querySelectorAll(".st").forEach((g, i) => g.classList.toggle("act", i === si));
     const s = S2[si];
-    marks.innerHTML = s.length > 1 ? CURL_SVG(s[0][0] - 4, s[0][1] - 10, 1.1) + NUT_AT(s[s.length - 1][0], s[s.length - 1][1], .8) : "";
+    marks.innerHTML = s.length > 1 ? LOCKE_AT(s[0][0] - 4, s[0][1] - 10, 1.1) + NUT_AT(s[s.length - 1][0], s[s.length - 1][1], .8) : "";
     k = 0; place();
   };
   const place = () => { const p = S2[si][k]; tip.setAttribute("transform", `translate(${p[0]} ${p[1]})` + (cut && S2[si][k + 1] ? ` rotate(${Math.atan2(S2[si][k + 1][1] - p[1], S2[si][k + 1][0] - p[0]) * 180 / Math.PI})` : "")); };
-  const ink = () => { const g = svg.querySelectorAll(".st")[si], s = S2[si]; if (s.length > 1) g.querySelector(".ink").setAttribute("d", dPath(s.slice(0, k + 1))); };
+  const ink = () => { const g = svg.querySelectorAll(".st")[si], s = S2[si]; if (s.length > 1) { const d = dPath(s.slice(0, k + 1)); g.querySelectorAll(".ink,.ink2,.ink3").forEach(x => x.setAttribute("d", d)); } };
+  const scr = p => { const m = svg.getScreenCTM(), q = svg.createSVGPoint(); q.x = p[0]; q.y = p[1]; const z = q.matrixTransform(m); return [z.x, z.y]; };
+  let idle = 0, dk = 0, fk = 0;
+  if (LIVE) HL.tick(dt => {                    /* nobody draws? a star shows the way */
+    if (!svg.isConnected) return false; const g = svg.querySelector(".demo"); if (drawing || si >= S2.length) { idle = 0; dk = 0; g.style.opacity = 0; return; }
+    idle += dt; if (idle < 3.5) { g.style.opacity = 0; return; }
+    const s = S2[si], n = s.length - k; if (n < 3) return; dk += dt * Math.max(70, n / 2.6); const j = Math.min(s.length - 1, k + Math.floor(dk)); g.style.opacity = Math.min(1, dk / 20); g.setAttribute("transform", `translate(${s[j][0]} ${s[j][1]}) rotate(${dk})`);
+    if (j >= s.length - 1) { idle = 1.2; dk = 0; }
+  });
   const finishStroke = async () => {
     const g = svg.querySelectorAll(".st")[si]; g.classList.add("fertig"); g.classList.remove("act");
     if (S2[si].length === 1 && !o.nutDots) g.querySelector(".ink").setAttribute("r", 9);
     fx(cut ? "mampf" : "ok"); drawing = false;
+    if (LIVE) { const e = S2[si][S2[si].length - 1], at = scr(e); HL.burst(...at, "funke", 14, "#ffd84a"); if (S2[si].length > 1 && si < S2.length - 1) { marks.innerHTML = ""; HL.eat(at, { size: 40, n: 2 }); } }
     if (o.onStroke) o.onStroke(si, svg);
     si++;
-    if (si >= S2.length) { tip.style.display = "none"; marks.innerHTML = ""; ctx.done(); return; }
+    if (si >= S2.length) { tip.style.display = "none"; marks.innerHTML = ""; svg.classList.add("tanz"); ctx.done(); return; }
     if (!o.quiet && S2.length > 1) say(T(cut ? "Mampf! Und weiter!" : "Hüpfer!"));
     setup();
   };
@@ -274,6 +318,7 @@ function traceEng(ctx, strokes, o = {}) {
     if (best > k) {
       if (cut && (chew += best - k) > 9) { chew = 0; tip.classList.toggle("zu"); }
       k = best; ink(); place();
+      if (LIVE && (fk += 1) % 4 === 0) HL.burst(...scr(s[k]), cut ? "konfetti" : "funke", 2, cut ? "#fff" : "#ffd84a");
       if (k >= s.length - 2) finishStroke();
     } else if (best < 0 && Math.hypot(p.x - s[k][0], p.y - s[k][1]) > tol * 2.2) {
       drawing = false; svg.classList.add("wack"); setTimeout(() => svg.classList.remove("wack"), 400); fx("no");
@@ -301,14 +346,14 @@ function glyphStrokes(text, x0, base, s) {
   return out;
 }
 const textW = (text, s) => [...text].reduce((a, ch) => a + (ch === " " ? .32 : (HD.glyph[ch] ? HD.glyph[ch].w + .16 : 0)), -.16) * s;
-function lineatur(W, base, s, small) { const xh = base - .55 * s, top = base - s; return `<g class="lin"><path d="M20 ${top}H${W - 20}"/><path class="xh" d="M20 ${xh}H${W - 20}"/><path class="bl" d="M20 ${base}H${W - 20}"/>${small ? `<path d="M20 ${base + .4 * s}H${W - 20}"/>` : ""}</g>`; }
+function lineatur(W, base, s, small) { const xh = base - .55 * s, top = base - s; return `<g class="lin"><path d="M${LIVE ? -900 : 20} ${top}H${LIVE ? 1600 : W - 20}"/><path class="xh" d="M${LIVE ? -900 : 20} ${xh}H${LIVE ? 1600 : W - 20}"/><path class="bl" d="M${LIVE ? -900 : 20} ${base}H${LIVE ? 1600 : W - 20}"/>${small ? `<path d="M${LIVE ? -900 : 20} ${base + .4 * s}H${LIVE ? 1600 : W - 20}"/>` : ""}</g>`; }
 function glyphPage(text, o = {}) {
   return ctx => {
     const W = 700, Hh = 400, s = Math.min(250, 560 / Math.max(.6, textW(text, 1)));
     const base = 310, x0 = (W - textW(text, s)) / 2;
     const v = el("div", { class: "verse" }, [...text].filter(c => HD.glyph[c]).map(c => `<b>${c}</b> ${HD.glyph[c].verse}`).join(" · "));
     ctx.box.append(v);
-    traceEng(ctx, glyphStrokes(text, x0, base, s), { vb: [W, Hh], tol: Math.max(20, s * .11), bg: lineatur(W, base, s, /[a-zäöü]/.test(text)) + (o.bg || "") });
+    traceEng(ctx, glyphStrokes(text, x0, base, s), { vb: [W, Hh], tol: Math.max(20, s * .11), ys: [base, base - s], bg: lineatur(W, base, s, /[a-zäöü]/.test(text)) + (o.bg || "") });
   };
 }
 
@@ -327,7 +372,8 @@ function mazeGrid(cols, rows, r) {
   return wall;
 }
 function mazeEng(ctx, cols, rows, seed, o = {}) {
-  const r = rng(seed), wall = mazeGrid(cols, rows, r), c = Math.min(600 / cols, 380 / rows), W = cols * c + 40, Hh = rows * c + 40;
+  const hoch = LIVE && innerHeight > innerWidth * 1.15; if (hoch) [cols, rows] = [rows, cols];   /* upright phone: upright maze */
+  const r = rng(seed), wall = mazeGrid(cols, rows, r), c = hoch ? Math.min(380 / cols, 600 / rows) : Math.min(600 / cols, 380 / rows), W = cols * c + 40, Hh = rows * c + 40;
   const goal = [cols - 1, rows - 1];
   const nuts = []; for (let i = 0; i < (o.nuts || 0); i++) { let p; do p = [Math.floor(r() * cols), Math.floor(r() * rows)]; while ((p[0] === 0 && p[1] === 0) || (p[0] === goal[0] && p[1] === goal[1]) || nuts.some(q => q[0] === p[0] && q[1] === p[1])); nuts.push(p); }
   let lines = "";
@@ -338,21 +384,27 @@ function mazeEng(ctx, cols, rows, seed, o = {}) {
   }
   const cx = x => 20 + (x + .5) * c;
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${Hh}`, class: "maze" });
-  const goalImg = o.goal === "ei" ? `<g transform="translate(${cx(goal[0]) - c * .32} ${cx(goal[1]) - c * .42})">${eggSVG("locke", "#ffcf2e", c * .64).replace("<svg", `<svg height="${c * .8}"`)}</g>` : `<image href="${IMG("img/hefte/pose/zuhause.webp")}" x="${cx(goal[0]) - c * .55}" y="${cx(goal[1]) - c * .6}" width="${c * 1.1}" height="${c * 1.1}"/>`;
+  const goalImg = LIVE ? `<image class="ziel" href="${HL.O(o.goal === "ei" ? "lockenei" : "zuhause")}" x="${cx(goal[0]) - c * .42}" y="${cx(goal[1]) - c * .45}" width="${c * .84}" height="${c * .84}"/>` : o.goal === "ei" ? `<g transform="translate(${cx(goal[0]) - c * .32} ${cx(goal[1]) - c * .42})">${eggSVG("locke", "#ffcf2e", c * .64).replace("<svg", `<svg height="${c * .8}"`)}</g>` : `<image href="${IMG("img/hefte/pose/zuhause.webp")}" x="${cx(goal[0]) - c * .55}" y="${cx(goal[1]) - c * .6}" width="${c * 1.1}" height="${c * 1.1}"/>`;
   svg.innerHTML = `<rect x="14" y="14" width="${W - 28}" height="${Hh - 28}" rx="16" class="mz-bg"/><path class="trail" d=""/><path class="walls" d="${lines}" stroke-width="${Math.max(4, c * .1)}"/>${goalImg}<g class="mnuts">${nuts.map((p, i) => `<g data-n="${i}">${NUT_AT(cx(p[0]), cx(p[1]), c / 70)}</g>`).join("")}</g><g class="tok">${FACE(0, 0, c / 64)}</g>`;
-  svg.__wall = wall; ctx.box.append(svg);
+  svg.__wall = wall; const mz = el("div", { class: "mzw" }); if (LIVE) { mz.append(svg); ctx.box.append(mz); } else ctx.box.append(svg);
+  let wk = null;
+  if (LIVE) {
+    const segs = []; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const X = 20 + x * c, Y = 20 + y * c, w = wall[y][x]; if (w[0]) segs.push([X, Y, X + c, Y]); if (w[3]) segs.push([X, Y, X, Y + c]); if (y === rows - 1 && w[2]) segs.push([X, Y + c, X + c, Y + c]); if (x === cols - 1 && w[1]) segs.push([X + c, Y, X + c, Y + c]); }
+    HL.hedge(W, Hh, c, segs, seed + 1).then(u => { svg.insertBefore(svgEl("image", { href: u, x: 0, y: 0, width: W, height: Hh, class: "hk" }), svg.querySelector(".trail")); svg.classList.add("gemalt"); });
+    wk = HL.walker(mz, ([x, y]) => { const m = svg.getScreenCTM(); return m && [m.a * cx(x) + m.e, m.d * (cx(y) + c * .36) + m.f, c * .98 * m.a]; }, [0, 0]);
+  }
   let pos = [0, 0], trail = [[0, 0]], got = 0, drag = false;
   const tok = svg.querySelector(".tok");
   const draw = () => { tok.setAttribute("transform", `translate(${cx(pos[0])} ${cx(pos[1])})`); svg.querySelector(".trail").setAttribute("d", dPath(trail.map(p => [cx(p[0]), cx(p[1])]))); svg.querySelector(".trail").setAttribute("stroke-width", c * .34); };
   const tryTo = (x, y) => {
     const dx = x - pos[0], dy = y - pos[1]; if (Math.abs(dx) + Math.abs(dy) !== 1) return;
     const dir = dy === -1 ? 0 : dx === 1 ? 1 : dy === 1 ? 2 : 3;
-    if (wall[pos[1]][pos[0]][dir]) { fx("no"); return; }
+    if (wall[pos[1]][pos[0]][dir]) { fx("no"); if (wk && !wk.p.s.act) wk.p.no(); return; }
     const prev = trail[trail.length - 2];
     if (prev && prev[0] === x && prev[1] === y) trail.pop(); else trail.push([x, y]);
-    pos = [x, y]; fx("tap"); draw();
+    pos = [x, y]; fx("tap"); draw(); if (wk) wk.to([x, y]);
     const ni = nuts.findIndex(q => q[0] === x && q[1] === y);
-    if (ni >= 0 && !nuts[ni].got) { nuts[ni].got = 1; got++; svg.querySelector(`[data-n="${ni}"]`).classList.add("weg"); fx("mampf"); }
+    if (ni >= 0 && !nuts[ni].got) { nuts[ni].got = 1; got++; svg.querySelector(`[data-n="${ni}"]`).classList.add("weg"); fx("mampf"); if (wk) { wk.p.chew(3); wk.p.cheeks(.9 * got / nuts.length); } }
     if (x === goal[0] && y === goal[1]) {
       if (nuts.length && got < nuts.length) { say(T("Quiek! Da liegen noch Nüsse im Labyrinth. Sammelst du sie für mich?")); return; }
       drag = false; ctx.done({ line: o.goal === "ei" ? "Ein Ei ist wieder da!" : "Juhu, ich bin zu Hause!" });
@@ -365,6 +417,7 @@ function mazeEng(ctx, cols, rows, seed, o = {}) {
   draw();
 }
 
+const DOTCOL = { haus: "#ff9a3d", pilz: "#e53935", glocke: "#ffcf2e", krone: "#ffcf2e", mond: "#ffe27a", wolke: "#dfeeff", moehre: "#ff8a1f", rakete: "#e53935", tanne: "#2f9f5b", eimer: "#3d9be9", burg: "#b79be0", dino: "#6cc04a" };
 /* ---- Punkt zu Punkt: Lina's pen only draws dots; connected, the picture comes alive ---- */
 function dotsEng(ctx, key, o = {}) {
   const D = HD.dots[key], n = D.d.length, X = x => 200 + x * 160, Y = y => 200 - y * 160;
@@ -374,9 +427,10 @@ function dotsEng(ctx, key, o = {}) {
   const fs = n <= 15 ? 17 : n <= 20 ? 15 : 13;
   svg.innerHTML = `<path class="fillp" d="${dPath(pts)}Z"/><image class="deco" href="${IMG("img/hefte/dots/" + key + ".webp")}" x="0" y="0" width="400" height="400"/><path class="con" d=""/>` + pts.map((p, i) => {
     const dx = p[0] - mx, dy = p[1] - my, L = Math.hypot(dx, dy) || 1, lx = p[0] + dx / L * 15, ly = p[1] + dy / L * 15 + 5;
-    return `<g class="dt" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="16" class="hit"/><circle cx="${p[0]}" cy="${p[1]}" r="5.5" class="pt"/><text x="${lx}" y="${ly}" font-size="${fs}">${gone.has(i) ? "?" : i + 1}</text></g>`;
-  }).join("") + CURL_SVG(pts[0][0] - 14, pts[0][1] - 16, .8) + NUT_AT(pts[n - 1][0] + 24, pts[n - 1][1] + 4, .55);
+    return `<g class="dt" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="16" class="hit"/>${LIVE ? `<image class="sp" href="${HL.O("stern")}" x="${p[0] - 9}" y="${p[1] - 9.5}" width="18" height="19" style="--d:${-i * .37}s"/>` : `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" class="pt"/>`}<text x="${lx}" y="${ly}" font-size="${fs}">${gone.has(i) ? "?" : i + 1}</text></g>`;
+  }).join("") + LOCKE_AT(pts[0][0] - 14, pts[0][1] - 16, .8) + NUT_AT(pts[n - 1][0] + 24, pts[n - 1][1] + 4, .55);
   ctx.box.append(svg);
+  if (LIVE) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), m = 36, x0 = Math.min(...xs) - m, y0 = Math.min(...ys) - m; svg.setAttribute("viewBox", `${x0} ${y0} ${Math.max(...xs) + m - x0} ${Math.max(...ys) + m - y0}`); svg.style.setProperty("--fc", DOTCOL[key] || "#ffcf2e"); if (PAINTED[key]) { svg.querySelector(".deco").remove(); svg.append(svgEl("image", { href: PAINTED[key], x: 50, y: 50, width: 300, height: 300, class: "wow" })); svg.classList.add("bunt"); } }
   let next = 0, busy = false; const con = [];
   const ask = async i => {
     busy = true; const opts = shufR(r, [i + 1, i + 2 <= n ? i + 2 : i - 1, i]).filter((v, k, a) => a.indexOf(v) === k);
@@ -389,9 +443,10 @@ function dotsEng(ctx, key, o = {}) {
     if (gone.has(i) && !ok) return ask(i);
     con.push(pts[i]); svg.querySelector(".con").setAttribute("d", dPath(con));
     svg.querySelector(`[data-i="${i}"]`).classList.add("on"); fx("tap"); next++;
+    if (LIVE) { const b = svg.querySelector(`[data-i="${i}"] .hit`); HL.burst(...HL.at(b), "funke", 7, "#ffe27a"); }
     if (next === n) {
       con.push(pts[0]); svg.querySelector(".con").setAttribute("d", dPath(con));
-      svg.classList.add("alive");
+      svg.classList.add("alive"); if (LIVE) HL.burst(...HL.at(svg), "stern", 26);
       ctx.done({ line: `Es ist ${D.ans}! Linas Bild ist lebendig geworden!` });
     }
   };
@@ -407,7 +462,8 @@ const PALETTE = ["#e53935", "#ff8a1f", "#ffcf2e", "#a5d63f", "#4caf50", "#3d9be9
 function colourEng(ctx, src, o = {}) {
   const key = H.b.n + "/" + H.i, store = (S.hcol = S.hcol || {}), ops = store[key] = store[key] || [];
   const wrap = el("div", { class: "cwrap" }), cv = el("canvas", { class: "ccv" }), pal = el("div", { class: "cpal" });
-  wrap.append(cv); ctx.box.append(wrap, pal);
+  const cin = el("div", { class: "cin" }); if (LIVE) { cin.append(cv); wrap.append(cin); ctx.box.classList.add("paint"); } else wrap.append(cv);
+  ctx.box.append(wrap, pal);
   let pen = PALETTE[0], base = null, data = null, W = 0, Hh = 0, img32 = null, lineMask = null;
   PALETTE.forEach((c, i) => { const b = el("button", { class: "cpot" + (i ? "" : " sel"), style: `--pc:${c}`, "aria-label": "Farbe" }); b.onclick = () => { pen = c; pal.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); fx("tap"); }; pal.append(b); });
   const rgba = h => { const v = parseInt(h.slice(1), 16); return ((255 << 24) | ((v & 255) << 16) | (((v >> 8) & 255) << 8) | (v >> 16)) >>> 0; };
@@ -426,6 +482,8 @@ function colourEng(ctx, src, o = {}) {
     if (!quiet) cv.getContext("2d").putImageData(data, 0, 0);
     return true;
   };
+  /* the colour does not jump into the field: it runs outwards from the finger */
+  const bloom = (old, x, y) => { cin.append(old); const g = old.getContext("2d"), R = Math.hypot(W, Hh); let t = 0; g.globalCompositeOperation = "destination-out"; HL.tick(dt => { t += dt; const q = Math.min(1, t / .7), r = R * q * q + W * .05 * q; g.beginPath(); for (let i = 0; i <= 36; i++) { const a = i / 36 * 6.283, z = r * (1 + .09 * Math.sin(a * 5 + x) + .06 * Math.sin(a * 9 + y)); g.lineTo(x + Math.cos(a) * z, y + Math.sin(a) * z); } g.fill(); if (q >= 1 || !old.isConnected) { old.remove(); return false; } }); };
   const im = new Image(); im.onload = () => {
     W = cv.width = im.naturalWidth; Hh = cv.height = im.naturalHeight;
     const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, Hh); g.drawImage(im, 0, 0);
@@ -440,7 +498,8 @@ function colourEng(ctx, src, o = {}) {
     if (!img32) return;
     const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * Hh / r.height;
     if (gate) { if (gate(x / W, y / Hh)) gate = null; return; }
-    if (fill(x, y, pen)) { ops.push([Math.round(x), Math.round(y), pen]); save(); fx("tap"); upd(); }
+    const old = LIVE && !HL.calm ? el("canvas", { class: "ccv alt" }) : null; if (old) { old.width = W; old.height = Hh; old.getContext("2d").drawImage(cv, 0, 0); }
+    if (fill(x, y, pen)) { if (old) bloom(old, x, y); if (LIVE) { HL.burst(ev.clientX, ev.clientY, "farbe", 12, pen); buntelo(b => { b.s.cvl += 1.5; if (ops.length % 6 === 5) b.hop(); }); } ops.push([Math.round(x), Math.round(y), pen]); save(); fx("tap"); upd(); }
     const sp = el("i", { class: "cspark" }); sp.style.left = (ev.clientX - r.left) + "px"; sp.style.top = (ev.clientY - r.top) + "px"; wrap.append(sp); setTimeout(() => sp.remove(), 600);
   });
   const ctr = el("div", { class: "controls" });
@@ -454,8 +513,23 @@ function colourEng(ctx, src, o = {}) {
   const upd = () => fin.classList.toggle("pulse", ops.length >= need);
   fin.onclick = () => {
     if (ops.length < need) { say(T(`Quiek! Mal noch ein paar Felder an – mindestens ${ZAHL[need]}!`)); return; }
+    if (LIVE) {                                /* the picture climbs out of the paper into a painted world */
+      const g = cv.getContext("2d"), box = ctx.box; box.classList.add("welt"); g.putImageData(data, 0, 0);
+      if (H.b.n === "16") HL.wheel(box, cv, lineMask, "nacht");
+      else {
+        /* everything around the figure stays behind on the paper: the regions that lie along the edge of the page */
+        const out = new Uint8Array(W * Hh), seen = new Uint8Array(W * Hh), edge = i => i < W || i >= W * Hh - W || i % W === 0 || i % W === W - 1;
+        const region = i0 => { if (seen[i0] || lineMask[i0]) return; const c = img32[i0], list = [i0]; let k = 0; seen[i0] = 1;
+          for (let q = 0; q < list.length; q++) { const i = list[q], x = i % W; if (edge(i)) k++; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * Hh && !seen[j] && !lineMask[j] && img32[j] === c) { seen[j] = 1; list.push(j); } }
+          if (c === 0xffffffff || k > (W + Hh) * .16) for (const i of list) out[i] = 1; };
+        for (let x = 0; x < W; x++) { region(x); region((Hh - 1) * W + x); } for (let y = 0; y < Hh; y++) { region(y * W); region(y * W + W - 1); }
+        const WELT = ["garten", "bambus", "savanne", "herbst", "meer", "dschungel", "haus"], bg = H.b.n === "17" ? "savanne" : H.b.n === "07" ? ["garten", "meer", "herbst", "nacht"][H.i % 4] : H.b.n === "11" || H.b.n === "15" ? "garten" : WELT[(H.i + parseInt(H.b.n, 10)) % WELT.length];
+        HL.alive(box, HL.cutout(cv, out), bg);
+      }
+    }
     wrap.classList.add("lebendig"); ctx.done({ line: o.alive || "Was du malst, wird lebendig!", noLina: true });
   };
+  if (LIVE) [[undo, "↶", "Zurück"], [neu, "🧽", "Neu"], [dl, "💾", "Speichern"], [pr, "🖨️", "Drucken"]].forEach(([b, t, a]) => { b.textContent = t; b.setAttribute("aria-label", a); b.classList.add("klein"); });
   ctr.append(undo, neu, dl, pr, fin); ctx.box.append(ctr); upd();
 }
 
@@ -467,33 +541,35 @@ function chooseEng(ctx, items, o = {}) {
     const b = el("button", { class: "chb", "data-ok": it.ok ? 1 : 0 }, it.html);
     b.onclick = () => {
       if (b.classList.contains("right")) return;
-      if (it.ok) { b.classList.add("right"); fx("ok"); if (--left <= 0) ctx.done({ line: o.line }); else if (o.multi) say(T("Ja! Und noch eins?")); }
-      else { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); fx("no"); say(T(HOPPLA[Math.floor(Math.random() * 3)])); }
+      if (it.ok) { b.classList.add("right"); fx("ok"); if (LIVE && !o.top0) HL.eat(b, { html: it.html, size: 74 }); if (--left <= 0) ctx.done({ line: o.line }); else if (o.multi) say(T("Ja! Und noch eins?")); }
+      else { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); fx("no"); buntelo(z => z.no()); say(T(HOPPLA[Math.floor(Math.random() * 3)])); }
     };
     g.append(b);
   });
   if (o.top) ctx.box.append(o.top instanceof Node ? o.top : el("div", { class: "chtop" }, o.top));
-  ctx.box.append(g);
+  ctx.box.append(g); if (LIVE && ctx.box.scrollHeight > ctx.box.clientHeight + 8 && ctx.box.children.length > 1 && !o.top) ctx.box.scrollTop = 9999;
 }
 const numTiles = (r, n, lo = 0, hi = 10) => { const s = new Set([n]); while (s.size < 3) { const v = n + pickR(r, [-2, -1, 1, 2]); if (v >= lo && v <= hi) s.add(v); } return shufR(r, [...s]).map(v => ({ html: `<span class="bign">${v}</span>`, ok: v === n })); };
-const nutsRow = (n, cls = "") => `<div class="nrow ${cls}">${Array.from({ length: n }, () => `<span class="nn">${nutSVG()}</span>`).join("")}</div>`;
-const nutsTen = n => `<div class="nten">${Array.from({ length: 2 }, (_, r) => `<div>${Array.from({ length: 10 }, (_, k) => `<span class="${r * 10 + k < n ? "f" : "e"}">${r * 10 + k < n ? nutSVG() : ""}</span>`).join("")}</div>`).join("")}</div>`;
+const nutsRow = (n, cls = "") => `<div class="nrow ${cls}">${Array.from({ length: n }, () => `<span class="nn">${nutH()}</span>`).join("")}</div>`;
+const nutsTen = n => `<div class="nten">${Array.from({ length: 2 }, (_, r) => `<div>${Array.from({ length: 10 }, (_, k) => `<span class="${r * 10 + k < n ? "f" : "e"}">${r * 10 + k < n ? nutH() : ""}</span>`).join("")}</div>`).join("")}</div>`;
 
 /* ---- Backen-Zählen: feed Buntelo nut by nut, count aloud ---- */
 function feedEng(ctx, n, r, o = {}) {
-  const st = el("div", { class: "feed" }, `<div class="fmouth">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="fcount">0</span></div><div class="fpile"></div>`);
+  const st = el("div", { class: "feed" }, `<div class="fmouth">${bigFace(bfH())}<span class="fcount">0</span></div><div class="fpile"></div>`);
   ctx.box.append(st);
   const pile = st.querySelector(".fpile"), mouth = st.querySelector(".fmouth"), cnt = st.querySelector(".fcount"); let got = 0;
   for (let i = 0; i < n; i++) {
-    const b = el("button", { class: "fnut", style: `--r:${Math.floor(r() * 40 - 20)}deg`, "aria-label": "Nuss" }, o.item ? obj(o.item) : nutSVG());
+    const b = el("button", { class: "fnut", style: `--r:${Math.floor(r() * 40 - 20)}deg`, "aria-label": "Nuss" }, o.item ? obj(o.item) : nutH());
     b.onclick = async () => {
       if (b.disabled) return; b.disabled = true;
-      const a = b.getBoundingClientRect(), m = mouth.getBoundingClientRect();
+      if (LIVE) { const p = HL.eat(b, { html: b.innerHTML, size: 62 }); b.style.visibility = "hidden"; await p; fx("mampf"); got++; cnt.textContent = got; cnt.classList.remove("plopp"); void cnt.offsetWidth; cnt.classList.add("plopp"); buntelo(z => z.cheeks(Math.min(1.1, .12 + got * .1))); }
+      else { const a = b.getBoundingClientRect(), m = mouth.getBoundingClientRect();
       b.style.transform = `translate(${m.left + m.width / 2 - a.left - a.width / 2}px,${m.top + m.height * .6 - a.top - a.height / 2}px) scale(.3)`; b.style.opacity = "0";
-      got++; cnt.textContent = got; mouth.classList.remove("chomp"); void mouth.offsetWidth; mouth.classList.add("chomp"); fx("mampf");
+      got++; cnt.textContent = got; mouth.classList.remove("chomp"); void mouth.offsetWidth; mouth.classList.add("chomp"); fx("mampf"); }
       say(T(ZAHL_GR(got) + "!"));
       if (got === n) {
         await sleep(900); if (ctx.my !== run) return;
+        if (LIVE) pile.remove();
         if (o.pick === false) return ctx.done({ line: `${ZAHL_GR(n)} – Mampf! Meine Backe ist voll.` });
         chooseEng(ctx, numTiles(r, n, 1, Math.max(10, n + 2)), { top: `Wie viele hast du mir gegeben? Tipp auf die Zahl!`, line: `Genau, ${ZAHL[n]}!` });
         say(T("Wie viele hast du mir gegeben? Tipp auf die Zahl!"));
@@ -508,14 +584,16 @@ function clockSVG(h, m, cls = "") {
   const ah = ((h % 12) + m / 60) * 30, am = m * 6;
   const nums = Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * 30 * Math.PI / 180; return `<text x="${100 + 72 * Math.sin(a)}" y="${108 - 72 * Math.cos(a)}">${i + 1}</text>`; }).join("");
   const ticks = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r0 = i % 5 ? 86 : 82; return `<path d="M${100 + r0 * Math.sin(a)} ${100 - r0 * Math.cos(a)}L${100 + 90 * Math.sin(a)} ${100 - 90 * Math.cos(a)}"/>`; }).join("");
-  return `<svg viewBox="0 0 200 200" class="clock ${cls}"><circle cx="100" cy="100" r="95" class="cf"/><g class="tk">${ticks}</g><g class="cn">${nums}</g><g class="hm" transform="rotate(${am} 100 100)"><path d="M100 104V30" class="hand"/><g transform="translate(100 26)">${CURL_SVG(4, 4, .6, "#e58a1f")}</g></g><g class="hh" transform="rotate(${ah} 100 100)"><path d="M100 104V56" class="hand h"/>${NUT_AT(100, 50, .55)}</g><circle cx="100" cy="100" r="6" fill="#3a2a55"/></svg>`;
+  return `<svg viewBox="0 0 200 200" class="clock ${cls}">${LIVE ? `<radialGradient id="cfg" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#fffef9"/><stop offset=".7" stop-color="#fff0d2"/><stop offset="1" stop-color="#f1cf96"/></radialGradient><linearGradient id="cfr" x2=".7" y2="1"><stop offset="0" stop-color="#ffd977"/><stop offset=".5" stop-color="#d98a1e"/><stop offset="1" stop-color="#8d4a12"/></linearGradient><circle cx="100" cy="100" r="98" fill="url(#cfr)"/><circle cx="100" cy="100" r="90.5" fill="url(#cfg)"/>` : ""}<circle cx="100" cy="100" r="95" class="cf"/><g class="tk">${ticks}</g><g class="cn">${nums}</g><g class="hm" transform="rotate(${am} 100 100)"><path d="M100 104V30" class="hand"/>${LIVE ? `<image href="${HL.O("locke")}" x="84" y="14" width="32" height="25"/>` : `<g transform="translate(100 26)">${CURL_SVG(4, 4, .6, "#e58a1f")}</g>`}</g><g class="hh" transform="rotate(${ah} 100 100)"><path d="M100 104V56" class="hand h"/>${NUT_AT(100, 52, LIVE ? .85 : .55)}</g><circle cx="100" cy="100" r="6" fill="#3a2a55"/></svg>`;
 }
 const zeitWort = (h, m) => { const H12 = x => ((x + 11) % 12) + 1; if (m === 0) return `${H12(h)} Uhr`; if (m === 30) return `halb ${H12(h + 1)}`; if (m === 15) return `Viertel nach ${H12(h)}`; if (m === 45) return `Viertel vor ${H12(h + 1)}`; return `${H12(h)}:${String(m).padStart(2, "0")}`; };
 function clockSet(ctx, h, m, step) {
   const w = el("div", { class: "clockwrap", "data-h": h, "data-m": m }, `<div class="ctarget">Stell die Uhr auf <b>${zeitWort(h, m)}</b></div>` + clockSVG(12, 0, "set"));
   ctx.box.append(w);
   const svg = w.querySelector("svg"); let ch = 12, cm = 0, which = null;
-  const upd = () => { svg.querySelector(".hm").setAttribute("transform", `rotate(${cm * 6} 100 100)`); svg.querySelector(".hh").setAttribute("transform", `rotate(${((ch % 12) + cm / 60) * 30} 100 100)`); };
+  const sun = LIVE ? el("img", { class: "sonne", src: HL.O("sonne"), alt: "" }) : null; if (sun) { w.classList.add("himmel"); w.prepend(sun); }
+  const upd = () => { if (sun) { const a = ((ch % 12) + cm / 60) * Math.PI / 6, y = Math.cos(a); w.style.setProperty("--hi", ((y + 1) / 2).toFixed(3)); w.style.setProperty("--sx", (50 + Math.sin(a) * 40).toFixed(1) + "%"); w.style.setProperty("--sy", (50 - y * 40).toFixed(1) + "%"); }
+    svg.querySelector(".hm").setAttribute("transform", `rotate(${cm * 6} 100 100)`); svg.querySelector(".hh").setAttribute("transform", `rotate(${((ch % 12) + cm / 60) * 30} 100 100)`); };
   svg.addEventListener("pointerdown", ev => { const p = svgPt(svg, ev), d = Math.hypot(p.x - 100, p.y - 100); which = d > 58 ? "m" : "h"; svg.setPointerCapture(ev.pointerId); mv(ev); });
   const mv = ev => { if (!which) return; const p = svgPt(svg, ev); let a = Math.atan2(p.x - 100, 100 - p.y) * 180 / Math.PI; if (a < 0) a += 360;
     if (which === "m") { cm = (Math.round(a / 6 / step) * step) % 60; } else { ch = Math.round((a / 30) - cm / 60) % 12 || 12; } upd(); };
@@ -525,16 +603,16 @@ function clockSet(ctx, h, m, step) {
 }
 
 /* ---- Mampf-Plus / Ptui-Minus with Buntelo's two cheeks ---- */
-function cheeks(a, b, cls = "") { return `<div class="cheeks ${cls}"><div class="chk l">${nutsRow(a)}</div><div class="cface">${FACE(60, 62, 2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}</div><div class="chk r">${nutsRow(b)}</div></div>`; }
+function cheeks(a, b, cls = "") { return `<div class="cheeks ${cls}"><div class="chk l">${nutsRow(a)}</div><div class="cface">${bigFace(bfH(.74), a * .11, b * .11)}</div><div class="chk r">${nutsRow(b)}</div></div>`; }
 function plusEng(ctx, a, b, r) {
   const w = el("div", { class: "rech" }, `<div class="aufg">${a} + ${b} = ?</div>` + cheeks(a, 0) + `<div class="fpile"></div><p class="rtip">Tipp auf die Nüsse – Mampf! – sie kommen in die rechte Backe.</p>`);
   ctx.box.append(w); let got = 0; const pile = w.querySelector(".fpile"), R = w.querySelector(".chk.r .nrow");
-  for (let i = 0; i < b; i++) { const n = el("button", { class: "fnut" }, nutSVG()); n.onclick = () => { if (n.disabled) return; n.disabled = true; n.style.visibility = "hidden"; R.insertAdjacentHTML("beforeend", `<span class="nn pop">${nutSVG()}</span>`); fx("mampf"); got++; say(T("Mampf!")); if (got === b) { setTimeout(() => { if (ctx.my !== run) return; chooseEng(ctx, numTiles(r, a + b, 0, 10), { top: `Wie viele Nüsse sind jetzt in beiden Backen?`, line: `${a} plus ${b} ist ${a + b}!` }); say(T("Zähl beide Backen! Wie viele sind es?")); }, 600); } }; pile.append(n); }
+  for (let i = 0; i < b; i++) { const n = el("button", { class: "fnut" }, nutH()); n.onclick = async () => { if (n.disabled) return; n.disabled = true; n.style.visibility = "hidden"; if (LIVE) { await HL.eat(n, { size: 56 }); buntelo(z => z.cheeks(a * .11, (got + 1) * .11)); } R.insertAdjacentHTML("beforeend", `<span class="nn pop">${nutH()}</span>`); fx("mampf"); got++; say(T("Mampf!")); if (got === b) { setTimeout(() => { if (ctx.my !== run) return; if (LIVE) { pile.remove(); w.querySelector(".rtip").remove(); } chooseEng(ctx, numTiles(r, a + b, 0, 10), { top: `Wie viele Nüsse sind jetzt in beiden Backen?`, line: `${a} plus ${b} ist ${a + b}!` }); say(T("Zähl beide Backen! Wie viele sind es?")); }, 600); } }; pile.append(n); }
 }
 function minusEng(ctx, a, b, r) {
   const w = el("div", { class: "rech" }, `<div class="aufg">${a} – ${b} = ?</div>` + cheeks(a, 0, "one") + `<p class="rtip">Ptui! Tipp auf ${b} Nüsse – ich spucke sie aus.</p>`);
   ctx.box.append(w); let got = 0;
-  w.querySelectorAll(".chk.l .nn").forEach(n => n.onclick = () => { if (n.classList.contains("ptui") || got >= b) return; n.classList.add("ptui"); fx("ptui"); got++; say(T("Ptui!")); if (got === b) setTimeout(() => { if (ctx.my !== run) return; chooseEng(ctx, numTiles(r, a - b, 0, 10), { top: `Wie viele Nüsse sind noch in der Backe?`, line: `${a} minus ${b} ist ${a - b}!` }); say(T("Wie viele sind noch in meiner Backe?")); }, 600); });
+  w.querySelectorAll(".chk.l .nn").forEach(n => n.onclick = () => { if (n.classList.contains("ptui") || got >= b) return; n.classList.add("ptui"); fx("ptui"); got++; buntelo(z => { z.spit(); z.cheeks((a - got) * .11, 0); }); say(T("Ptui!")); if (got === b) setTimeout(() => { if (ctx.my !== run) return; if (LIVE) w.querySelector(".rtip").remove(); chooseEng(ctx, numTiles(r, a - b, 0, 10), { top: `Wie viele Nüsse sind noch in der Backe?`, line: `${a} minus ${b} ist ${a - b}!` }); say(T("Wie viele sind noch in meiner Backe?")); }, 600); });
 }
 
 /* ---- memory pairs, 4x4 egg sudoku, patterns ---- */
@@ -561,7 +639,7 @@ function sudokuEng(ctx, holes, r) {
 /* several steps on one page: the next step starts when the previous one is solved */
 const chain = (...steps) => ctx => {
   let k = 0; const real = ctx.done;
-  const runStep = () => { ctx.box.innerHTML = ""; ctx.box.classList.remove("solved"); const c = Object.assign({}, ctx, { done: o => { if (ctx.my !== run) return; if (++k < steps.length) { fx("ok"); ctx.box.classList.add("step"); setTimeout(() => { if (ctx.my !== run) return; ctx.box.classList.remove("step"); runStep(); if (steps[k].say) say(T(steps[k].say)); }, 900); } else real(o); } }); (steps[k].run || steps[k])(c); };
+  const runStep = () => { let fertig = false; ctx.box.innerHTML = ""; ctx.box.classList.remove("solved", "paint", "welt"); const c = Object.assign({}, ctx, { done: o => { if (ctx.my !== run || fertig) return; fertig = true; if (++k < steps.length) { fx("ok"); ctx.box.classList.add("step"); setTimeout(() => { if (ctx.my !== run) return; ctx.box.classList.remove("step"); runStep(); if (steps[k].say) say(T(steps[k].say)); }, 900); } else real(o); } }); (steps[k].run || steps[k])(c); };
   runStep();
 };
 const step = (say_, run_) => ({ say: say_, run: run_ });
@@ -571,7 +649,7 @@ const glyphSVG = (ch, mirror, w = 70) => { const g = HD.glyph[ch], s = 100, stro
 /* Schwung 1 + 2: one Buntelo scene per move, trace the big row */
 function bSchwung(list, profi) {
   return list.map((it, i) => ({ t: it.title, lv: (profi ? "Rezept: " : "") + it.move, say: it.voice, run: ctx => {
-    ctx.box.insertAdjacentHTML("beforeend", `<div class="scene-pose">${poseImg(it.img)}</div>`);
+    if (!LIVE) ctx.box.insertAdjacentHTML("beforeend", `<div class="scene-pose">${poseImg(it.img)}</div>`);
     const strokes = it.rows.map(s => s.map(([x, y]) => [50 + x, 200 - y * 1.15]));
     traceEng(ctx, strokes, { vb: [700, 380], tol: 28, quiet: strokes.length > 4 });
   } }));
@@ -656,7 +734,7 @@ function recipeStep(rec) {
   };
 }
 function bMal(bk) {
-  if (bk === "mama") return HD.mama.map(m => ({ t: m.t, say: m.v1 + " Rate mal: " + m.hint, run: chain(step("", c => { c.box.innerHTML = `<div class="hriddle"><div class="rface">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div><p>„${m.hint}“</p><button class="big">👀 Umblättern!</button></div>`; c.box.querySelector("button").onclick = () => { fx("ptui"); c.done(); }; }),
+  if (bk === "mama") return HD.mama.map(m => ({ t: m.t, say: m.v1 + " Rate mal: " + m.hint, run: chain(step("", c => { c.box.innerHTML = `<div class="hriddle"><div class="rface">${bigFace(bfH(1.1), .1, 1)}<span class="rq">?</span></div><p>„${m.hint}“</p><button class="big">👀 Umblättern!</button></div>`; c.box.querySelector("button").onclick = () => { fx("ptui"); c.done(); }; }),
     step(m.v2, c => colourEng(c, IMG(m.img), { need: 5 }))) }));
   return HD.mal[bk].map(s => ({ t: s.t, lv: "Male " + s.o, say: s.v1, run: chain(recipeStep(s.rec), step(s.v2 + " Was du malst, wird lebendig – mal es bunt!", c => colourEng(c, IMG(s.img), { need: 5, alive: s.lina || "Was du malst, wird lebendig!" }))) }));
 }
@@ -688,12 +766,14 @@ function bSchere() {
   const r = rng(909), LV = ["", "Stufe 1 · Schnipp", "Stufe 2 · lange Wege", "Stufe 3 · Kurven und Zacken", "Stufe 4 · Locken und Formen", "Stufe 5 · Was du ausschneidest, wird lebendig"];
   const papers = ["#ffd6e0", "#d8f0ff", "#fff1b8", "#dff5d8", "#efe0ff"];
   return HD.schere.map((e, i) => ({ t: e.t, lv: LV[e.lv], say: e.say, run: ctx => {
-    ctx.box.insertAdjacentHTML("beforeend", `<div class="scene-pose small">${poseImg(e.img)}</div>`);
+    if (!LIVE) ctx.box.insertAdjacentHTML("beforeend", `<div class="scene-pose small">${poseImg(e.img)}</div>`);
     const col = papers[i % papers.length];
     const bg = `<defs><pattern id="pp${i}" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="3" fill="#ffffff99"/></pattern></defs><rect x="4" y="4" width="692" height="392" rx="6" fill="${col}"/><rect x="4" y="4" width="692" height="392" rx="6" fill="url(#pp${i})"/>`;
     const closed = ["shapes", "objects", "licence"].includes(e.k);
     traceEng(ctx, cutStrokes(e, r), { vb: [700, 400], tol: [0, 30, 25, 22, 20, 18][e.lv], mode: "schere", bg, quiet: e.k === "fringe",
-      onStroke: (k, svg) => { if (closed) { const p = svg.querySelectorAll(".st")[k].querySelector(".guide"); const f = svgEl("path", { d: p.getAttribute("d") + "Z", class: "cutout", fill: pickR(r, ["#e53935", "#ffcf2e", "#3d9be9", "#4caf50", "#f06ba8", "#ff8a1f"]) }); svg.insertBefore(f, svg.querySelector(".marks")); } } });
+      onStroke: (k, svg) => { if (closed) { const p = svg.querySelectorAll(".st")[k].querySelector(".guide"); const art = LIVE && ({ kreis: "ball", quadrat: "geschenk", stern: "stern", herz: "herz", blume: "tulpe", nuss: "nuss", ballon: "ballon", sonne: "sonne", krone: "krone", wolke: "wolke" })[(e.s || [])[k]];
+      if (art) { const bb = p.getBBox(), z = Math.max(bb.width, bb.height) * 1.12; svg.insertBefore(svgEl("image", { href: PAINTED[art], x: bb.x + bb.width / 2 - z / 2, y: bb.y + bb.height / 2 - z / 2, width: z, height: z, class: "cutout wow2" }), svg.querySelector(".marks")); return; }
+      const f = svgEl("path", { d: p.getAttribute("d") + "Z", class: "cutout", fill: pickR(r, ["#e53935", "#ffcf2e", "#3d9be9", "#4caf50", "#f06ba8", "#ff8a1f"]) }); svg.insertBefore(f, svg.querySelector(".marks")); } } });
   } }));
 }
 function bZahlen10() {
@@ -701,7 +781,7 @@ function bZahlen10() {
   for (let n = 1; n <= 10; n++) P.push({ t: n === 1 ? "Eine Nuss für Buntelo" : `${ZAHL_GR(n)} Nüsse für Buntelo`, lv: "Backen-Zählen", say: `Quiek, ich hab Hunger! Gib mir ${n === 1 ? "eine Nuss" : ZAHL[n] + " Nüsse"} – eine nach der anderen. Zähl laut mit!`, run: ctx => feedEng(ctx, n, r, { pick: n > 1 }) });
   const groups = n => shufR(r, [n, n + 1 > 6 ? n - 2 : n + 1, n > 2 ? n - 1 : n + 2]).map(v => ({ html: `<div class="grp">${nutsRow(v)}</div>`, ok: v === n }));
   [[3, 3], [5, 7], [4, 11]].forEach(([n, at]) => P.splice(at, 0, { t: `Wo sind ${ZAHL[n]}?`, lv: "Locken-Kreis", say: `Wo liegen genau ${ZAHL[n]} Nüsse? Mach meine Locke drum – tipp drauf!`, run: ctx => chooseEng(ctx, groups(n), { cls: "groups", line: `Ja, da sind ${ZAHL[n]}!` }) }));
-  [[3, 5], [6, 4]].forEach(([a, b]) => P.push({ t: "Volle Backen", lv: "Vergleichen", say: "Welche Backe ist voller? Tipp drauf!", run: ctx => { ctx.box.insertAdjacentHTML("beforeend", cheeks(a, b, "cmp")); const sides = [...ctx.box.querySelectorAll(".chk")]; sides.forEach((x, k) => x.dataset.ok = (k === 0 ? a > b : b > a) ? 1 : 0); sides.forEach((s, k) => s.onclick = () => { if ((k === 0 ? a : b) > (k === 0 ? b : a)) { s.classList.add("right"); ctx.done({ line: `Ja! In dieser Backe sind ${ZAHL[Math.max(a, b)]}.` }); } else { s.classList.add("shake"); fx("no"); setTimeout(() => s.classList.remove("shake"), 500); } }); } }));
+  [[3, 5], [6, 4]].forEach(([a, b]) => P.push({ t: "Volle Backen", lv: "Vergleichen", say: "Welche Backe ist voller? Tipp drauf!", run: ctx => { ctx.box.insertAdjacentHTML("beforeend", cheeks(a, b, "cmp")); const sides = [...ctx.box.querySelectorAll(".chk")]; sides.forEach((x, k) => x.dataset.ok = (k === 0 ? a > b : b > a) ? 1 : 0); sides.forEach((s, k) => s.onclick = () => { if ((k === 0 ? a : b) > (k === 0 ? b : a)) { s.classList.add("right"); ctx.done({ line: `Ja! In dieser Backe sind ${ZAHL[Math.max(a, b)]}.` }); } else { s.classList.add("shake"); fx("no"); buntelo(z => z.no()); setTimeout(() => s.classList.remove("shake"), 500); } }); } }));
   P.push({ t: "Hoppla! Buntelo hat sich verzählt", lv: "Hoppla-Seite", say: "Quiek! Das sind fünf Nüsse! … Oder? Zähl nach und tipp auf die richtige Zahl.", run: ctx => chooseEng(ctx, numTiles(r, 4, 1, 10), { top: nutsRow(4), line: "Stimmt, es sind vier! Danke!" }) });
   P.push({ t: "Zauberbild bis 10", lv: "Punkt zu Punkt", say: "Verbinde eins bis zehn – was wird lebendig?", run: ctx => dotsEng(ctx, "stern") });
   return P;
@@ -720,7 +800,7 @@ function bOster() {
   P.push({ t: "Eier zählen", lv: "Zählen", say: "Ich hab die Eier überall verstreut! Zähl die gleichen.", run: zaehlen() });
   P.push({ t: "Welches Ei ist anders?", lv: "Genau hinschauen", say: "Ein Ei passt nicht dazu. Welches?", run: anders() });
   P.push({ t: "Eier-Sudoku", lv: "Knobeln", say: "In jeder Reihe darf jedes Ei nur einmal sein. Schaffst du das?", run: ctx => sudokuEng(ctx, 4, r) });
-  P.push({ t: "Volle Oster-Backen", lv: "Vergleichen", say: "In welcher Backe hab ich mehr Eier versteckt?", run: ctx => { const a = 2 + Math.floor(r() * 3), b = a + 2; ctx.box.insertAdjacentHTML("beforeend", `<div class="cheeks cmp"><div class="chk l">${Array.from({ length: a }, () => eggSVG("locke", "#ffcf2e", 30)).join("")}</div><div class="cface">${FACE(60, 62, 2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}</div><div class="chk r">${Array.from({ length: b }, () => eggSVG("punkte", "#f06ba8", 30)).join("")}</div></div>`); const s = ctx.box.querySelectorAll(".chk"); s[1].dataset.ok = 1; s[1].onclick = () => { s[1].classList.add("right"); ctx.done({ line: "Ja, rechts sind mehr!" }); }; s[0].onclick = () => { fx("no"); s[0].classList.add("shake"); setTimeout(() => s[0].classList.remove("shake"), 500); }; } });
+  P.push({ t: "Volle Oster-Backen", lv: "Vergleichen", say: "In welcher Backe hab ich mehr Eier versteckt?", run: ctx => { const a = 2 + Math.floor(r() * 3), b = a + 2; ctx.box.insertAdjacentHTML("beforeend", `<div class="cheeks cmp"><div class="chk l">${Array.from({ length: a }, () => eggSVG("locke", "#ffcf2e", 30)).join("")}</div><div class="cface">${bigFace(bfH(.95), a * .13, b * .13)}</div><div class="chk r">${Array.from({ length: b }, () => eggSVG("punkte", "#f06ba8", 30)).join("")}</div></div>`); const s = ctx.box.querySelectorAll(".chk"); s[1].dataset.ok = 1; s[1].onclick = () => { s[1].classList.add("right"); ctx.done({ line: "Ja, rechts sind mehr!" }); }; s[0].onclick = () => { fx("no"); s[0].classList.add("shake"); setTimeout(() => s[0].classList.remove("shake"), 500); }; } });
   P.push({ t: "Weg durch den Garten", lv: "Labyrinth", say: "Das nächste Ei liegt weit weg. Hilfst du mir?", run: ctx => mazeEng(ctx, 7, 5, 1202, { goal: "ei", nuts: 1 }) });
   P.push({ t: "Noch mehr Paare", lv: "Paare finden", say: "Jetzt sind es mehr Karten. Merk dir gut, wo welches Ei liegt!", run: ctx => pairsEng(ctx, 5, r) });
   P.push({ t: "Muster-Profi", lv: "Muster", say: "Ein schwereres Muster! Wie geht es weiter?", run: muster() });
@@ -738,8 +818,8 @@ function bBacke() {
   const r = rng(1414), keys = HD.backe.map(b => b.key), HINT = { ball: "Er ist rund und hüpft: hopp, hopp!" };
   return HD.backe.map(b => ({ t: "Was ist in meiner Backe?", lv: "Raten – Ptuh! – Malen", say: `Quiek! Rate mal! „${b.hint || HINT[b.key]}“`, run: chain(
     c => { const opts = shufR(r, [b.key, ...shufR(r, keys.filter(k => k !== b.key)).slice(0, 2)]);
-      c.box.innerHTML = `<div class="hriddle"><div class="rface xl">${FACE(60, 62, 2.2).replace("<g", '<svg viewBox="0 0 120 120"><g') + "</svg>"}<span class="rq">?</span></div></div>`;
-      chooseEng(c, opts.map(k => ({ html: `<img src="${IMG("img/hefte/backe/" + k + ".webp")}" alt="">`, ok: k === b.key })), { cls: "pics", line: "Ptuh!" }); },
+      c.box.innerHTML = `<div class="hriddle"><div class="rface xl">${bigFace(bfH(.88), .1, 1.1)}<span class="rq">?</span></div></div>`;
+      chooseEng(c, opts.map(k => ({ html: PAINTED[k] ? obj(k) : `<img src="${IMG("img/hefte/backe/" + k + ".webp")}" alt="">`, ok: k === b.key })), { cls: "pics", line: "Ptuh!", top0: 1 }); if (LIVE) c.box.querySelectorAll('[data-ok="1"]').forEach(x => x.addEventListener("click", () => buntelo(z => { z.spit(); z.cheeks(.05, .05); fx("ptui"); HL.burst(...HL.at(z.el), "stern", 12); }))); },
     step(b.voice, c => colourEng(c, IMG("img/hefte/backe/" + b.key + ".webp"), { need: 2 }))) }));
 }
 function bMandala() {
@@ -763,8 +843,8 @@ function bSchule() {
     const items = shufR(r, [f, f, f, ...shufR(r, F.filter(x => x !== f)).concat(F.filter(x => x !== f))].slice(0, 7)); return ctx => chooseEng(ctx, items.map(x => ({ html: `<svg viewBox="0 0 100 100"><g fill="${pickR(r, cols)}" stroke="#3a2a55" stroke-width="6">${sh[x]}</g></svg>`, ok: x === f })), { multi: true, cls: "pics", top: `Tipp auf alle ${{ kreis: "Kreise", dreieck: "Dreiecke", quadrat: "Vierecke" }[f]}!`, line: "Alle gefunden!" }); };
   const gleich = () => { const model = [Math.floor(r() * 4), Math.floor(r() * 3), 1, Math.floor(r() * 2)], vs = [model, [model[0], model[1], 0, model[3]], [(model[0] + 1) % 4, model[1], 1, model[3]], [model[0], (model[1] + 1) % 3, 1, 1 - model[3]]];
     return ctx => chooseEng(ctx, shufR(r, vs.map((v, k) => ({ html: tuete(v), ok: k === 0 }))), { cls: "pics", top: `<div class="model">${tuete(model, 90)}<p>Das ist meine Schultüte – mit Locke oben drauf! Welche ist genau gleich?</p></div>`, line: "Ja, das ist meine!" }); };
-  const ampel = c => { let red = true; const draw = () => { c.box.innerHTML = `<div class="ampel"><div class="am"><i class="${red ? "r on" : "r"}"></i><i class="${red ? "g" : "g on"}"></i></div>${poseImg("huepfen", "pose mid")}</div>`; const ch = el("div", { class: "chz pics" }); [["🧍 Stehen bleiben", red], ["🚶 Gehen", !red]].forEach(([t, ok]) => { const b = el("button", { class: "chb wide", "data-ok": ok ? 1 : 0 }, t); b.onclick = () => { if (ok) { fx("ok"); if (red) { say(T("Richtig, bei Rot bleibe ich stehen. Und jetzt?")); red = false; setTimeout(draw, 900); } else c.done({ line: "Bei Grün darf ich gehen. Danke!" }); } else { b.classList.add("shake"); fx("no"); say(T(red ? "Halt! Bei Rot bleibt man stehen!" : "Jetzt ist es grün – jetzt darfst du gehen!")); } }; ch.append(b); }); c.box.append(ch); }; draw(); };
-  const lr = side => ctx => chooseEng(ctx, [0, 1].map(k => ({ html: `<div class="lrside">${k ? "▶" : "◀"}${nutSVG()}</div>`, ok: (k === 1) === (side === "rechts") })), { top: `Tipp auf die Nuss auf der ${side === "links" ? "LINKEN" : "RECHTEN"} Seite! Tipp: Die rechte Hand ist meistens die Malhand.`, line: `Genau, ${side}!` });
+  const ampel = c => { let red = true; const draw = () => { c.box.innerHTML = `<div class="ampel"><div class="am"><i class="${red ? "r on" : "r"}"></i><i class="${red ? "g" : "g on"}"></i></div>${LIVE ? bigFace(bfH(.95)) : poseImg("huepfen", "pose mid")}</div>`; const ch = el("div", { class: "chz pics" }); [["🧍 Stehen bleiben", red], ["🚶 Gehen", !red]].forEach(([t, ok]) => { const b = el("button", { class: "chb wide", "data-ok": ok ? 1 : 0 }, t); b.onclick = () => { if (ok) { fx("ok"); if (red) { say(T("Richtig, bei Rot bleibe ich stehen. Und jetzt?")); red = false; setTimeout(draw, 900); } else c.done({ line: "Bei Grün darf ich gehen. Danke!" }); } else { b.classList.add("shake"); fx("no"); buntelo(z => z.no()); say(T(red ? "Halt! Bei Rot bleibt man stehen!" : "Jetzt ist es grün – jetzt darfst du gehen!")); } }; ch.append(b); }); c.box.append(ch); }; draw(); };
+  const lr = side => ctx => chooseEng(ctx, [0, 1].map(k => ({ html: `<div class="lrside">${k ? "▶" : "◀"}${nutH()}</div>`, ok: (k === 1) === (side === "rechts") })), { top: `Tipp auf die Nuss auf der ${side === "links" ? "LINKEN" : "RECHTEN"} Seite! Tipp: Die rechte Hand ist meistens die Malhand.`, line: `Genau, ${side}!` });
   const zaehl = () => { const k = pickR(r, ["stift", "radierer", "heft"]), n = 3 + Math.floor(r() * 6); return ctx => chooseEng(ctx, numTiles(r, n, 1, 10), { top: `<div class="eggfield">${Array.from({ length: n }, () => `<span style="transform:rotate(${Math.floor(r() * 40 - 20)}deg)">${obj(k)}</span>`).join("")}</div><p>Wie viele sind es?</p>`, line: `Genau ${ZAHL[n]}!` }); };
   const name = ctx => { const f = el("div", { class: "nameform" }, `<label>Wie heißt du? <input maxlength="8" value="${(S.kidName || "").replace(/"/g, "")}" placeholder="Dein Name"></label><button class="big">✏️ Schreiben!</button>`); ctx.box.append(f); f.querySelector("button").onclick = () => { const raw = f.querySelector("input").value.trim(), v = raw.toUpperCase().replace(/[À-ÿ]/g, ch => "ÄÖÜ".includes(ch) ? ch : ch.normalize("NFD")[0]).replace(/[^A-ZÄÖÜ ]/g, "");
       if (!v.trim() && /\p{L}/u.test(raw)) { S.kidName = raw.slice(0, 12); save(); f.remove(); ctx.box.insertAdjacentHTML("beforeend", `<div class="bigname" dir="auto">${raw.slice(0, 12).replace(/[<>&"]/g, "")}</div>`); ctx.done({ line: "Super! So schön geschrieben!" }); return; }
@@ -801,8 +881,9 @@ function bRechnen() {
   [[3, 2], [4, 3], [5, 4]].forEach(([a, b], i) => P.push({ t: "Mampf-Plus", lv: "Plus", say: i ? "Mampf-Plus! Noch mehr Nüsse in die Backe!" : "Plus heißt: Ich stopfe noch mehr Nüsse in meine Backe. Mampf! Gib mir die Nüsse.", run: ctx => plusEng(ctx, a, b, r) }));
   [[5, 2], [7, 3], [8, 5]].forEach(([a, b], i) => P.push({ t: "Ptui-Minus", lv: "Minus", say: i ? "Ptui-Minus! Ich spucke wieder welche aus." : "Minus heißt: Ich spucke Nüsse aus. Ptui! Tipp auf die Nüsse, die rausfliegen.", run: ctx => minusEng(ctx, a, b, r) }));
   [[6, 2], [8, 5]].forEach(([n, a]) => P.push({ t: `Backen-Haus der ${n}`, lv: "Zerlegen", say: `In meinen Backen sind zusammen ${ZAHL[n]} Nüsse. Links sind ${ZAHL[a]}. Wie viele sind rechts?`, run: ctx => chooseEng(ctx, numTiles(r, n - a, 0, 10), { top: `<div class="haus"><div class="dach">${n}</div>${cheeks(a, 0)}</div>`, line: `${a} und ${n - a} sind ${n}!` }) }));
-  [[2, 3], [4, 4]].forEach(([s, k]) => P.push({ t: "Locken-Hüpfer", lv: "Zahlenstrahl", say: `Ich stehe auf der ${ZAHL[s]} und hüpfe ${ZAHL[k]}-mal. Tipp, und ich hüpfe! Wo lande ich?`, run: ctx => { const w = el("div", { class: "hupf" }, `<div class="stones">${Array.from({ length: 11 }, (_, i) => `<span class="${i === s ? "here" : ""}">${i}</span>`).join("")}</div><button class="big">🐹 Hüpf!</button>`); ctx.box.append(w); let pos = s, c = 0; w.querySelector("button").onclick = () => { if (c >= k) return; c++; pos++; fx("tap"); w.querySelectorAll(".stones span").forEach((x, i) => x.classList.toggle("here", i === pos)); w.querySelectorAll(".stones span")[pos].classList.add("hop"); if (c === k) setTimeout(() => chooseEng(ctx, numTiles(r, s + k, 0, 10), { top: `${s} + ${k} = ?`, line: `${s} plus ${k} ist ${s + k}!` }), 500); }; } }));
-  [3, 6].forEach(a => P.push({ t: "Der Zehner-Sack", lv: "Bis 10 ergänzen", say: `Mein Wintersack hat Platz für genau zehn Nüsse. Wie viele fehlen noch?`, run: ctx => chooseEng(ctx, numTiles(r, 10 - a, 0, 10), { top: `<div class="sack">${Array.from({ length: 10 }, (_, i) => `<span class="${i < a ? "f" : "e"}">${i < a ? nutSVG() : ""}</span>`).join("")}</div>`, line: `${a} und ${10 - a} sind zehn!` }) }));
+  [[2, 3], [4, 4]].forEach(([s, k]) => P.push({ t: "Locken-Hüpfer", lv: "Zahlenstrahl", say: `Ich stehe auf der ${ZAHL[s]} und hüpfe ${ZAHL[k]}-mal. Tipp, und ich hüpfe! Wo lande ich?`, run: ctx => { const w = el("div", { class: "hupf" }, `<div class="stones">${Array.from({ length: 11 }, (_, i) => `<span class="${i === s ? "here" : ""}">${i}</span>`).join("")}</div><button class="big">${LIVE ? "" : "🐹 "}Hüpf!</button>`); ctx.box.append(w); let pos = s, c = 0; const ste = [...w.querySelectorAll(".stones span")];
+    const wk = LIVE ? (w.classList.add("hl-solo"), HL.walker(w, ([p]) => { const a = ste[Math.floor(p)].getBoundingClientRect(), b = ste[Math.min(10, Math.ceil(p))].getBoundingClientRect(), q = p % 1; return [a.left + a.width / 2 + (b.left - a.left) * q, a.top + a.height * .22 + (b.top - a.top) * q, bfH(.55)]; }, [s, 0], { ms: .42, arc: .5 })) : null; w.querySelector("button").onclick = () => { if (c >= k) return; c++; pos++; fx("tap"); if (wk) wk.to([pos, 0]); w.querySelectorAll(".stones span").forEach((x, i) => x.classList.toggle("here", i === pos)); w.querySelectorAll(".stones span")[pos].classList.add("hop"); if (c === k) setTimeout(() => chooseEng(ctx, numTiles(r, s + k, 0, 10), { top: `${s} + ${k} = ?`, line: `${s} plus ${k} ist ${s + k}!` }), 500); }; } }));
+  [3, 6].forEach(a => P.push({ t: "Der Zehner-Sack", lv: "Bis 10 ergänzen", say: `Mein Wintersack hat Platz für genau zehn Nüsse. Wie viele fehlen noch?`, run: ctx => chooseEng(ctx, numTiles(r, 10 - a, 0, 10), { top: `<div class="sack">${Array.from({ length: 10 }, (_, i) => `<span class="${i < a ? "f" : "e"}">${i < a ? nutH() : ""}</span>`).join("")}</div>`, line: `${a} und ${10 - a} sind zehn!` }) }));
   HD.rechenGesch.slice(0, 4).forEach(([txt, op, a, b]) => { const res = op === "+" ? a + b : a - b; P.push({ t: "Rechengeschichte", lv: op === "+" ? "Plus" : "Minus", say: txt + " Wie viele sind es jetzt?", run: ctx => chooseEng(ctx, numTiles(r, res, 0, 10), { top: `<div class="gesch"><p>${txt}</p><b>${a} ${op} ${b} = ?</b></div>`, line: `${a} ${op === "+" ? "plus" : "minus"} ${b} ist ${res}!` }) }); });
   P.push({ t: "Hoppla! Buntelo rechnet", lv: "Hoppla-Seite", say: "Quiek! Ich hab gerechnet – aber eine Aufgabe ist falsch. Findest du sie?", run: ctx => { const tasks = [[2, "+", 3, 5], [7, "–", 2, 5], [4, "+", 4, 9], [6, "–", 3, 3]]; chooseEng(ctx, tasks.map(([a, o, b, res]) => ({ html: `<span class="zeit">${a} ${o} ${b} = ${res}</span>`, ok: (o === "+" ? a + b : a - b) !== res })), { line: "Stimmt! 4 plus 4 ist 8. Danke!" }); } });
   return P;
@@ -874,7 +955,7 @@ svg.trace,svg.maze,svg.dots{width:100%;max-width:860px;max-height:min(62vh,560px
 .chz.glyphs .chb{min-width:84px;min-height:110px}.gl{fill:none;stroke:#3a2a55;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.gld{fill:#3a2a55}
 .chtop{font-size:20px;font-weight:800;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.chtop p{margin:0}
 .bign{font-size:46px;font-weight:900;color:var(--hc)}.zeit{font-size:24px;font-weight:900}
-.nrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:300px}.nrow .nn{width:34px;height:34px;display:inline-block}.nrow .nn svg{width:100%}.nn.pop{animation:alive .5s}.nn.ptui{animation:ptui .7s forwards}@keyframes ptui{to{transform:translate(120px,-90px) rotate(400deg) scale(.3);opacity:0}}
+.nrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:300px}.nrow .nn{width:34px;height:34px;display:inline-block}.nrow .nn svg{width:100%}.nn.pop{position:static;animation:alive .5s}.nn.ptui{animation:ptui .7s forwards}@keyframes ptui{to{transform:translate(120px,-90px) rotate(400deg) scale(.3);opacity:0}}
 .nten>div{display:flex;gap:4px;margin:3px 0}.nten span{width:32px;height:32px;border-radius:50%;border:2px dashed #e0d2bb}.nten span.f{border:0}.nten svg{width:100%}
 .feed{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}.fmouth{position:relative;width:150px}.fmouth.chomp{animation:chomp .35s}@keyframes chomp{40%{transform:scale(1.15,0.88)}}
 .fcount{position:absolute;right:-24px;top:-6px;background:var(--hc);color:#fff;font-size:30px;font-weight:900;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;border:4px solid #fff}
@@ -943,7 +1024,7 @@ function backen() {
     setTimeout(async () => {
       for (let k = 1; k <= steps; k++) {
         if (!b.isConnected) return;
-        const nut = el("span", { class: "bb-nut" }, nutSVG()); face.append(nut);
+        const nut = el("span", { class: "bb-nut" }, nutH()); face.append(nut);
         await sleep(520); nut.remove(); mampf(); fx("mampf");
         const v = k === steps ? n : seen + Math.round((n - seen) * k / steps);
         b.querySelector("b").textContent = v; b.querySelector("small").textContent = (v === 1 ? "Nuss" : "Nüsse") + " in Buntelos Backen"; setF(v);
