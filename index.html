@@ -577,6 +577,8 @@ svg.flick{animation:flickback .5s}
 <script src="spiele.js"></script>
 <script src="puppet.js"></script>
 <script src="garten.js"></script>
+<script src="engine/buehne3d.js"></script>
+<script src="engine/spiel-garten.js"></script>
 <script src="welt.js"></script>
 <script>
 "use strict";
@@ -2596,6 +2598,7 @@ function bagGame(title, rounds, endLine, again) {
 }
 const SHAPES = ["apfel", "stern", "tropfen", "blatt", "herz", "fisch", "pilz", "ball", "blume", "schmetterling"];
 function game(old) {                       /* Garten: Farben-Backen (online: Premium-Spiel in garten.js) */
+  if (!old && typeof gartenLebt === "function" && g3Ok()) return gartenLebt();      /* living 3D game, falls back by itself */
   if (!old && typeof gartenSpiel === "function" && g3Ok()) return gartenSpiel();
   const pick = () => shuffle(SHAPES.slice())[0];
   bagGame("🌰 Tropfis Farben-Näpfchen", shuffle(["rot", "gelb", "blau", "gruen"]).map(c => {
@@ -2781,7 +2784,7 @@ setInterval(() => {
 /* ---------------- update button ----------------
    Loads every file of the site fresh from the server (index, pictures, voices), then restarts.
    Needed most when the site is installed on the home screen, where there is no browser reload. */
-const VERSION = "25.12.2026 02:13";
+const VERSION = "25.12.2026 02:37";
 const SITE = "https://mohjazymohammad.github.io/buntelo-welt/";
 const ONLINE = location.protocol.startsWith("http");
 /* the newest version number online (or null: no internet / already newest) */
