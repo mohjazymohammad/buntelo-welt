@@ -32,6 +32,7 @@ async function gartenLebt() {
     ask.innerHTML = `Tipp auf alles, was <span class="chip" style="background:${COL[c]}"></span> <b>${NAME[c]}</b> ist!`; const line = () => talk(["spiel_start", c, "ist"]); ask.onclick = () => { BUEHNE.wake(); line(); }; line(); const s = B.pots[c].at.x < 0 ? "pointL" : "pointR"; wait(1.5).then(() => alive() && !busy && !F.playing() && F.play(s)); }
   const clear = () => { for (const t of B.things.slice()) { t.gone = true; t.b.velocity.set(rnd(-.6, .6), rnd(2, 3), rnd(-.3, .3)); wait(.45).then(() => B.remove(t)); } };
 
+  B.on.fits = (t, pot) => col(t) === order[R] && pot.name === order[R];      /* a clumsy throw of the right thing still arrives */
   B.on.pick = () => { calm = 0; };
   B.on.tap = t => { if (busy) return; if (col(t) === order[R]) return B.send(t, B.pots[order[R]]); no(t); t.b.velocity.y = 1.5; t.b.angularVelocity.y = rnd(-1, 1) > 0 ? 9 : -9; };
   function no(t) { show_("no"); fx("no"); talk("falsch_" + col(t)); F.lookAt(V().copy(t.b.position)); }
