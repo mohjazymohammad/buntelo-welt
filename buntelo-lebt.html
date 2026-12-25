@@ -1,0 +1,53 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Buntelo lebt – Test</title>
+<!-- Quality gate of phase 3: the living Buntelo (engine/figure.js), five real voice lines, every movement. Not linked from the app. -->
+<style>@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#cfe8b8;font:600 16px Fredoka,sans-serif;color:#3a2a55;touch-action:none;user-select:none;-webkit-user-select:none}
+#s{position:fixed;inset:0;background:url(img/hefte/live/bg/garten.webp) 50% 78%/cover}#s canvas{display:block;position:absolute;inset:0}
+#p{position:fixed;left:0;right:0;bottom:0;padding:10px 10px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px;touch-action:pan-x}
+.r{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 7px;touch-action:pan-x}.r::-webkit-scrollbar{display:none}@media(min-width:900px){.r{justify-content:safe center}}
+button{font:inherit;flex:none;border:0;border-radius:20px;min-height:56px;min-width:64px;padding:8px 18px;background:#fffaf0;color:#3a2a55;box-shadow:0 5px 0 #3a2a5540;touch-action:pan-x}button:active{transform:translateY(4px);box-shadow:0 1px 0 #3a2a5540}.v button{background:#6b3fd4;color:#fff;box-shadow:0 5px 0 #4527a0}
+@media(max-height:520px) and (orientation:landscape){#p{left:52%;top:0;align-content:center;padding:8px max(10px,env(safe-area-inset-right)) 8px 0;overflow-y:auto;touch-action:pan-y}.r{flex-wrap:wrap;overflow:visible;gap:7px;touch-action:pan-y}button{min-height:46px;padding:5px 13px;font-size:15px;touch-action:pan-y}}
+#e{position:fixed;inset:auto 16px 45%;text-align:center;background:#fffaf0;border-radius:18px;padding:14px}#e:empty{display:none}</style>
+<div id="s"></div><div id="p"><div class="r v" id="v"></div><div class="r" id="a"></div></div><div id="e"></div>
+<script>let currentAudio = null;</script><script src="lib/pixi.min.js"></script><script src="lipsync.js"></script><script src="engine/figure.js"></script>
+<script>
+const $ = q => document.querySelector(q), Q = new URLSearchParams(location.search), rnd = (a, b) => a + Math.random() * (b - a);
+const SAY = { hallo: "Hallo!", richtig_rot: "Rot! Plitsch!", spiel_start: "Hilf mir!", backe_voll: "Platsch!", mampf: "Mampf!" };
+const DO = { wave: "Winken", cheer: "Jubeln", dance: "Tanzen", clap: "Klatschen", eat: "Nuss essen", spit: "Ptui!", paint: "Malen", pointL: "Da links", pointR: "Da rechts", think: "Denken", surprise: "Staunen", sad: "Trösten", sleep: "Schlafen", wake: "Aufwachen", walkOut: "Weggehen", walkIn: "Kommen" };
+/* ---------- small sounds, made on the spot ---------- */
+let AC; const wake = () => { AC = AC || new (window.AudioContext || webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); };
+function tone(f0, f1, d, v = .15, type = "sine", wait = 0) { if (!AC) return; const t = AC.currentTime + wait, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); }
+function puff(d, f, v = .2, q = 1) { if (!AC) return; const n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = AC.createBufferSource(), k = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; k.type = "bandpass"; k.frequency.value = f; k.Q.value = q; g.gain.value = v; s.connect(k).connect(g).connect(AC.destination); s.start(); }
+const SOUND = { jump: () => tone(260, 620, .22, .13), land: () => { puff(.14, 220, .6); tone(130, 60, .12, .2); }, step: () => puff(.08, 420, .5), clap: () => puff(.09, 1500, .55, .8), boing: () => { tone(300, 760, .1, .12); tone(720, 340, .24, .1, "sine", .1); }, ear: () => tone(900, 1300, .07, .08), nose: () => { tone(420, 900, .09, .12); tone(900, 500, .1, .1, "sine", .09); }, belly: () => { tone(210, 150, .1, .2); tone(260, 180, .1, .16, "sine", .11); tone(300, 210, .12, .13, "sine", .22); }, cheek: () => tone(520, 240, .14, .14), bite: () => { puff(.07, 2400, .5, 2); setTimeout(() => puff(.06, 1900, .4, 2), 190); setTimeout(() => puff(.06, 2100, .35, 2), 380); }, spit: () => { puff(.12, 900, .5); tone(700, 180, .16, .14); }, drawn: () => [660, 880, 1320].forEach((f, i) => tone(f, f, .3, .08, "sine", i * .08)), idea: () => [880, 1320].forEach((f, i) => tone(f, f, .3, .09, "sine", i * .09)), snore: () => { } };
+(async () => {
+  const app = new PIXI.Application(); await app.init({ resizeTo: window, backgroundAlpha: 0, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, preference: "webgl" }); $("#s").append(app.canvas);
+  const OBJ = ["bluete-g", "bluete-l", "bluete-w", "stern", "herz", "nuss"], tex = {}; LIP.load("de");
+  const [data] = await Promise.all([FIGURE.load("buntelo"), ...OBJ.map(async n => tex[n] = await PIXI.Assets.load("img/hefte/live/obj/" + n + ".webp"))]);
+  const world = new PIXI.Container(); app.stage.addChild(world);
+  /* soft shadow on the grass and a grainy crayon dot */
+  const paint = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")); return PIXI.Texture.from(c); };
+  const sh = new PIXI.Sprite(paint(256, 64, g => { g.scale(1, .25); const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, "#1c3a10b0"); r.addColorStop(.55, "#1c3a1060"); r.addColorStop(1, "#1c3a1000"); g.fillStyle = r; g.fillRect(0, 0, 256, 256); })); sh.anchor.set(.5); world.addChild(sh);
+  const dot = paint(48, 48, g => { for (let i = 0; i < 900; i++) { const a = rnd(0, 6.3), r = 21 * Math.sqrt(Math.random()); g.fillStyle = `rgba(${220 + rnd(-14, 14) | 0},${38 + rnd(-10, 14) | 0},${34},${rnd(.35, .95)})`; g.fillRect(24 + r * Math.cos(a), 24 + r * Math.sin(a), 2.6, 2.6); } });
+  const B = FIGURE.create(data); world.addChild(B.view); const line = new PIXI.Container(), sky = new PIXI.Container(); world.addChild(line, sky);
+  const bits = []; function throwIt(name, x, y, o = {}) { const s = new PIXI.Sprite(tex[name]); s.anchor.set(.5); const k = (o.size || 90) / Math.max(s.texture.width, s.texture.height); s.position.set(x, y); s.scale.set(k); sky.addChild(s); bits.push({ s, vx: rnd(-520, 520), vy: rnd(-1500, -700), g: 1500, r: rnd(-5, 5), t: 0, d: 2, k, ...o }); }
+  let last = null;
+  B.on = (e, x, y) => { (SOUND[e] || (() => {}))(); if (e === "jump" && B.playing() === "cheer") for (let i = 0; i < 12; i++) throwIt(OBJ[i % 4], rnd(-260, 260), -700);
+    if (e === "clap") throwIt(OBJ[Math.random() * 4 | 0], x - 512, y - 1440, { size: 70, vx: rnd(-420, 420), vy: -900 }); if (e === "bite") say("mampf");
+    if (e === "spit") { throwIt("nuss", x - 512, y - 1440, { size: 105, vx: 620, vy: -620, g: 1900, d: 1.3 }); say("ptui"); }
+    if (e === "draw") { x -= 512; y -= 1440; const n = last ? Math.max(1, Math.hypot(x - last[0], y - last[1]) / 7 | 0) : 1; for (let i = 1; i <= n; i++) { const s = new PIXI.Sprite(dot); s.anchor.set(.5); s.rotation = rnd(0, 6); s.scale.set(rnd(.48, .6)); s.position.set(last ? last[0] + (x - last[0]) * i / n : x, last ? last[1] + (y - last[1]) * i / n : y); line.addChild(s); } last = [x, y]; }
+    if (e === "drawn") { last = null; const old = line.removeChildren(); old.forEach(s => s.destroy()); throwIt("herz", x - 512, y - 1440, { size: 230, vx: 0, vy: -190, g: 40, r: 0, d: 2.8, beat: 1 }); for (let i = 0; i < 7; i++) throwIt("stern", x - 512, y - 1440, { size: 46, vx: rnd(-420, 420), vy: rnd(-520, 200), g: 500, d: 1 }); } };
+  let S = 1; function size() { const side = innerHeight <= 520 && innerWidth > innerHeight, w = innerWidth * (side ? .52 : 1), h = innerHeight, bar = side ? 0 : $("#p").offsetHeight, room = h - bar; S = Math.min(room * .82 / 1400, w * .92 / 1000, .62); world.scale.set(S); world.position.set(w / 2, h - bar - Math.max(12, room * .05)); } addEventListener("resize", size); size();
+  /* speaking: LIP says which mouth belongs to this moment */
+  function say(id) { if (currentAudio) currentAudio.pause(); const a = currentAudio = new Audio("audio/" + id + ".mp3"); a.play().catch(() => {}); }
+  let slow = 0, frames = 0; app.ticker.add(t => { const dt = Math.min(.1, t.deltaMS / 1000), l = LIP.now(), a = currentAudio; B.talking = !!(a && !a.paused && !a.ended && a.currentTime > 0); B.viseme = l ? l.shape : null; B.open = l ? l.open : 0; B.tick(dt);
+    const q = B.shadow(); sh.x = q.x; sh.width = 760 * q.wide * (.55 + .45 * q.k); sh.height = 120 * (.6 + .4 * q.k); sh.y = -14; sh.alpha = B.view.alpha * (.35 + .65 * q.k);
+    for (let i = bits.length; i--;) { const b = bits[i]; b.t += dt; b.vy += b.g * dt; b.s.x += b.vx * dt; b.s.y += b.vy * dt; b.s.rotation += b.r * dt; const u = Math.min(1, b.t / .18), p = u < 1 ? u * (1.7 - .7 * u) : 1 + (b.beat ? .07 * Math.sin(b.t * 9) : 0); b.s.scale.set(b.k * p); b.s.alpha = Math.min(1, (b.d - b.t) * 3); if (b.t > b.d) { b.s.destroy(); bits.splice(i, 1); } } });
+  /* fingers */
+  const at = e => [(e.clientX - world.x) / S, (e.clientY - world.y) / S];
+  $("#s").addEventListener("pointerdown", e => { wake(); const [x, y] = at(e); B.lookAt(x, y); if (Math.abs(x - B.wx()) < 430 && y < 20 && y > -1360 && B.view.alpha) B.tap(x - B.wx(), y); });
+  addEventListener("pointermove", e => { const [x, y] = at(e); B.lookAt(x, y); });
+  for (const [id, t] of Object.entries(SAY)) { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { wake(); if (B.playing() === "sleep") B.play("wake"); say(id); }; $("#v").append(b); }
+  for (const [id, t] of Object.entries(DO)) { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { wake(); line.removeChildren(); last = null; B.play(id); }; $("#a").append(b); }
+  size(); window.T = { B, app, world, say, size }; if (!Q.has("still")) B.play("walkIn");
+})().catch(e => { $("#e").textContent = "Das hat nicht geklappt: " + e.message; console.error(e); });
+</script></html>
