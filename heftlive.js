@@ -79,10 +79,10 @@ const HL = window.HIMG ? null : (() => {
   }
 
   /* ---------------- the living picture (small WebGL mesh) ---------------- */
-  const VS = `attribute vec2 a;uniform float asp,mo,neck,nod,br,sq,lean,cr,tw;uniform vec4 M,C,K,P;uniform vec2 ca,off;varying vec2 uv;
+  const VS = `attribute vec2 a;uniform float asp,mo,mw,neck,nod,br,sq,lean,cr,tw;uniform vec4 M,C,K,P;uniform vec2 ca,off;varying vec2 uv;
 vec2 bulge(vec2 p,vec2 c,float k){vec2 d=p-c;float q=max(0.,1.-dot(d,d)/(cr*cr));q*=q;return p+d*k*q+vec2(0.,cr*.10*k*q);}
 void main(){uv=a;vec2 p=vec2(a.x*asp,a.y);
-if(M.w>0.){float wx=1.-smoothstep(.7,1.75,abs(p.x-M.x)/M.z);float t=(p.y-M.y)/M.w;float s=t<0.?0.:(t<1.?t:1.-smoothstep(1.,3.4,t));p.y+=wx*M.w*(mo-1.)*s;}
+if(M.w>0.){float wx=1.-smoothstep(.7,1.75,abs(p.x-M.x)/M.z);float t=(p.y-M.y)/M.w;float s=t<0.?0.:(t<1.?t:1.-smoothstep(1.,3.4,t));float wy=smoothstep(-.55,.05,t)*(1.-smoothstep(1.05,1.9,t));p.x+=(p.x-M.x)*mw*wx*wy;p.y+=wx*M.w*(mo-1.)*s;}
 if(cr>0.){p=bulge(p,C.xy,ca.x);p=bulge(p,C.zw,ca.y);}
 if(K.w>0.){vec2 b=vec2(K.x,K.y+K.w*.95);float w=(1.-smoothstep(K.y-K.w*.2,b.y,p.y))*(1.-smoothstep(K.w*1.5,K.w*2.6,abs(p.x-K.x)));float an=K.z*w;vec2 d=p-b;p=b+vec2(d.x*cos(an)-d.y*sin(an),d.x*sin(an)+d.y*cos(an));}
 if(neck>0.){float w=1.-smoothstep(neck-.16,neck+.05,p.y);vec2 b=vec2(asp*.5,neck);float an=nod*w;vec2 d=p-b;p=b+vec2(d.x*cos(an)-d.y*sin(an),d.x*sin(an)+d.y*cos(an));}
@@ -95,7 +95,7 @@ void main(){vec2 q=uv;float m=0.,la=0.;vec3 lc=vec3(0.);
 for(int i=0;i<4;i++){if(E[i].z>0.){vec2 e=(uv-E[i].xy)/E[i].zw;float r=dot(e,e);if(r<1.){float f=(1.-r);q=uv-gz*E[i].zw*f*f*.42;
 float ed=-1.25+2.2*lid-.38*e.x*e.x;float rim=1.-smoothstep(.84,1.,r);m=smoothstep(0.,.14,ed-e.y)*rim;la=(1.-smoothstep(.05,.15,abs(e.y-ed)))*rim*step(.06,lid);lc=L[i]*(1.02-.12*e.y*e.y);}}}
 vec4 o=texture2D(t,q);o.rgb=mix(o.rgb,lc*o.a,m);o.rgb=mix(o.rgb,vec3(.2,.09,.04)*o.a,la*.85);gl_FragColor=o;}`;
-  const UNI = ["asp", "mo", "neck", "nod", "br", "sq", "lean", "cr", "tw", "M", "C", "K", "P", "ca", "off", "E", "L", "lid", "gz", "t"];
+  const UNI = ["asp", "mo", "mw", "neck", "nod", "br", "sq", "lean", "cr", "tw", "M", "C", "K", "P", "ca", "off", "E", "L", "lid", "gz", "t"];
   const NX = 44, NY = 52;
   function gpu(cv) {
     const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true }); if (!g) return null;
@@ -114,7 +114,7 @@ vec4 o=texture2D(t,q);o.rgb=mix(o.rgb,lc*o.a,m);o.rgb=mix(o.rgb,vec3(.2,.09,.04)
   function puppet(src, h, o = {}) {
     const F = typeof src === "string" ? FIG[src] : (o.fig || {}), pad = { x: o.px != null ? o.px : .16, t: o.pt != null ? o.pt : .34, b: .05 };
     const cv = document.createElement("canvas"); cv.className = "hl-pup " + (o.cls || "");
-    const s = { ca: [0, 0], cv: [0, 0], ct: [0, 0], curl: 0, cvl: 0, sq: 0, sv: 0, lean: 0, lv: 0, nod: 0, nodT: 0, mo: 1, gx: 0, gy: 0, gtx: 0, gty: 0, lid: 0, nextBlink: rnd(1, 3), nextLook: 1, nextIdle: rnd(5, 9), y: 0, x: 0, t: 0, ph: rnd(0, 6), chew: 0, act: null, shut: 0, gone: 0 };
+    const s = { ca: [0, 0], cv: [0, 0], ct: [0, 0], curl: 0, cvl: 0, sq: 0, sv: 0, lean: 0, lv: 0, nod: 0, nodT: 0, mo: 1, mw: 0, gx: 0, gy: 0, gtx: 0, gty: 0, lid: 0, nextBlink: rnd(1, 3), nextLook: 1, nextIdle: rnd(5, 9), y: 0, x: 0, t: 0, ph: rnd(0, 6), chew: 0, act: null, shut: 0, gone: 0 };
     let G = null, asp = .75, H = h, dead = false, rect = null, rt = 0;
     const size = () => { cv.style.height = H * (1 + pad.t + pad.b) + "px"; cv.style.width = H * (asp + 2 * pad.x) + "px"; cv.style.margin = `${-H * pad.t}px ${-H * pad.x}px ${-H * pad.b}px`; };
     const P = {
@@ -164,11 +164,12 @@ vec4 o=texture2D(t,q);o.rgb=mix(o.rgb,lc*o.a,m);o.rgb=mix(o.rgb,vec3(.2,.09,.04)
       [s.curl, s.cvl] = spring(s.curl, s.cvl, Math.sin(s.t * 1.3 + s.ph) * .05 - al * 2.4, 90, 4.2, dt);
       [s.sq, s.sv] = spring(s.sq, s.sv, 0, 190, 9, dt);
       /* mouth: voice > chewing > act > smile */
-      const v = o.mute ? -1 : voice(now); let mo = 1;
+      const v = o.mute ? -1 : voice(now), lip = v >= 0 && typeof LIP !== "undefined" ? LIP.now() : null; let mo = 1, mw = 0;
       if (s.chew > 0) { s.chew -= dt; mo = .28 + .24 * Math.sin(s.t * 21); s.ca[0] += Math.sin(s.t * 21) * .012; s.ca[1] -= Math.sin(s.t * 21) * .012; }
-      else if (v >= 0) { mo = .22 + v * 1.0; s.nodT = (v - .3) * .03; asq += v * .008; }
+      else if (v >= 0) { if (lip) { mo = .1 + lip.open * (.82 + .3 * v); mw = lip.wide * (lip.wide < 0 ? .34 : .1); } else mo = .22 + v * 1.0;   /* exact mouth shape, or the loudness when a line has no data yet */
+        s.nodT = (v - .3) * .03; asq += v * .008; }
       else if (mouth !== null) mo = mouth;
-      s.mo = lerp(s.mo, mo, 1 - Math.pow(.0000001, dt)); s.nod = lerp(s.nod, (v >= 0 ? s.nodT + Math.sin(s.t * 2.2) * .02 : Math.sin(s.t * .8 + s.ph) * .012), 1 - Math.pow(.01, dt));
+      s.mo = lerp(s.mo, mo, 1 - Math.pow(lip ? 1e-14 : 1e-7, dt)); s.mw = lerp(s.mw, mw, 1 - Math.pow(1e-10, dt)); s.nod = lerp(s.nod, (v >= 0 ? s.nodT + Math.sin(s.t * 2.2) * .02 : Math.sin(s.t * .8 + s.ph) * .012), 1 - Math.pow(.01, dt));
       /* eyes */
       s.nextBlink -= dt; if (s.nextBlink < 0) { s.shut = .16; s.nextBlink = Math.random() < .22 ? .28 : rnd(1.8, 4.6); }
       if (s.shut > 0) { s.shut -= dt; lidT = 1; }
@@ -182,7 +183,7 @@ vec4 o=texture2D(t,q);o.rgb=mix(o.rgb,lc*o.a,m);o.rgb=mix(o.rgb,vec3(.2,.09,.04)
       s.lean = lerp(s.lean, s.gx * .018 + al, 1 - Math.pow(.02, dt));
       const br = calm ? 0 : (Math.sin(s.t * 2.1 + s.ph) * .5 + .5) * (o.br || .014), g = G.g, u = G.u;
       if (o.on) o.on(s, dt, now, P);
-      g.uniform1f(u.mo, s.mo); g.uniform2f(u.ca, s.ca[0], s.ca[1]); g.uniform4f(u.K, (F.k ? F.k[0] : 0) * asp, F.k ? F.k[1] : 0, s.curl, F.kr || 0);
+      g.uniform1f(u.mo, s.mo); g.uniform1f(u.mw, s.mw); g.uniform2f(u.ca, s.ca[0], s.ca[1]); g.uniform4f(u.K, (F.k ? F.k[0] : 0) * asp, F.k ? F.k[1] : 0, s.curl, F.kr || 0);
       g.uniform1f(u.nod, s.nod + an); g.uniform1f(u.br, br); g.uniform1f(u.sq, clamp(s.sq + asq, -.4, .5)); g.uniform1f(u.lean, s.lean + (s.dragLean || 0)); g.uniform1f(u.tw, (o.wind || 0) * Math.sin(s.t * 1.7 + s.ph) + twist);
       g.uniform2f(u.off, s.x + ax, s.y + ay); g.uniform1f(u.lid, s.lid); g.uniform2f(u.gz, s.gx, s.gy);
       g.clear(g.COLOR_BUFFER_BIT); g.drawElements(g.TRIANGLES, G.n, g.UNSIGNED_SHORT, 0);

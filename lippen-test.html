@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Buntelo spricht – Test</title>
+<!-- Phase 1: hears five real voice lines and shows Buntelo's mouth with the measured shapes. Not linked from the app. -->
+<style>@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;font:700 17px Fredoka,sans-serif;color:#3a2a55;background:url(img/hefte/live/bg/garten.webp) 50% 70%/cover #cfe8b8;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 12px max(14px,env(safe-area-inset-bottom));gap:10px;overflow-x:hidden}
+#b{flex:1;display:grid;place-items:end center;padding-top:12vh}#t{background:#fffaf0;border-radius:18px;padding:10px 16px;max-width:620px;text-align:center;min-height:44px;box-shadow:0 5px 0 #0002}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px}button{font:inherit;border:0;border-radius:20px;min-height:52px;padding:10px 18px;background:#6b3fd4;color:#fff;box-shadow:0 5px 0 #4a27a0}button:active{transform:translateY(4px);box-shadow:0 1px 0 #4a27a0}#m{background:#fffaf0;color:#3a2a55;box-shadow:0 5px 0 #0002}</style>
+<div id="b"></div><p id="t" style="margin:0">Tipp auf einen Satz. Buntelo spricht ihn.</p><nav id="n"></nav>
+<script>
+let currentAudio = null; const fx = () => {}, S = { sound: true }, el = () => {}, $ = q => document.querySelector(q);
+const LANG = "de";
+</script><script src="lipsync.js"></script><script src="heftlive.js"></script><script>
+const SAY = { hallo: "Hallo! Ich bin Buntelo …", richtig_rot: "Richtig – rot", spiel_start: "Spiel-Start", backe_voll: "Backe voll", mampf: "Mampf!" };
+let mode = 1; const at = LIP.at, now = LIP.now; LIP.load("de");
+const P = HL.puppet("front", Math.min(430, innerHeight * .46), { px: .2, pt: .2 }); $("#b").append(P.el);
+Object.entries(SAY).forEach(([id, t]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { if (currentAudio) currentAudio.pause(); currentAudio = new Audio("audio/" + id + ".mp3"); currentAudio.play(); }; $("#n").append(b); });
+const m = document.createElement("button"); m.id = "m"; const lab = () => m.textContent = mode ? "Mund: genau (neu)" : "Mund: nur Lautstärke (alt)"; lab();
+m.onclick = () => { mode = 1 - mode; LIP.now = mode ? now : () => null; lab(); }; $("#n").append(m);
+</script></html>
